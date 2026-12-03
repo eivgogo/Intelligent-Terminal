@@ -47,7 +47,7 @@ function waitForUtilityReady(child, timeoutMs) {
     };
     const onMessage = (event) => {
       const message = event?.data ?? event;
-      if (message?.type !== "netcatty-plugin:ready") return;
+      if (message?.type !== "intelligent-terminal-plugin:ready") return;
       cleanup();
       resolve();
     };
@@ -158,15 +158,15 @@ class UtilityPluginRuntime {
     });
     this.child.on("message", (event) => {
       const message = event?.data ?? event;
-      if (message?.type === "netcatty-plugin:ready") return;
+      if (message?.type === "intelligent-terminal-plugin:ready") return;
       this.router?.accept(message);
     });
     const ready = waitForUtilityReady(this.child, PLUGIN_ACTIVATION_TIMEOUT_MS);
-    this.child.postMessage({ type: "netcatty-plugin:bootstrap", config });
+    this.child.postMessage({ type: "intelligent-terminal-plugin:bootstrap", config });
     await ready;
     this.#assertStarting(signal);
     const initialized = await this.router.request("plugin.initialize", {
-      netcattyVersion: config.netcattyVersion,
+      intelligentTerminalVersion: config.intelligentTerminalVersion,
       apiVersion: config.apiVersion,
       supportedFeatures: config.supportedFeatures,
     }, { timeoutMs: PLUGIN_ACTIVATION_TIMEOUT_MS });

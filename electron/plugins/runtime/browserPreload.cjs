@@ -10,23 +10,23 @@ function connectRuntime() {
   const port = hostPort;
   hostPort = undefined;
   window.postMessage({
-    type: "netcatty-plugin:connect",
+    type: "intelligent-terminal-plugin:connect",
     runtimeToken: window.location.hostname,
   }, "*", [port]);
 }
 
 window.addEventListener("message", (event) => {
   if (event.data?.runtimeToken !== window.location.hostname) return;
-  if (event.data?.type === "netcatty-plugin:runtime-ready") {
+  if (event.data?.type === "intelligent-terminal-plugin:runtime-ready") {
     runtimeReady = true;
     connectRuntime();
-  } else if (event.data?.type === "netcatty-plugin:runtime-connected") {
-    ipcRenderer.send("netcatty-plugin:runtime-connected");
+  } else if (event.data?.type === "intelligent-terminal-plugin:runtime-connected") {
+    ipcRenderer.send("intelligent-terminal-plugin:runtime-connected");
   }
 });
 
-ipcRenderer.once("netcatty-plugin:connect", (event) => {
+ipcRenderer.once("intelligent-terminal-plugin:connect", (event) => {
   hostPort = event.ports?.[0];
   connectRuntime();
 });
-ipcRenderer.send("netcatty-plugin:preload-ready");
+ipcRenderer.send("intelligent-terminal-plugin:preload-ready");

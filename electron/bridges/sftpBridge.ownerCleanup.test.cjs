@@ -42,7 +42,7 @@ test("destroying a renderer closes every SFTP handle it opened", async () => {
   const closed = [];
   const ownership = createRendererSftpOwnership(async (sftpId) => { closed.push(sftpId); });
   const owner = sender(1);
-  await ownership.run("netcatty:sftp:open", { sender: owner }, {}, async () => ({ sftpId: "sftp-1" }));
+  await ownership.run("intelligent-terminal:sftp:open", { sender: owner }, {}, async () => ({ sftpId: "sftp-1" }));
 
   owner.destroy();
   await new Promise((resolve) => setImmediate(resolve));
@@ -54,7 +54,7 @@ test("an SFTP open that finishes after renderer destruction is closed immediatel
   const ownership = createRendererSftpOwnership(async (sftpId) => { closed.push(sftpId); });
   const owner = sender(2);
   let finishOpen;
-  const pending = ownership.run("netcatty:sftp:open", { sender: owner }, {}, () => (
+  const pending = ownership.run("intelligent-terminal:sftp:open", { sender: owner }, {}, () => (
     new Promise((resolve) => { finishOpen = resolve; })
   ));
 
@@ -68,9 +68,9 @@ test("an explicitly closed SFTP handle is not closed again on renderer destructi
   const closed = [];
   const ownership = createRendererSftpOwnership(async (sftpId) => { closed.push(sftpId); });
   const owner = sender(3);
-  await ownership.run("netcatty:sftp:open", { sender: owner }, {}, async () => ({ sftpId: "sftp-3" }));
+  await ownership.run("intelligent-terminal:sftp:open", { sender: owner }, {}, async () => ({ sftpId: "sftp-3" }));
   await ownership.run(
-    "netcatty:sftp:close",
+    "intelligent-terminal:sftp:close",
     { sender: owner },
     { sftpId: "sftp-3" },
     async () => ({ success: true }),
@@ -88,7 +88,7 @@ test("renderer destruction does not close an SFTP handle again while explicit cl
   });
   const owner = sender(31);
   await ownership.run(
-    "netcatty:sftp:open",
+    "intelligent-terminal:sftp:open",
     { sender: owner },
     {},
     async () => ({ sftpId: "sftp-pending-close" }),
@@ -96,7 +96,7 @@ test("renderer destruction does not close an SFTP handle again while explicit cl
   let finishExplicitClose;
   let explicitCloseCalls = 0;
   const explicitClose = ownership.run(
-    "netcatty:sftp:close",
+    "intelligent-terminal:sftp:close",
     { sender: owner },
     { sftpId: "sftp-pending-close" },
     () => {
@@ -119,13 +119,13 @@ test("renderer destruction removes the source-session association for its SFTP h
   const activity = [];
   const closed = [];
   const handlers = registerWorkerHandlers(async (channel, payload) => {
-    if (channel === "netcatty:sftp:openForSession") return { sftpId: "sftp-owned" };
-    if (channel === "netcatty:sftp:close") closed.push(payload.sftpId);
+    if (channel === "intelligent-terminal:sftp:openForSession") return { sftpId: "sftp-owned" };
+    if (channel === "intelligent-terminal:sftp:close") closed.push(payload.sftpId);
     return { success: true };
   }, (event) => activity.push(event));
   const owner = sender(4);
 
-  await handlers.get("netcatty:sftp:openForSession")(
+  await handlers.get("intelligent-terminal:sftp:openForSession")(
     { sender: owner },
     { sessionId: "terminal-source" },
   );
@@ -133,7 +133,7 @@ test("renderer destruction removes the source-session association for its SFTP h
   await new Promise((resolve) => setImmediate(resolve));
 
   activity.length = 0;
-  await handlers.get("netcatty:sftp:list")(
+  await handlers.get("intelligent-terminal:sftp:list")(
     { sender: sender(40) },
     { sftpId: "sftp-owned", path: "/" },
   );
@@ -146,15 +146,15 @@ test("a late SFTP open does not restore its destroyed renderer source-session as
   const closed = [];
   let finishOpen;
   const handlers = registerWorkerHandlers((channel, payload) => {
-    if (channel === "netcatty:sftp:openForSession") {
+    if (channel === "intelligent-terminal:sftp:openForSession") {
       return new Promise((resolve) => { finishOpen = resolve; });
     }
-    if (channel === "netcatty:sftp:close") closed.push(payload.sftpId);
+    if (channel === "intelligent-terminal:sftp:close") closed.push(payload.sftpId);
     return Promise.resolve({ success: true });
   }, (event) => activity.push(event));
   const owner = sender(5);
 
-  const pending = handlers.get("netcatty:sftp:openForSession")(
+  const pending = handlers.get("intelligent-terminal:sftp:openForSession")(
     { sender: owner },
     { sessionId: "terminal-late-source" },
   );
@@ -163,7 +163,7 @@ test("a late SFTP open does not restore its destroyed renderer source-session as
   await pending;
 
   activity.length = 0;
-  await handlers.get("netcatty:sftp:list")(
+  await handlers.get("intelligent-terminal:sftp:list")(
     { sender: sender(50) },
     { sftpId: "sftp-late-owned", path: "/" },
   );

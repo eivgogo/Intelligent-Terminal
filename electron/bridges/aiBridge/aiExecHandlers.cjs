@@ -48,7 +48,7 @@ async function proxyCattyExecToWorker({
   };
 
   try {
-    return await terminalWorkerManager.request("netcatty:ai:exec", {
+    return await terminalWorkerManager.request("intelligent-terminal:ai:exec", {
       sessionId,
       command,
       chatSessionId,
@@ -66,7 +66,7 @@ async function proxyCattyExecToWorker({
 
 function registerAiExecHandlers(ctx) {
   with (ctx) {
-  ipcMain.handle("netcatty:ai:exec", async (event, { sessionId, command, chatSessionId }) => {
+  ipcMain.handle("intelligent-terminal:ai:exec", async (event, { sessionId, command, chatSessionId }) => {
     // Validate IPC sender (Issue #17)
     if (!validateSender(event)) {
       return { ok: false, error: "Unauthorized IPC sender" };
@@ -179,7 +179,7 @@ function registerAiExecHandlers(ctx) {
             typedInput: true,
             echoCommand: (rawCommand) => {
               const contents = electronModule?.webContents?.fromId?.(session.webContentsId);
-              safeSend(contents, "netcatty:data", {
+              safeSend(contents, "intelligent-terminal:data", {
                 sessionId,
                 data: formatSyntheticEcho(rawCommand),
                 syntheticEcho: true,
@@ -236,7 +236,7 @@ function registerAiExecHandlers(ctx) {
   });
 
   // Cancel in-flight agent command executions for a chat session
-  ipcMain.handle("netcatty:ai:exec:cancel", async (event, { chatSessionId }) => {
+  ipcMain.handle("intelligent-terminal:ai:exec:cancel", async (event, { chatSessionId }) => {
     if (!validateSender(event)) {
       return { ok: false, error: "Unauthorized IPC sender" };
     }
@@ -246,7 +246,7 @@ function registerAiExecHandlers(ctx) {
       mcpServerBridge.cancelWorkerBackgroundJobsForSession(chatSessionId);
     } else {
       try {
-        terminalWorkerManager?.send?.("netcatty:ai:exec:cancel", { chatSessionId }, {
+        terminalWorkerManager?.send?.("intelligent-terminal:ai:exec:cancel", { chatSessionId }, {
           webContentsId: event?.sender?.id,
         });
       } catch {
@@ -256,7 +256,7 @@ function registerAiExecHandlers(ctx) {
     return { ok: true };
   });
 
-  ipcMain.handle("netcatty:ai:chat-session:set-cancelled", async (event, { chatSessionId, cancelled }) => {
+  ipcMain.handle("intelligent-terminal:ai:chat-session:set-cancelled", async (event, { chatSessionId, cancelled }) => {
     if (!validateSender(event)) {
       return { ok: false, error: "Unauthorized IPC sender" };
     }

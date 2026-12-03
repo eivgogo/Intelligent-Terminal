@@ -157,21 +157,21 @@ const NOTE_CODE_BLOCK_LANGUAGES = {
 } satisfies Record<string, string>;
 
 const noteCodeHighlightStyle = HighlightStyle.define([
-  { tag: tags.meta, class: "netcatty-code-token-muted" },
-  { tag: tags.link, class: "netcatty-code-token-link" },
-  { tag: tags.heading, class: "netcatty-code-token-heading" },
-  { tag: tags.emphasis, class: "netcatty-code-token-emphasis" },
-  { tag: tags.strong, class: "netcatty-code-token-strong" },
-  { tag: [tags.keyword, tags.regexp, tags.escape, tags.special(tags.string)], class: "netcatty-code-token-keyword" },
-  { tag: [tags.atom, tags.bool, tags.url, tags.labelName], class: "netcatty-code-token-name" },
-  { tag: [tags.literal, tags.inserted, tags.number], class: "netcatty-code-token-value" },
-  { tag: [tags.string, tags.deleted], class: "netcatty-code-token-string" },
-  { tag: [tags.variableName, tags.propertyName], class: "netcatty-code-token-variable" },
-  { tag: [tags.definition(tags.variableName), tags.local(tags.variableName)], class: "netcatty-code-token-variable" },
-  { tag: [tags.typeName, tags.namespace, tags.className, tags.macroName], class: "netcatty-code-token-type" },
-  { tag: [tags.definition(tags.propertyName), tags.special(tags.variableName)], class: "netcatty-code-token-property" },
-  { tag: tags.comment, class: "netcatty-code-token-muted" },
-  { tag: tags.invalid, class: "netcatty-code-token-invalid" },
+  { tag: tags.meta, class: "intelligent-terminal-code-token-muted" },
+  { tag: tags.link, class: "intelligent-terminal-code-token-link" },
+  { tag: tags.heading, class: "intelligent-terminal-code-token-heading" },
+  { tag: tags.emphasis, class: "intelligent-terminal-code-token-emphasis" },
+  { tag: tags.strong, class: "intelligent-terminal-code-token-strong" },
+  { tag: [tags.keyword, tags.regexp, tags.escape, tags.special(tags.string)], class: "intelligent-terminal-code-token-keyword" },
+  { tag: [tags.atom, tags.bool, tags.url, tags.labelName], class: "intelligent-terminal-code-token-name" },
+  { tag: [tags.literal, tags.inserted, tags.number], class: "intelligent-terminal-code-token-value" },
+  { tag: [tags.string, tags.deleted], class: "intelligent-terminal-code-token-string" },
+  { tag: [tags.variableName, tags.propertyName], class: "intelligent-terminal-code-token-variable" },
+  { tag: [tags.definition(tags.variableName), tags.local(tags.variableName)], class: "intelligent-terminal-code-token-variable" },
+  { tag: [tags.typeName, tags.namespace, tags.className, tags.macroName], class: "intelligent-terminal-code-token-type" },
+  { tag: [tags.definition(tags.propertyName), tags.special(tags.variableName)], class: "intelligent-terminal-code-token-property" },
+  { tag: tags.comment, class: "intelligent-terminal-code-token-muted" },
+  { tag: tags.invalid, class: "intelligent-terminal-code-token-invalid" },
 ]);
 
 const NOTE_CODE_MIRROR_EXTENSIONS = [syntaxHighlighting(noteCodeHighlightStyle)];
@@ -527,7 +527,7 @@ export const annotateNoteCodeBlockCopyButtons = (
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.noteCodeCopy = "true";
-    button.className = "netcatty-note-code-copy";
+    button.className = "intelligent-terminal-note-code-copy";
     button.title = copyLabel;
     button.setAttribute("aria-label", copyLabel);
     button.textContent = copyLabel;
@@ -677,7 +677,7 @@ export const InlineMarkdownEditor = React.memo(function InlineMarkdownEditor({
     ...(editorMode === "edit" ? [
       toolbarPlugin({
         toolbarContents: () => <NoteMarkdownToolbar />,
-        toolbarClassName: "netcatty-note-markdown-toolbar",
+        toolbarClassName: "intelligent-terminal-note-markdown-toolbar",
       }),
     ] : []),
     markdownShortcutPlugin(),
@@ -932,7 +932,7 @@ export const InlineMarkdownEditor = React.memo(function InlineMarkdownEditor({
     if (!container) return;
     const hostsSnapshot = hostsRef.current;
 
-    container.querySelectorAll<HTMLAnchorElement>(".netcatty-mdx-content a[href]").forEach((link) => {
+    container.querySelectorAll<HTMLAnchorElement>(".intelligent-terminal-mdx-content a[href]").forEach((link) => {
       const renderedHref = link.getAttribute("href") || link.href;
       const label = link.textContent?.trim() || renderedHref;
       if (!renderedHref) return;
@@ -943,10 +943,10 @@ export const InlineMarkdownEditor = React.memo(function InlineMarkdownEditor({
       });
 
       if (host) {
-        link.dataset.netcattyHostLink = "true";
+        link.dataset.intelligentTerminalHostLink = "true";
         link.title = `打开主机 ${label}`;
       } else {
-        delete link.dataset.netcattyHostLink;
+        delete link.dataset.intelligentTerminalHostLink;
         link.removeAttribute("title");
       }
     });
@@ -1565,7 +1565,7 @@ export const InlineMarkdownEditor = React.memo(function InlineMarkdownEditor({
         </div>
       )}
       {editorMode === "preview" && !displayMarkdown.trim() ? (
-        <div className="netcatty-note-preview-empty">
+        <div className="intelligent-terminal-note-preview-empty">
           {previewEmptyLabel ?? placeholder}
         </div>
       ) : (
@@ -1577,10 +1577,10 @@ export const InlineMarkdownEditor = React.memo(function InlineMarkdownEditor({
           plugins={plugins}
           readOnly={editorMode === "preview"}
           className={cn(
-            "netcatty-mdx-editor",
-            editorMode === "preview" && "netcatty-mdx-editor--preview",
+            "intelligent-terminal-mdx-editor",
+            editorMode === "preview" && "intelligent-terminal-mdx-editor--preview",
           )}
-          contentEditableClassName="netcatty-mdx-content"
+          contentEditableClassName="intelligent-terminal-mdx-content"
           onChange={commitMarkdown}
         />
       )}

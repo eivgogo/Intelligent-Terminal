@@ -21,6 +21,7 @@ export type AgentIconKey =
   | 'kimi'
   | 'codebuddy'
   | 'grok'
+  | 'pi'
   | 'terminal'
   | 'plus';
 
@@ -116,6 +117,11 @@ export const AGENT_ICON_VISUALS: Record<AgentIconKey, AgentIconVisual> = {
     badgeClassName: 'border-zinc-500/22 bg-zinc-500/12',
     imageClassName: 'object-contain dark:brightness-0 dark:invert opacity-90',
   },
+  pi: {
+    src: '/ai/agents/pi.svg',
+    badgeClassName: 'border-zinc-500/22 bg-zinc-500/12',
+    imageClassName: 'object-contain dark:brightness-0 dark:invert opacity-90',
+  },
   terminal: {
     src: '/ai/agents/terminal.svg',
     badgeClassName: 'border-white/8 bg-white/[0.04]',
@@ -203,6 +209,11 @@ export function resolveAgentIconKey(source: AgentIconSource | 'add-more'): Agent
   }
   if (tokens.some((token) => token.includes('grok') || token.includes('xai'))) {
     return 'grok';
+  }
+  // Pi's CLI command is the two-letter `pi`, so match the token exactly instead
+  // of using `includes` (which would catch unrelated names such as "pin").
+  if (tokens.some((token) => token === 'pi' || token === 'picodingagent')) {
+    return 'pi';
   }
 
   return 'terminal';

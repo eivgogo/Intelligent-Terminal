@@ -5,7 +5,7 @@ import {
   type SdkAgentCallbacks,
 } from '../../sdkAgentAdapter';
 import {
-  getNetcattyBridge,
+  getIntelligentTerminalBridge,
   generateId,
   resolveUserSkillsContext,
   isToolResultError,
@@ -85,10 +85,10 @@ async function runExternalTurn(
     ui,
   } = input;
 
-  const netcattyBridge = bridge ?? getNetcattyBridge();
+  const intelligentTerminalBridge = bridge ?? getIntelligentTerminalBridge();
   const sdkBackend = getExternalAgentSdkBackend(agentConfig);
 
-  if (!sdkBackend || !netcattyBridge) {
+  if (!sdkBackend || !intelligentTerminalBridge) {
     ui.reportStreamError(
       sessionId,
       signal,
@@ -99,7 +99,7 @@ async function runExternalTurn(
   }
 
   const userSkillsContext = await resolveUserSkillsContext(
-    netcattyBridge,
+    intelligentTerminalBridge,
     trimmed,
     context.selectedUserSkillSlugs,
   );
@@ -107,8 +107,8 @@ async function runExternalTurn(
   const requestId = ctx.turnId;
   ui.setStreamingForScope(sessionId, true);
 
-  if (netcattyBridge.aiMcpUpdateSessions) {
-    await netcattyBridge.aiMcpUpdateSessions(context.terminalSessions, sessionId);
+  if (intelligentTerminalBridge.aiMcpUpdateSessions) {
+    await intelligentTerminalBridge.aiMcpUpdateSessions(context.terminalSessions, sessionId);
   }
 
   let needsNewAssistantMsg = false;
@@ -402,7 +402,7 @@ async function runExternalTurn(
       flushTextBeforeNonTextEvent();
       steerInFlight = true;
       const result = await steerSdkAgentTurn(
-        netcattyBridge,
+        intelligentTerminalBridge,
         requestId,
         sessionId,
         steerInput.prompt,
@@ -444,7 +444,7 @@ async function runExternalTurn(
 
   try {
     await runSdkAgentTurn(
-      netcattyBridge,
+      intelligentTerminalBridge,
       requestId,
       sessionId,
       agentConfig,

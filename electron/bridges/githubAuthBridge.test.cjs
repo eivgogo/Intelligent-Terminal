@@ -37,7 +37,7 @@ test("GitHub device flow uses electron.net.fetch when available", async () => {
     },
   });
 
-  const start = ipcMain.handlers.get("netcatty:github:deviceFlow:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:github:deviceFlow:start");
   const result = await start(null, { clientId: "client" });
   assert.equal(result.deviceCode, "dc");
   assert.equal(calls.length, 1);
@@ -62,7 +62,7 @@ test("GitHub Gist raw content uses the main process without renderer CORS", asyn
     },
   });
 
-  const download = ipcMain.handlers.get("netcatty:github:gistRawContent");
+  const download = ipcMain.handlers.get("intelligent-terminal:github:gistRawContent");
   const result = await download(null, {
     accessToken: "token",
     rawUrl: "https://gist.githubusercontent.com/u/gist/raw/file.json",
@@ -83,7 +83,7 @@ test("GitHub Gist raw content rejects URLs outside the raw host", async () => {
     net: { fetch: async () => { throw new Error("must not fetch"); } },
   });
 
-  const download = ipcMain.handlers.get("netcatty:github:gistRawContent");
+  const download = ipcMain.handlers.get("intelligent-terminal:github:gistRawContent");
   await assert.rejects(
     download(null, {
       accessToken: "token",

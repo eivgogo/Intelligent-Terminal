@@ -1,6 +1,6 @@
 "use strict";
 
-const SDK_SESSION_ID_PREFIX = "netcatty-sdk-session:";
+const SDK_SESSION_ID_PREFIX = "intelligent-terminal-sdk-session:";
 
 function normalizeCursorAuthMode(authMode) {
   return authMode === "cli-login" ? "cli-login" : authMode === "api-key" ? "api-key" : undefined;

@@ -17,9 +17,9 @@ function fakeCreateError(code, message) {
 }
 
 test("getCliRpcMethod resolves implemented cli commands to rpc methods", () => {
-  assert.equal(getCliRpcMethod(["exec"]), "netcatty/exec");
-  assert.equal(getCliRpcMethod(["attachment", "read"]), "netcatty/readAttachment");
-  assert.equal(getCliRpcMethod(["sftp", "list"]), "netcatty/sftp/list");
+  assert.equal(getCliRpcMethod(["exec"]), "intelligent-terminal/exec");
+  assert.equal(getCliRpcMethod(["attachment", "read"]), "intelligent-terminal/readAttachment");
+  assert.equal(getCliRpcMethod(["sftp", "list"]), "intelligent-terminal/sftp/list");
   assert.equal(getCliRpcMethod(["vault", "host", "get"]), "vault/host/get");
   assert.equal(getCliRpcMethod(["portforward", "rules", "list"]), "portforward/rules/list");
   assert.equal(getCliRpcMethod(["capabilities"]), null);

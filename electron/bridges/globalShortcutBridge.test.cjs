@@ -182,7 +182,7 @@ function setupHotkeyBridge({ electronModule = createElectronStub(), win = null, 
   const ipcMain = createIpcMainStub();
   bridge.registerHandlers(ipcMain);
   // Register a hotkey through the IPC handler so toggleWindowVisibility is wired.
-  ipcMain.handlers.get("netcatty:globalHotkey:register")(null, { hotkey: "Ctrl + `" });
+  ipcMain.handlers.get("intelligent-terminal:globalHotkey:register")(null, { hotkey: "Ctrl + `" });
   return {
     bridge,
     ipcMain,
@@ -423,7 +423,7 @@ test("mac dock menu lists saved hosts and forwards connect actions", async () =>
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
 
-    await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
+    await ipcMain.handlers.get("intelligent-terminal:tray:updateMenuData")(null, {
       hosts: [
         { id: "plain", label: "Plain Host", hostname: "plain.example" },
         { id: "pinned", label: "Pinned Host", hostname: "pinned.example", pinned: true },
@@ -442,7 +442,7 @@ test("mac dock menu lists saved hosts and forwards connect actions", async () =>
 
     await connectionMenu.submenu[0].click();
 
-    assert.deepEqual(sentMessages, [["netcatty:trayPanel:connectToHost", "pinned"]]);
+    assert.deepEqual(sentMessages, [["intelligent-terminal:trayPanel:connectToHost", "pinned"]]);
   });
 });
 
@@ -470,7 +470,7 @@ test("mac dock host click creates a main window when none exists", async () => {
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
 
-    await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
+    await ipcMain.handlers.get("intelligent-terminal:tray:updateMenuData")(null, {
       hosts: [
         { id: "target", label: "Target Host", hostname: "target.example" },
       ],
@@ -482,7 +482,7 @@ test("mac dock host click creates a main window when none exists", async () => {
     await connectionMenu.submenu[0].click();
 
     assert.equal(createCalls, 1);
-    assert.deepEqual(sentMessages, [["netcatty:trayPanel:connectToHost", "target"]]);
+    assert.deepEqual(sentMessages, [["intelligent-terminal:trayPanel:connectToHost", "target"]]);
   });
 });
 
@@ -515,7 +515,7 @@ test("mac dock host click waits for a newly created main window to be ready", as
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
 
-    await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
+    await ipcMain.handlers.get("intelligent-terminal:tray:updateMenuData")(null, {
       hosts: [
         { id: "target", label: "Target Host", hostname: "target.example" },
       ],
@@ -533,7 +533,7 @@ test("mac dock host click waits for a newly created main window to be ready", as
     releaseReady();
     await clickPromise;
 
-    assert.deepEqual(sentMessages, [["netcatty:trayPanel:connectToHost", "target"]]);
+    assert.deepEqual(sentMessages, [["intelligent-terminal:trayPanel:connectToHost", "target"]]);
   });
 });
 
@@ -571,7 +571,7 @@ test("mac dock host click waits for a tracked main window to be ready", async ()
     const ipcMain = createIpcMainStub();
     bridge.registerHandlers(ipcMain);
 
-    await ipcMain.handlers.get("netcatty:tray:updateMenuData")(null, {
+    await ipcMain.handlers.get("intelligent-terminal:tray:updateMenuData")(null, {
       hosts: [
         { id: "target", label: "Target Host", hostname: "target.example" },
       ],
@@ -590,7 +590,7 @@ test("mac dock host click waits for a tracked main window to be ready", async ()
     releaseReady();
     await clickPromise;
 
-    assert.deepEqual(sentMessages, [["netcatty:trayPanel:connectToHost", "target"]]);
+    assert.deepEqual(sentMessages, [["intelligent-terminal:trayPanel:connectToHost", "target"]]);
   });
 });
 
@@ -646,7 +646,7 @@ test("openMainWindow delegates to showAndFocusMainWindow on win32", async () => 
       const ipcMain = createIpcMainStub();
       bridge.registerHandlers(ipcMain);
 
-      await ipcMain.handlers.get("netcatty:trayPanel:openMainWindow")();
+      await ipcMain.handlers.get("intelligent-terminal:trayPanel:openMainWindow")();
 
       assert.equal(showCalls.length, 1);
       assert.equal(showCalls[0], win);

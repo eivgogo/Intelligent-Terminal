@@ -60,7 +60,7 @@ class RuntimeSupervisor {
     this.packageStore = options.packageStore;
     this.protocol = options.protocol;
     this.paths = options.paths;
-    this.netcattyVersion = options.netcattyVersion;
+    this.intelligentTerminalVersion = options.intelligentTerminalVersion;
     this.apiVersion = options.apiVersion ?? PLUGIN_API_VERSION;
     this.supportedFeatures = [...(options.supportedFeatures ?? [])];
     this.runtimeDirectory = options.runtimeDirectory;
@@ -84,11 +84,11 @@ class RuntimeSupervisor {
       throw new TypeError("Plugin runtime placement and security-principal resolvers must be functions");
     }
     this.utilityModuleMappings = options.utilityModuleMappings ?? {
-      "@netcatty/plugin-sdk": pathToFileURL(path.join(
-        this.appRoot, "node_modules", "@netcatty", "plugin-sdk", "dist", "index.js",
+      "@intelligent-terminal/plugin-sdk": pathToFileURL(path.join(
+        this.appRoot, "node_modules", "@intelligent-terminal", "plugin-sdk", "dist", "index.js",
       )).href,
-      "@netcatty/plugin-contract": pathToFileURL(path.join(
-        this.appRoot, "node_modules", "@netcatty", "plugin-contract", "dist", "index.js",
+      "@intelligent-terminal/plugin-contract": pathToFileURL(path.join(
+        this.appRoot, "node_modules", "@intelligent-terminal", "plugin-contract", "dist", "index.js",
       )).href,
     };
     this.runtimeFactories = options.runtimeFactories ?? {
@@ -246,10 +246,10 @@ class RuntimeSupervisor {
     if (!plugin?.manifest || !plugin.packageRelativePath) throw new Error(`Plugin is not installed: ${pluginId}`);
     if (!plugin.enabled) throw new Error(`Plugin is disabled: ${pluginId}`);
     if (plugin.runtime.quarantinedAt != null) throw new Error(`Plugin is quarantined: ${pluginId}`);
-    const pluginCli = await import("@netcatty/plugin-cli");
+    const pluginCli = await import("@intelligent-terminal/plugin-cli");
     signal.throwIfAborted();
     const compatibility = pluginCli.checkPluginCompatibility(plugin.manifest, {
-      netcattyVersion: this.netcattyVersion,
+      intelligentTerminalVersion: this.intelligentTerminalVersion,
       apiVersion: this.apiVersion,
       features: this.supportedFeatures,
     });
@@ -355,7 +355,7 @@ class RuntimeSupervisor {
       const initialized = await raceWithAbort(Promise.resolve(runtime.start({
         pluginId,
         pluginVersion: plugin.activeVersion,
-        netcattyVersion: this.netcattyVersion,
+        intelligentTerminalVersion: this.intelligentTerminalVersion,
         apiVersion: this.apiVersion,
         supportedFeatures: this.supportedFeatures,
         enabledFeatures: compatibility.enabledFeatures,

@@ -1,6 +1,6 @@
 const FORMULA_PREFIX = /^[=+\-@\t\r]/u;
-const KEY_PATH_MARKER = "__netcatty_csv_keypath_v1__:";
-const PASSPHRASE_MARKER = "__netcatty_csv_passphrase_v1__:";
+const KEY_PATH_MARKER = "__intelligent_terminal_csv_keypath_v1__:";
+const PASSPHRASE_MARKER = "__intelligent_terminal_csv_passphrase_v1__:";
 
 const encodeMarkedField = (value: string, marker: string): string => (
   FORMULA_PREFIX.test(value) || value.startsWith(marker)

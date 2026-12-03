@@ -72,7 +72,7 @@ function createSftpHandlerApi(ctx) {
       const closeKnownSftpHandle = () => {
         if (!sftpId) return Promise.resolve();
         if (!closePromise) {
-          closePromise = requestWorkerSftp("netcatty:sftp:close", { sftpId, encodingStateKey });
+          closePromise = requestWorkerSftp("intelligent-terminal:sftp:close", { sftpId, encodingStateKey });
         }
         return closePromise;
       };
@@ -100,7 +100,7 @@ function createSftpHandlerApi(ctx) {
 
       try {
         const manager = getWorkerManager();
-        pendingOpenPromise = manager.request("netcatty:sftp:openForSession", {
+        pendingOpenPromise = manager.request("intelligent-terminal:sftp:openForSession", {
           sessionId: params.sessionId,
           encodingStateKey,
           timeoutMs,
@@ -258,7 +258,7 @@ function createSftpHandlerApi(ctx) {
       const entries = await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.listSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP list", workerChannel: "netcatty:sftp:list" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP list", workerChannel: "intelligent-terminal:sftp:list" },
       );
       return { ok: true, entries };
     }
@@ -268,7 +268,7 @@ function createSftpHandlerApi(ctx) {
       const content = await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.readSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP read", workerChannel: "netcatty:sftp:read" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP read", workerChannel: "intelligent-terminal:sftp:read" },
       );
       return { ok: true, path: params.path, content };
     }
@@ -279,7 +279,7 @@ function createSftpHandlerApi(ctx) {
       await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.writeSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP write", workerChannel: "netcatty:sftp:write" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP write", workerChannel: "intelligent-terminal:sftp:write" },
       );
       return { ok: true, path: params.path };
     }
@@ -299,15 +299,15 @@ function createSftpHandlerApi(ctx) {
       try {
         const sender = {
           send(channel, payload) {
-            if (channel === "netcatty:transfer:progress") {
+            if (channel === "intelligent-terminal:transfer:progress") {
               reportTransferEvent({ type: "progress", ...payload });
-            } else if (channel === "netcatty:transfer:started") {
+            } else if (channel === "intelligent-terminal:transfer:started") {
               reportTransferEvent({ type: "started", ...payload });
-            } else if (channel === "netcatty:transfer:queued") {
+            } else if (channel === "intelligent-terminal:transfer:queued") {
               reportTransferEvent({ type: "queued", ...payload });
-            } else if (channel === "netcatty:transfer:paused") {
+            } else if (channel === "intelligent-terminal:transfer:paused") {
               reportTransferEvent({ type: "paused", ...payload });
-            } else if (channel === "netcatty:transfer:cancelled") {
+            } else if (channel === "intelligent-terminal:transfer:cancelled") {
               reportTransferEvent({ type: "cancelled", ...payload, endedAt: Date.now() });
             }
           },
@@ -335,7 +335,7 @@ function createSftpHandlerApi(ctx) {
           {
             timeoutMs: commandTimeoutMs,
             operationName: "SFTP download",
-            workerChannel: transferBridge ? "netcatty:transfer:start" : "netcatty:sftp:downloadToLocal",
+            workerChannel: transferBridge ? "intelligent-terminal:transfer:start" : "intelligent-terminal:sftp:downloadToLocal",
             buildWorkerPayload: transferBridge ? (_workerParams, sftpId) => ({
               transferId,
               sourcePath: params.remotePath,
@@ -387,15 +387,15 @@ function createSftpHandlerApi(ctx) {
       try {
         const sender = {
           send(channel, payload) {
-            if (channel === "netcatty:transfer:progress") {
+            if (channel === "intelligent-terminal:transfer:progress") {
               reportTransferEvent({ type: "progress", ...payload });
-            } else if (channel === "netcatty:transfer:started") {
+            } else if (channel === "intelligent-terminal:transfer:started") {
               reportTransferEvent({ type: "started", ...payload });
-            } else if (channel === "netcatty:transfer:queued") {
+            } else if (channel === "intelligent-terminal:transfer:queued") {
               reportTransferEvent({ type: "queued", ...payload });
-            } else if (channel === "netcatty:transfer:paused") {
+            } else if (channel === "intelligent-terminal:transfer:paused") {
               reportTransferEvent({ type: "paused", ...payload });
-            } else if (channel === "netcatty:transfer:cancelled") {
+            } else if (channel === "intelligent-terminal:transfer:cancelled") {
               reportTransferEvent({ type: "cancelled", ...payload, endedAt: Date.now() });
             }
           },
@@ -423,7 +423,7 @@ function createSftpHandlerApi(ctx) {
           {
             timeoutMs: commandTimeoutMs,
             operationName: "SFTP upload",
-            workerChannel: transferBridge ? "netcatty:transfer:start" : "netcatty:sftp:uploadLocal",
+            workerChannel: transferBridge ? "intelligent-terminal:transfer:start" : "intelligent-terminal:sftp:uploadLocal",
             buildWorkerPayload: transferBridge ? (_workerParams, sftpId) => ({
               transferId,
               sourcePath: params.localPath,
@@ -465,7 +465,7 @@ function createSftpHandlerApi(ctx) {
       await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.mkdirSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP mkdir", workerChannel: "netcatty:sftp:mkdir" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP mkdir", workerChannel: "intelligent-terminal:sftp:mkdir" },
       );
       return { ok: true, path: params.path };
     }
@@ -475,7 +475,7 @@ function createSftpHandlerApi(ctx) {
       await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.deleteSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP delete", workerChannel: "netcatty:sftp:delete" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP delete", workerChannel: "intelligent-terminal:sftp:delete" },
       );
       return { ok: true, path: params.path };
     }
@@ -487,7 +487,7 @@ function createSftpHandlerApi(ctx) {
       await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.renameSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP rename", workerChannel: "netcatty:sftp:rename" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP rename", workerChannel: "intelligent-terminal:sftp:rename" },
       );
       return { ok: true, oldPath: params.oldPath, newPath: params.newPath };
     }
@@ -497,7 +497,7 @@ function createSftpHandlerApi(ctx) {
       const stat = await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.statSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP stat", workerChannel: "netcatty:sftp:stat" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP stat", workerChannel: "intelligent-terminal:sftp:stat" },
       );
       return { ok: true, stat };
     }
@@ -507,7 +507,7 @@ function createSftpHandlerApi(ctx) {
       await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.chmodSftp(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP chmod", workerChannel: "netcatty:sftp:chmod" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP chmod", workerChannel: "intelligent-terminal:sftp:chmod" },
       );
       return { ok: true, path: params.path, mode: params.mode };
     }
@@ -516,7 +516,7 @@ function createSftpHandlerApi(ctx) {
       const result = await withSessionBackedSftp(
         params,
         (payload) => sftpBridge.getSftpHomeDir(null, payload),
-        { timeoutMs: commandTimeoutMs, operationName: "SFTP home", workerChannel: "netcatty:sftp:homeDir" },
+        { timeoutMs: commandTimeoutMs, operationName: "SFTP home", workerChannel: "intelligent-terminal:sftp:homeDir" },
       );
       if (!result?.success) {
         throw new Error(result?.error || "Could not determine home directory");

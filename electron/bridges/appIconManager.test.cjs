@@ -14,7 +14,7 @@ test("normalizeAppIconVariant falls back to original for invalid values", () => 
 });
 
 test("original icon uses platform-specific sizing", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-icon-platform-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-icon-platform-"));
   const publicDir = path.join(tmp, "public");
   fs.mkdirSync(publicDir, { recursive: true });
   const macPath = path.join(publicDir, "icons", "variants", "macos", "original.png");

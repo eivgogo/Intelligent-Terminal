@@ -11,13 +11,13 @@
 
 import type { GroupConfig, Host, Identity, ProxyProfile, SSHKey } from "../../domain/models";
 import type { ProviderConnection, S3Config, WebDAVConfig } from "../../domain/sync";
-import { netcattyBridge } from "../services/netcattyBridge";
+import { intelligentTerminalBridge } from "../services/intelligentTerminalBridge";
 
 // ---------------------------------------------------------------------------
 // Primitive helpers
 // ---------------------------------------------------------------------------
 
-const bridge = () => netcattyBridge.get();
+const bridge = () => intelligentTerminalBridge.get();
 
 export async function encryptField(value: string | undefined): Promise<string | undefined> {
   if (!value) return value;
@@ -156,10 +156,10 @@ export function decryptProxyProfiles(profiles: ProxyProfile[]): Promise<ProxyPro
  * JSON: exactly one reserved key, no extra properties. Never treat a plugin
  * object that merely contains a similar key as already sealed.
  */
-const PLUGIN_CONFIG_ENVELOPE_KEY = "__netcatty_plugin_config_v1" as const;
+const PLUGIN_CONFIG_ENVELOPE_KEY = "__intelligent_terminal_plugin_config_v1" as const;
 const LEGACY_PLUGIN_CONFIG_ENVELOPE_KEY = "__encryptedPluginConfig" as const;
 /** At-rest envelope for ProviderConnection.credential (opaque refs only). */
-const PLUGIN_CREDENTIAL_ENVELOPE_KEY = "__netcatty_plugin_credential_v1" as const;
+const PLUGIN_CREDENTIAL_ENVELOPE_KEY = "__intelligent_terminal_plugin_credential_v1" as const;
 
 type PluginConfigEnvelope = {
   [PLUGIN_CONFIG_ENVELOPE_KEY]: string;

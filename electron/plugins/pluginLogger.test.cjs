@@ -9,7 +9,7 @@ const test = require("node:test");
 const { PluginLogger, redactLogValue } = require("./pluginLogger.cjs");
 
 test("plugin logs redact structured secrets and remain bounded on disk", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-logs-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-logs-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const logger = new PluginLogger({
     pluginId: "com.example.logger",

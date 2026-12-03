@@ -560,7 +560,7 @@ Resalta el panel dividido enfocado:
     'Envuelve el texto pegado con secuencias de escape para que el shell pueda distinguir el pegado de la entrada escrita. Desactívalo si ves artefactos ^[[200~.',
   'settings.terminal.behavior.autoUploadClipboardImage': 'Subir automáticamente imágenes del portapapeles al pegar',
   'settings.terminal.behavior.autoUploadClipboardImage.desc':
-    'Cuando el portapapeles contiene una imagen, pegarla en una sesión remota la sube por SFTP a .netcatty-paste-images/ dentro del directorio de trabajo remoto e inserta la ruta remota en lugar de pegar texto.',
+    'Cuando el portapapeles contiene una imagen, pegarla en una sesión remota la sube por SFTP a .intelligent-terminal-paste-images/ dentro del directorio de trabajo remoto e inserta la ruta remota en lugar de pegar texto.',
   'settings.terminal.behavior.shiftEnterNewline': 'Texto de Shift+Enter',
   'settings.terminal.behavior.shiftEnterNewline.desc':
     'Envía el texto configurado en lugar del Enter normal al presionar Shift+Enter en la terminal.',

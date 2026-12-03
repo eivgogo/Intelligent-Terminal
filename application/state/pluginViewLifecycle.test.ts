@@ -110,7 +110,7 @@ test('explicit close marks only in-flight opens owned by the closed surface', ()
 test('locale-only snapshot refresh keeps the owned view alive without weakening context fail-closed behavior', () => {
   const previous = {
     requestViewId: 'publisher.plugin.view',
-    contextKey: '{"netcatty.surface":"view"}',
+    contextKey: '{"intelligent-terminal.surface":"view"}',
     value: { id: 'resolved-view' },
   };
   assert.equal(resolvePluginViewSnapshotSelection({
@@ -125,7 +125,7 @@ test('locale-only snapshot refresh keeps the owned view alive without weakening 
     previous,
     loading: true,
     requestedViewId: previous.requestViewId,
-    contextKey: '{"netcatty.surface":"terminal/toolbar"}',
+    contextKey: '{"intelligent-terminal.surface":"terminal/toolbar"}',
   }), null);
   assert.equal(resolvePluginViewSnapshotSelection({
     resolved: null,
@@ -174,7 +174,7 @@ test('active-tab context refresh cannot withdraw the plugin tab that triggered i
       title: 'Localized View',
       location: 'tab',
     }],
-  }] as unknown as NetcattyPluginContributionSnapshot['plugins'];
+  }] as unknown as IntelligentTerminalPluginContributionSnapshot['plugins'];
   assert.equal(reconcilePluginViewTabCatalog({
     loading: false,
     plugins,

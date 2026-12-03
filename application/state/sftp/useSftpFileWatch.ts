@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { netcattyBridge } from "../../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../../infrastructure/services/intelligentTerminalBridge";
 import type { FileWatchErrorEvent, FileWatchSyncedEvent, SftpStateOptions } from "./types";
 
 export const useSftpFileWatch = (options?: SftpStateOptions) => {
@@ -7,7 +7,7 @@ export const useSftpFileWatch = (options?: SftpStateOptions) => {
   optionsRef.current = options;
 
   useEffect(() => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.onFileWatchSynced || !bridge?.onFileWatchError) return;
 
     const unsubscribeSynced = bridge.onFileWatchSynced((payload: FileWatchSyncedEvent) => {

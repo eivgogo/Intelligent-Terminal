@@ -19,7 +19,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/getContext", mcpTool: "get_environment" },
+      builtin: { rpcMethod: "intelligent-terminal/getContext", mcpTool: "get_environment" },
       public: { rpcMethod: "public/getEnvironment", mcpTool: "get_environment" },
       cli: { command: ["env"] },
     },
@@ -39,7 +39,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/getStatus" },
+      builtin: { rpcMethod: "intelligent-terminal/getStatus" },
       public: { rpcMethod: "public/getStatus" },
       cli: { command: ["status"] },
     },
@@ -59,7 +59,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/listAttachments", mcpTool: "list_attachments" },
+      builtin: { rpcMethod: "intelligent-terminal/listAttachments", mcpTool: "list_attachments" },
       cli: { command: ["attachment", "list"] },
     },
   },
@@ -78,7 +78,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/readAttachment", mcpTool: "read_attachment" },
+      builtin: { rpcMethod: "intelligent-terminal/readAttachment", mcpTool: "read_attachment" },
       cli: { command: ["attachment", "read"] },
     },
   },
@@ -97,7 +97,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/setCancelled" },
+      builtin: { rpcMethod: "intelligent-terminal/setCancelled" },
       cli: { command: ["cancel"] },
     },
   },
@@ -116,7 +116,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/setCancelled" },
+      builtin: { rpcMethod: "intelligent-terminal/setCancelled" },
       cli: { command: ["resume"] },
     },
   },
@@ -135,7 +135,7 @@ const META_CAPABILITIES = [
       bypassesChatCancel: true,
     },
     surfaces: {
-      builtin: { rpcMethod: "netcatty/getContext" },
+      builtin: { rpcMethod: "intelligent-terminal/getContext" },
       cli: { command: ["session"] },
     },
   },

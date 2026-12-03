@@ -232,7 +232,7 @@ function requestTerminalSessionSnapshot(event, payload, terminalWorkerManager = 
     }, TERMINAL_SNAPSHOT_TIMEOUT_MS);
     pendingTerminalSnapshots.set(requestId, { resolve, timeout, webContentsId: home.id });
     try {
-      home.send("netcatty:terminal:snapshot-request", { sessionId, requestId });
+      home.send("intelligent-terminal:terminal:snapshot-request", { sessionId, requestId });
     } catch (err) {
       clearTimeout(timeout);
       pendingTerminalSnapshots.delete(requestId);
@@ -356,7 +356,7 @@ function applyTerminalSessionSnapshot(event, payload, terminalWorkerManager = nu
       }, TERMINAL_SNAPSHOT_TIMEOUT_MS);
       pendingTerminalSnapshotApplies.set(requestId, { resolve, timeout, webContentsId: home.id });
       try {
-        home.send("netcatty:terminal:apply-snapshot", {
+        home.send("intelligent-terminal:terminal:apply-snapshot", {
           sessionId,
           snapshot,
           contextSnapshot,
@@ -966,7 +966,7 @@ function startLocalSession(event, payload) {
   if (!claim.ok) {
     try { proc.kill(); } catch { /* ignore */ }
     const supersededError = new Error("Local session superseded by a newer reconnect");
-    supersededError.code = "NETCATTY_BOOT_SUPERSEDED";
+    supersededError.code = "INTELLIGENT_TERMINAL_BOOT_SUPERSEDED";
     throw supersededError;
   }
   openTerminalOutputSession(sessionId, event.sender);
@@ -1073,7 +1073,7 @@ function startLocalSession(event, payload) {
       fanoutSessionLifecycleEvent(
         sessionId,
         session.webContentsId,
-        "netcatty:exit",
+        "intelligent-terminal:exit",
         { sessionId, ...evt, reason },
         session._terminalSessionGeneration,
       );
@@ -1102,7 +1102,7 @@ const telnetSessionApi = createTelnetSessionApi({
 const { startTelnetSession } = telnetSessionApi;
 
 /**
- * Resolve Netcatty's bundled bare `mosh-client` binary.
+ * Resolve Intelligent Terminal's bundled bare `mosh-client` binary.
  *
  * Returns the absolute path or null.
  */
@@ -1139,7 +1139,7 @@ const {
 
 /**
  * EternalTerminal session API. `et` is a self-contained client that performs
- * its own SSH bootstrap + ET protocol handshake, so Netcatty just spawns the
+ * its own SSH bootstrap + ET protocol handshake, so Intelligent Terminal just spawns the
  * bundled `et` binary as a PTY (no Node handshake wrapper like Mosh needs).
  */
 const { createEtSessionApi } = require("./terminalBridge/etSession.cjs");
@@ -1243,7 +1243,7 @@ async function startSerialSession(event, options) {
       const abortPendingOpen = () => {
         try { serialPort.close(); } catch { /* ignore */ }
         const supersededError = new Error("Connection superseded by a newer reconnect");
-        supersededError.code = "NETCATTY_BOOT_SUPERSEDED";
+        supersededError.code = "INTELLIGENT_TERMINAL_BOOT_SUPERSEDED";
         settleReject(supersededError);
       };
       if (pendingBootAbort.signal.aborted) {
@@ -1359,7 +1359,7 @@ async function startSerialSession(event, options) {
           fanoutSessionLifecycleEvent(
             sessionId,
             primaryId,
-            "netcatty:exit",
+            "intelligent-terminal:exit",
             { sessionId, exitCode, ...(error ? { error } : {}), reason },
             session._terminalSessionGeneration,
           );
@@ -1867,7 +1867,7 @@ function setSessionFlowPaused(event, payload) {
 
 function applyEffectiveSessionFlowPause(event, payload, terminalWorkerManager) {
   if (terminalWorkerManager) {
-    terminalWorkerManager.send("netcatty:flow", { ...payload, _flowArbitrated: true }, {
+    terminalWorkerManager.send("intelligent-terminal:flow", { ...payload, _flowArbitrated: true }, {
       webContentsId: event?.sender?.id,
     });
     return;
@@ -1877,7 +1877,7 @@ function applyEffectiveSessionFlowPause(event, payload, terminalWorkerManager) {
 
 async function applyEffectiveSessionFlowPauseAndWait(event, payload, terminalWorkerManager) {
   if (terminalWorkerManager) {
-    await terminalWorkerManager.request("netcatty:terminal:setFlowPausedAndWait", {
+    await terminalWorkerManager.request("intelligent-terminal:terminal:setFlowPausedAndWait", {
       ...payload,
       _flowArbitrated: true,
     }, {
@@ -2034,7 +2034,7 @@ function closeSession(event, payload) {
   fanoutSessionLifecycleEvent(
     payload.sessionId,
     session.webContentsId,
-    "netcatty:exit",
+    "intelligent-terminal:exit",
     { sessionId: payload.sessionId, exitCode: 0, reason: "closed" },
     session._terminalSessionGeneration,
   );
@@ -2161,15 +2161,15 @@ function registerHandlers(ipcMain, options = {}) {
   const terminalWorkerManager = options.terminalWorkerManager || null;
   // Attach/observe popups rebind display routing in the main process even when
   // PTY I/O is owned by the terminal worker. Always register these handlers.
-  ipcMain.handle("netcatty:terminal:rebindOutput", (event, payload) =>
+  ipcMain.handle("intelligent-terminal:terminal:rebindOutput", (event, payload) =>
     rebindTerminalSessionOutput(event, payload, terminalWorkerManager));
-  ipcMain.handle("netcatty:terminal:restoreOutput", (event, payload) =>
+  ipcMain.handle("intelligent-terminal:terminal:restoreOutput", (event, payload) =>
     restoreTerminalSessionOutput(event, payload, terminalWorkerManager));
-  ipcMain.handle("netcatty:terminal:requestSnapshot", (event, payload) =>
+  ipcMain.handle("intelligent-terminal:terminal:requestSnapshot", (event, payload) =>
     requestTerminalSessionSnapshot(event, payload, terminalWorkerManager));
-  ipcMain.handle("netcatty:terminal:applySnapshot", (event, payload) =>
+  ipcMain.handle("intelligent-terminal:terminal:applySnapshot", (event, payload) =>
     applyTerminalSessionSnapshot(event, payload, terminalWorkerManager));
-  ipcMain.handle("netcatty:terminal:setFlowPausedAndWait", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:terminal:setFlowPausedAndWait", async (event, payload) => {
     const sessionId = typeof payload?.sessionId === "string" ? payload.sessionId : "";
     if (!sessionId) return { success: false, error: "Missing terminal session" };
     if (payload?._flowArbitrated === true && !terminalWorkerManager) {
@@ -2190,7 +2190,7 @@ function registerHandlers(ipcMain, options = {}) {
     if (!payload?.paused) return { success: true };
     return requestTerminalOutputDrain(sessionId, terminalWorkerManager);
   });
-  ipcMain.handle("netcatty:terminal:acquireFlowPauseLease", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:terminal:acquireFlowPauseLease", async (event, payload) => {
     const sessionId = typeof payload?.sessionId === "string" ? payload.sessionId : "";
     if (!sessionId) return { success: false, error: "Missing terminal session" };
     registerFlowPauseSenderCleanup(event, terminalWorkerManager);
@@ -2216,7 +2216,7 @@ function registerHandlers(ipcMain, options = {}) {
     }
     return { success: true, leaseId: lease.leaseId };
   });
-  ipcMain.handle("netcatty:terminal:waitFlowPauseLease", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:terminal:waitFlowPauseLease", async (event, payload) => {
     const sessionId = typeof payload?.sessionId === "string" ? payload.sessionId : "";
     const leaseId = typeof payload?.leaseId === "string" ? payload.leaseId : "";
     if (!terminalFlowPauseArbiter.owns(sessionId, event?.sender?.id, leaseId)) {
@@ -2229,7 +2229,7 @@ function registerHandlers(ipcMain, options = {}) {
     );
     return requestTerminalOutputDrain(sessionId, terminalWorkerManager);
   });
-  ipcMain.handle("netcatty:terminal:releaseFlowPauseLease", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:terminal:releaseFlowPauseLease", async (event, payload) => {
     const sessionId = typeof payload?.sessionId === "string" ? payload.sessionId : "";
     const leaseId = typeof payload?.leaseId === "string" ? payload.leaseId : "";
     const released = terminalFlowPauseArbiter.release(
@@ -2248,7 +2248,7 @@ function registerHandlers(ipcMain, options = {}) {
     );
     return { success: true };
   });
-  ipcMain.handle("netcatty:terminal:markAttachClosePrepared", (event, payload) => {
+  ipcMain.handle("intelligent-terminal:terminal:markAttachClosePrepared", (event, payload) => {
     const sessionId = typeof payload?.sessionId === "string" ? payload.sessionId : "";
     const success = markAttachPopupClosePrepared(
       payload?.authorization,
@@ -2259,10 +2259,10 @@ function registerHandlers(ipcMain, options = {}) {
       ? { success: true }
       : { success: false, error: "Unauthorized attach request" };
   });
-  ipcMain.on("netcatty:terminal:snapshot-response", handleTerminalSessionSnapshotResponse);
-  ipcMain.on("netcatty:terminal:output-drain-response", handleTerminalOutputDrainResponse);
-  ipcMain.on("netcatty:terminal:apply-snapshot-response", handleTerminalSessionApplySnapshotResponse);
-  ipcMain.on("netcatty:terminal:display-ready", (event, payload) => {
+  ipcMain.on("intelligent-terminal:terminal:snapshot-response", handleTerminalSessionSnapshotResponse);
+  ipcMain.on("intelligent-terminal:terminal:output-drain-response", handleTerminalOutputDrainResponse);
+  ipcMain.on("intelligent-terminal:terminal:apply-snapshot-response", handleTerminalSessionApplySnapshotResponse);
+  ipcMain.on("intelligent-terminal:terminal:display-ready", (event, payload) => {
     const sessionId = typeof payload?.sessionId === "string" ? payload.sessionId : "";
     const readyMain = findRegisteredMainWebContents(event?.sender?.id);
     if (!sessionId || readyMain?.id !== event?.sender?.id) return;
@@ -2278,7 +2278,7 @@ function registerHandlers(ipcMain, options = {}) {
   });
   setFanoutSessionExit((sessionId, primaryWebContentsId, payload) => {
     terminalFlowPauseArbiter.clearSession(sessionId);
-    fanoutSessionLifecycleEvent(sessionId, primaryWebContentsId, "netcatty:exit", payload);
+    fanoutSessionLifecycleEvent(sessionId, primaryWebContentsId, "intelligent-terminal:exit", payload);
   });
 
   if (terminalWorkerManager) {
@@ -2286,22 +2286,22 @@ function registerHandlers(ipcMain, options = {}) {
       terminalFlowPauseArbiter.clearSession(sessionId);
     });
     [
-      "netcatty:local:start",
-      "netcatty:telnet:start",
-      "netcatty:mosh:start",
-      "netcatty:et:start",
-      "netcatty:serial:start",
-      "netcatty:serial:list",
-      "netcatty:serial:ymodem-send",
-      "netcatty:serial:ymodem-receive",
-      "netcatty:local:defaultShell",
-      "netcatty:local:validatePath",
-      "netcatty:shells:discover",
-      "netcatty:terminal:setEncoding",
-      "netcatty:telnet:getEchoMode",
+      "intelligent-terminal:local:start",
+      "intelligent-terminal:telnet:start",
+      "intelligent-terminal:mosh:start",
+      "intelligent-terminal:et:start",
+      "intelligent-terminal:serial:start",
+      "intelligent-terminal:serial:list",
+      "intelligent-terminal:serial:ymodem-send",
+      "intelligent-terminal:serial:ymodem-receive",
+      "intelligent-terminal:local:defaultShell",
+      "intelligent-terminal:local:validatePath",
+      "intelligent-terminal:shells:discover",
+      "intelligent-terminal:terminal:setEncoding",
+      "intelligent-terminal:telnet:getEchoMode",
     ].forEach((channel) => registerWorkerHandle(ipcMain, terminalWorkerManager, channel));
-    ipcMain.handle("netcatty:close:await", async (event, payload) => {
-      const result = await terminalWorkerManager.request("netcatty:close:await", payload, {
+    ipcMain.handle("intelligent-terminal:close:await", async (event, payload) => {
+      const result = await terminalWorkerManager.request("intelligent-terminal:close:await", payload, {
         webContentsId: event?.sender?.id,
       });
       // A skipped epoch-mismatch close must not drop the replacement's
@@ -2312,7 +2312,7 @@ function registerHandlers(ipcMain, options = {}) {
       }
       return result;
     });
-    ipcMain.on("netcatty:write", (event, payload) => {
+    ipcMain.on("intelligent-terminal:write", (event, payload) => {
       // Session log streams started in the main process (manual/script logs)
       // sanitize sudo-autofill markers and programmatic command echoes based
       // on the *input* that produced them. In worker mode the real write
@@ -2327,25 +2327,25 @@ function registerHandlers(ipcMain, options = {}) {
       } catch {
         // Activity tracking must not interfere with terminal input.
       }
-      terminalWorkerManager.send("netcatty:write", payload, {
+      terminalWorkerManager.send("intelligent-terminal:write", payload, {
         webContentsId: event?.sender?.id,
       });
     });
     [
-      "netcatty:interrupt",
-      "netcatty:resize",
-      "netcatty:pty:clear",
-      "netcatty:flow:ack",
+      "intelligent-terminal:interrupt",
+      "intelligent-terminal:resize",
+      "intelligent-terminal:pty:clear",
+      "intelligent-terminal:flow:ack",
     ].forEach((channel) => registerWorkerSend(ipcMain, terminalWorkerManager, channel));
-    ipcMain.on("netcatty:flow", (event, payload) => {
+    ipcMain.on("intelligent-terminal:flow", (event, payload) => {
       if (payload?._flowArbitrated === true) {
         setSessionFlowPaused(event, payload);
       } else {
         applyRendererFlowPauseRequest(event, payload, terminalWorkerManager);
       }
     });
-    ipcMain.on("netcatty:close", (event, payload) => {
-      terminalWorkerManager.send("netcatty:close", payload, {
+    ipcMain.on("intelligent-terminal:close", (event, payload) => {
+      terminalWorkerManager.send("intelligent-terminal:close", payload, {
         webContentsId: event?.sender?.id,
       });
       // Epoch-scoped closes may be no-ops in the worker; clearing here would
@@ -2357,33 +2357,33 @@ function registerHandlers(ipcMain, options = {}) {
     });
     return;
   }
-  ipcMain.handle("netcatty:local:start", startLocalSession);
-  ipcMain.handle("netcatty:telnet:start", startTelnetSession);
-  ipcMain.handle("netcatty:mosh:start", startMoshSession);
-  ipcMain.handle("netcatty:et:start", startEtSession);
-  ipcMain.handle("netcatty:serial:start", startSerialSession);
-  ipcMain.handle("netcatty:serial:list", listSerialPorts);
-  ipcMain.handle("netcatty:serial:ymodem-send", sendSerialYmodem);
-  ipcMain.handle("netcatty:serial:ymodem-receive", receiveSerialYmodem);
-  ipcMain.handle("netcatty:local:defaultShell", getDefaultShell);
-  ipcMain.handle("netcatty:local:validatePath", validatePath);
-  ipcMain.handle("netcatty:shells:discover", () => discoverShells());
-  ipcMain.handle("netcatty:terminal:setEncoding", setSessionEncoding);
-  ipcMain.handle("netcatty:telnet:getEchoMode", getTelnetEchoMode);
-  ipcMain.on("netcatty:write", writeToSession);
-  ipcMain.on("netcatty:interrupt", interruptSession);
-  ipcMain.on("netcatty:resize", resizeSession);
-  ipcMain.on("netcatty:pty:clear", clearSessionPtyBuffer);
-  ipcMain.on("netcatty:flow", (event, payload) => {
+  ipcMain.handle("intelligent-terminal:local:start", startLocalSession);
+  ipcMain.handle("intelligent-terminal:telnet:start", startTelnetSession);
+  ipcMain.handle("intelligent-terminal:mosh:start", startMoshSession);
+  ipcMain.handle("intelligent-terminal:et:start", startEtSession);
+  ipcMain.handle("intelligent-terminal:serial:start", startSerialSession);
+  ipcMain.handle("intelligent-terminal:serial:list", listSerialPorts);
+  ipcMain.handle("intelligent-terminal:serial:ymodem-send", sendSerialYmodem);
+  ipcMain.handle("intelligent-terminal:serial:ymodem-receive", receiveSerialYmodem);
+  ipcMain.handle("intelligent-terminal:local:defaultShell", getDefaultShell);
+  ipcMain.handle("intelligent-terminal:local:validatePath", validatePath);
+  ipcMain.handle("intelligent-terminal:shells:discover", () => discoverShells());
+  ipcMain.handle("intelligent-terminal:terminal:setEncoding", setSessionEncoding);
+  ipcMain.handle("intelligent-terminal:telnet:getEchoMode", getTelnetEchoMode);
+  ipcMain.on("intelligent-terminal:write", writeToSession);
+  ipcMain.on("intelligent-terminal:interrupt", interruptSession);
+  ipcMain.on("intelligent-terminal:resize", resizeSession);
+  ipcMain.on("intelligent-terminal:pty:clear", clearSessionPtyBuffer);
+  ipcMain.on("intelligent-terminal:flow", (event, payload) => {
     if (payload?._flowArbitrated === true) {
       setSessionFlowPaused(event, payload);
     } else {
       applyRendererFlowPauseRequest(event, payload, null);
     }
   });
-  ipcMain.on("netcatty:flow:ack", ackSessionFlow);
-  ipcMain.on("netcatty:close", closeSession);
-  ipcMain.handle("netcatty:close:await", closeSession);
+  ipcMain.on("intelligent-terminal:flow:ack", ackSessionFlow);
+  ipcMain.on("intelligent-terminal:close", closeSession);
+  ipcMain.handle("intelligent-terminal:close:await", closeSession);
 }
 
 /**
@@ -2405,7 +2405,7 @@ const { getDefaultShell, validatePath } = pathValidationApi;
  * root so the helper is testable without packaging the app.
  *
  * Note this returns the network-protocol `mosh-client`, not the `mosh`
- * wrapper script. Netcatty drives the SSH bootstrap itself and then
+ * wrapper script. Intelligent Terminal drives the SSH bootstrap itself and then
  * launches this bundled client directly.
  */
 function bundledMoshClient(opts = {}) {
@@ -2447,7 +2447,7 @@ function bundledMoshClient(opts = {}) {
  * the helper is testable without packaging the app.
  *
  * `et` is a self-contained client that performs its own SSH bootstrap and
- * EternalTerminal protocol handshake; Netcatty just spawns it as a PTY.
+ * EternalTerminal protocol handshake; Intelligent Terminal just spawns it as a PTY.
  */
 function bundledEtClient(opts = {}) {
   const isWin = (opts.platform || process.platform) === "win32";

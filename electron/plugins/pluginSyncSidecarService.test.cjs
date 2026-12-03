@@ -10,7 +10,7 @@ const { PluginDatabase } = require("./database.cjs");
 const { PluginSyncSidecarService } = require("./pluginSyncSidecarService.cjs");
 
 function tempDb(context) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-sidecar-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-sidecar-"));
   context.after(() => {
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
   });

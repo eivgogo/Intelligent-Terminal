@@ -54,11 +54,11 @@ const rendererReadyCallbacksByWebContentsId = new Map();
 const rendererReadySeenByWebContentsId = new Set();
 const rendererReadyWaitersByWebContentsId = new Map();
 const unhealthyWebContentsIds = new Set();
-const DEBUG_WINDOWS = process.env.NETCATTY_DEBUG_WINDOWS === "1";
+const DEBUG_WINDOWS = process.env.INTELLIGENT_TERMINAL_DEBUG_WINDOWS === "1";
 const OAUTH_DEFAULT_WIDTH = 600;
 const OAUTH_DEFAULT_HEIGHT = 700;
-const OAUTH_OVERLAY_ID = "__netcatty_oauth_loading__";
-const WINDOW_COMMAND_CLOSE_CHANNEL = "netcatty:window:command-close";
+const OAUTH_OVERLAY_ID = "__intelligent_terminal_oauth_loading__";
+const WINDOW_COMMAND_CLOSE_CHANNEL = "intelligent-terminal:window:command-close";
 // The OAuth callback port is chosen dynamically by oauthBridge (prefers
 // 45678, falls back to an OS-assigned free port if that is in use, #823),
 // so the in-app popup allow-list has to consult the bridge at popup-open
@@ -446,9 +446,9 @@ function requestWindowCommandClose(win) {
 
 function broadcastLanguageChanged() {
   try {
-    forEachMainWindow((win) => win.webContents?.send?.("netcatty:languageChanged", currentLanguage));
+    forEachMainWindow((win) => win.webContents?.send?.("intelligent-terminal:languageChanged", currentLanguage));
     if (settingsWindow && !settingsWindow.isDestroyed()) {
-      settingsWindow.webContents?.send?.("netcatty:languageChanged", currentLanguage);
+      settingsWindow.webContents?.send?.("intelligent-terminal:languageChanged", currentLanguage);
     }
   } catch {
     // ignore
@@ -584,13 +584,13 @@ function attachOAuthLoadingOverlay(win) {
       border-radius: 999px;
       border: 3px solid rgba(148, 163, 184, 0.35);
       border-top-color: currentColor;
-      animation: netcatty-oauth-spin 0.8s linear infinite;
+      animation: intelligent-terminal-oauth-spin 0.8s linear infinite;
     }
     #${OAUTH_OVERLAY_ID} .label {
       font-size: 14px;
       letter-spacing: 0.04em;
     }
-    @keyframes netcatty-oauth-spin {
+    @keyframes intelligent-terminal-oauth-spin {
       to { transform: rotate(360deg); }
     }
   `;
@@ -601,7 +601,7 @@ function attachOAuthLoadingOverlay(win) {
       const root = document.documentElement || document.body;
       const style = document.createElement("style");
       style.textContent = ${JSON.stringify(overlayStyle)};
-      style.setAttribute("data-netcatty-oauth", "style");
+      style.setAttribute("data-intelligent-terminal-oauth", "style");
       (document.head || root).appendChild(style);
 
       const overlay = document.createElement("div");
@@ -616,7 +616,7 @@ function attachOAuthLoadingOverlay(win) {
     (() => {
       const overlay = document.getElementById("${OAUTH_OVERLAY_ID}");
       if (overlay) overlay.remove();
-      const style = document.querySelector('style[data-netcatty-oauth="style"]');
+      const style = document.querySelector('style[data-intelligent-terminal-oauth="style"]');
       if (style) style.remove();
     })();
   `;
@@ -681,8 +681,8 @@ function setupDeferredShow(win, { timeoutMs = 3000, waitForRendererReady = true 
     tryShow();
   });
 
-  // Renderer calls netcattyBridge.rendererReady() after React mount,
-  // which sends IPC "netcatty:renderer:ready" → markRendererReady().
+  // Renderer calls intelligentTerminalBridge.rendererReady() after React mount,
+  // which sends IPC "intelligent-terminal:renderer:ready" → markRendererReady().
   // The timeout fallback (timeoutMs) ensures the window is shown even if
   // the signal is never received.
 
@@ -1029,7 +1029,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
   handlersRegistered = true;
   cachedNativeTheme = nativeTheme;
 
-  ipcMain.handle("netcatty:window:minimize", (event) => {
+  ipcMain.handle("intelligent-terminal:window:minimize", (event) => {
     const win = getWindowForIpcEvent(event);
     if (win && !win.isDestroyed()) {
       debugLog("window:minimize", { senderId: event?.sender?.id, windowId: win.webContents?.id });
@@ -1037,7 +1037,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     }
   });
 
-  ipcMain.handle("netcatty:window:maximize", (event) => {
+  ipcMain.handle("intelligent-terminal:window:maximize", (event) => {
     const win = getWindowForIpcEvent(event);
     if (win && !win.isDestroyed()) {
       debugLog("window:maximize", { senderId: event?.sender?.id, windowId: win.webContents?.id });
@@ -1052,7 +1052,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     return false;
   });
 
-  ipcMain.handle("netcatty:window:close", (event) => {
+  ipcMain.handle("intelligent-terminal:window:close", (event) => {
     try {
       if (typeof menuDeps?.isAppLocked === "function" && menuDeps.isAppLocked()) {
         return { success: false, reason: "app-locked" };
@@ -1072,7 +1072,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     }
   });
 
-  ipcMain.handle("netcatty:window:isMaximized", (event) => {
+  ipcMain.handle("intelligent-terminal:window:isMaximized", (event) => {
     const win = getWindowForIpcEvent(event);
     if (win && !win.isDestroyed()) {
       return win.isMaximized();
@@ -1080,7 +1080,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     return false;
   });
 
-  ipcMain.handle("netcatty:window:isFullscreen", (event) => {
+  ipcMain.handle("intelligent-terminal:window:isFullscreen", (event) => {
     const win = getWindowForIpcEvent(event);
     if (win && !win.isDestroyed()) {
       return win.isFullScreen();
@@ -1088,17 +1088,17 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     return false;
   });
 
-  ipcMain.handle("netcatty:window:focus", (event) => {
+  ipcMain.handle("intelligent-terminal:window:focus", (event) => {
     const win = getWindowForIpcEvent(event);
     return restoreWindowInputFocus(win);
   });
 
-  ipcMain.on("netcatty:window:set-terminal-keyboard-focus", (event, payload) => {
+  ipcMain.on("intelligent-terminal:window:set-terminal-keyboard-focus", (event, payload) => {
     const win = getWindowForIpcEvent(event);
     setTerminalKeyboardFocusForWindow(win, payload?.focused === true);
   });
 
-  ipcMain.handle("netcatty:window:setTitle", (event, title) => {
+  ipcMain.handle("intelligent-terminal:window:setTitle", (event, title) => {
     const win = getWindowForIpcEvent(event);
     if (!win || win.isDestroyed()) return false;
     try {
@@ -1117,7 +1117,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     }
   });
 
-  ipcMain.handle("netcatty:setTheme", (_event, theme) => {
+  ipcMain.handle("intelligent-terminal:setTheme", (_event, theme) => {
     currentTheme = theme;
     nativeTheme.themeSource = theme;
     rebuildApplicationMenu();
@@ -1132,7 +1132,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     return true;
   });
 
-  ipcMain.handle("netcatty:setBackgroundColor", (_event, color) => {
+  ipcMain.handle("intelligent-terminal:setBackgroundColor", (_event, color) => {
     const normalized = normalizeBackgroundColor(color);
     if (!normalized) return false;
     forEachMainWindow((win) => win.setBackgroundColor(normalized));
@@ -1142,12 +1142,12 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     return true;
   });
 
-  ipcMain.handle("netcatty:setWindowOpacity", (_event, opacity) => {
+  ipcMain.handle("intelligent-terminal:setWindowOpacity", (_event, opacity) => {
     applyWindowOpacity(opacity);
     return true;
   });
 
-  ipcMain.handle("netcatty:setLanguage", (_event, language) => {
+  ipcMain.handle("intelligent-terminal:setLanguage", (_event, language) => {
     currentLanguage = typeof language === "string" && language.length ? language : "en";
     rebuildApplicationMenu();
     broadcastLanguageChanged();
@@ -1155,7 +1155,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
   });
 
   // Settings window close handler
-  ipcMain.handle("netcatty:settings:close", (event) => {
+  ipcMain.handle("intelligent-terminal:settings:close", (event) => {
     // Prefer hiding the tracked settings window (reused on next open).
     if (settingsWindow && !settingsWindow.isDestroyed()) {
       debugLog("settings:close (tracked)", {
@@ -1185,7 +1185,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
   });
 
   // Broadcast settings changed to all windows (for cross-window sync)
-  ipcMain.on("netcatty:settings:changed", (event, payload) => {
+  ipcMain.on("intelligent-terminal:settings:changed", (event, payload) => {
     const senderId = event?.sender?.id;
     // Apply SSH transport idle park TTL in the main process (shared shell/SFTP/
     // transfer/port-forward connections). Renderer owns persistence; main owns
@@ -1208,11 +1208,11 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
     try {
       forEachMainWindow((win) => {
         if (!win.webContents.isDestroyed() && win.webContents.id !== senderId) {
-          win.webContents.send("netcatty:settings:changed", payload);
+          win.webContents.send("intelligent-terminal:settings:changed", payload);
         }
       });
       if (settingsWindow && !settingsWindow.isDestroyed() && !settingsWindow.webContents.isDestroyed() && settingsWindow.webContents.id !== senderId) {
-        settingsWindow.webContents.send("netcatty:settings:changed", payload);
+        settingsWindow.webContents.send("intelligent-terminal:settings:changed", payload);
       }
     } catch {
       // ignore - frame may be disposed during HMR
@@ -1220,7 +1220,7 @@ function registerWindowHandlers(ipcMain, nativeTheme) {
   });
 
   // Renderer reports first meaningful paint/mount; used to avoid initial blank screen.
-  ipcMain.on("netcatty:renderer:ready", (event) => {
+  ipcMain.on("intelligent-terminal:renderer:ready", (event) => {
     const wcId = event?.sender?.id;
     if (!wcId) return;
     resolveRendererReady(wcId);
@@ -1423,7 +1423,7 @@ function showAndFocusMainWindow(win) {
  */
 function notifyWindowFocusRequested(win) {
   if (!win || win.isDestroyed?.()) return;
-  safeSend(win.webContents, "netcatty:window:focus-requested");
+  safeSend(win.webContents, "intelligent-terminal:window:focus-requested");
 }
 
 /**
@@ -1432,7 +1432,7 @@ function notifyWindowFocusRequested(win) {
  */
 function notifyWindowWillHide(win) {
   if (!win || win.isDestroyed?.()) return;
-  safeSend(win.webContents, "netcatty:window:will-hide");
+  safeSend(win.webContents, "intelligent-terminal:window:will-hide");
 }
 
 module.exports = {

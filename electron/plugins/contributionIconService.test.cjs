@@ -23,7 +23,7 @@ function pngHeader(width, height) {
 }
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-icon-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-icon-"));
   fs.mkdirSync(path.join(root, "assets"));
   fs.writeFileSync(path.join(root, "assets", "light.png"), pngHeader(128, 64));
   fs.writeFileSync(path.join(root, "assets", "dark.png"), pngHeader(128, 64));

@@ -49,11 +49,11 @@ export function assertCloudProviderId(provider: string): CloudProviderId {
 /** localStorage / encrypted local key for a provider connection record. */
 export function providerConnectionStorageKey(provider: CloudProviderId): string {
   if (isBuiltinCloudProvider(provider)) {
-    return `netcatty_provider_${provider}_v1`;
+    return `intelligent_terminal_provider_${provider}_v1`;
   }
   // Plugin IDs may contain characters unsafe for ad-hoc key templates.
-  return `netcatty_provider_plugin_v1:${provider}`;
+  return `intelligent_terminal_provider_plugin_v1:${provider}`;
 }
 
 /** Registry of dynamic plugin provider IDs that have been connected on this device. */
-export const PLUGIN_CLOUD_PROVIDER_REGISTRY_KEY = 'netcatty_plugin_cloud_providers_v1';
+export const PLUGIN_CLOUD_PROVIDER_REGISTRY_KEY = 'intelligent_terminal_plugin_cloud_providers_v1';

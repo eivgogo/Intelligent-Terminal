@@ -10,7 +10,7 @@ import { PluginContributionIcon } from './PluginContributionIcon';
 
 export { requestOpenPluginView };
 
-const DEFAULT_KEYBINDING_CONTEXT = Object.freeze({ 'netcatty.surface': 'keybinding' });
+const DEFAULT_KEYBINDING_CONTEXT = Object.freeze({ 'intelligent-terminal.surface': 'keybinding' });
 
 export function PluginContributionHost({
   locale,

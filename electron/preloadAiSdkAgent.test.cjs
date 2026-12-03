@@ -43,7 +43,7 @@ test("aiSdkAgentStream whitelists CodeBuddy options without overriding core fiel
     },
   );
 
-  assert.equal(invocation.channel, "netcatty:ai:sdk-agent:stream");
+  assert.equal(invocation.channel, "intelligent-terminal:ai:sdk-agent:stream");
   assert.equal(invocation.payload.requestId, "request-1");
   assert.equal(invocation.payload.chatSessionId, "chat-1");
   assert.equal(invocation.payload.permissionMode, "observer");

@@ -172,7 +172,7 @@ test("resolveCursorCliExecMode maps observer to ask and others to agent", () => 
   assert.equal(resolveCursorCliExecMode("auto"), "agent");
 });
 
-test("mergeWorkspaceMcpJson upserts netcatty without dropping others", () => {
+test("mergeWorkspaceMcpJson upserts intelligent-terminal without dropping others", () => {
   resetMcpMergeRefcountsForTests();
   const files = new Map();
   files.set("/repo/.cursor/mcp.json", JSON.stringify({
@@ -180,7 +180,7 @@ test("mergeWorkspaceMcpJson upserts netcatty without dropping others", () => {
   }, null, 2));
 
   const handle = mergeWorkspaceMcpJson("/repo", [{
-    name: "netcatty-remote-hosts",
+    name: "intelligent-terminal-remote-hosts",
     command: "node",
     args: ["mcp.cjs"],
     env: [{ name: "TOKEN", value: "x" }],
@@ -193,9 +193,9 @@ test("mergeWorkspaceMcpJson upserts netcatty without dropping others", () => {
 
   const written = JSON.parse(files.get("/repo/.cursor/mcp.json"));
   assert.equal(written.mcpServers.other.command, "echo");
-  assert.equal(written.mcpServers["netcatty-remote-hosts"].command, "node");
-  assert.equal(written.mcpServers["netcatty-remote-hosts"].type, "stdio");
-  assert.equal(written.mcpServers["netcatty-remote-hosts"].env.TOKEN, "x");
+  assert.equal(written.mcpServers["intelligent-terminal-remote-hosts"].command, "node");
+  assert.equal(written.mcpServers["intelligent-terminal-remote-hosts"].type, "stdio");
+  assert.equal(written.mcpServers["intelligent-terminal-remote-hosts"].env.TOKEN, "x");
 
   handle.restore();
   assert.ok(files.get("/repo/.cursor/mcp.json").includes('"other"'));
@@ -214,19 +214,19 @@ test("mergeWorkspaceMcpJson concurrent turns restore original only after last", 
   };
 
   const a = mergeWorkspaceMcpJson("/repo", [{
-    name: "netcatty-remote-hosts",
+    name: "intelligent-terminal-remote-hosts",
     command: "node",
     args: ["a.cjs"],
   }], fsApi);
   const b = mergeWorkspaceMcpJson("/repo", [{
-    name: "netcatty-remote-hosts",
+    name: "intelligent-terminal-remote-hosts",
     command: "node",
     args: ["b.cjs"],
   }], fsApi);
 
   a.restore();
   // First restore must keep the merged file while another turn is in flight.
-  assert.ok(files.get("/repo/.cursor/mcp.json").includes("netcatty-remote-hosts"));
+  assert.ok(files.get("/repo/.cursor/mcp.json").includes("intelligent-terminal-remote-hosts"));
   b.restore();
   assert.equal(files.get("/repo/.cursor/mcp.json"), original);
 });
@@ -447,7 +447,7 @@ test("runCursorCliTurn force-kills and settles when the CLI ignores SIGTERM", as
     model: "auto",
     env: {},
     permissionMode: "confirm",
-    injectedMcpServers: [{ name: "netcatty", command: "node", args: [] }],
+    injectedMcpServers: [{ name: "intelligent-terminal", command: "node", args: [] }],
     emitter,
     signal: ac.signal,
     abortGraceMs: 5,
@@ -602,7 +602,7 @@ test("resolveCursorCliSpawnSpec keeps a native exe on argv without a shell", () 
 });
 
 test("spawnCursorCliProcess launches the installer node+script with the prompt on argv", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-turn-spawn-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-turn-spawn-"));
   try {
     const versionDir = path.join(tmp, "versions", "2026.06.01-abc");
     fs.mkdirSync(versionDir, { recursive: true });
@@ -759,8 +759,8 @@ test("listCursorCliModels aborts a hung CLI and settles after forced cleanup", a
   assert.deepEqual(signals, ["SIGTERM", "SIGKILL"]);
 });
 
-test("resolveCursorCliWorkspaceCwd prefers Netcatty temp over unwritable preferred cwd", () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cli-ws-"));
+test("resolveCursorCliWorkspaceCwd prefers Intelligent Terminal temp over unwritable preferred cwd", () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cli-ws-"));
   const resolved = resolveCursorCliWorkspaceCwd({
     preferredCwd: "/",
     chatSessionId: "ai_chat_1",
@@ -773,7 +773,7 @@ test("resolveCursorCliWorkspaceCwd prefers Netcatty temp over unwritable preferr
 
 test("runCursorCliTurn uses temp workspace for MCP merge and --workspace when cwd is /", async () => {
   const emitter = makeEmitter();
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cli-ws-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cli-ws-"));
   const observed = { spawnCwd: null, args: null, mergeCwd: null };
   const fakeChild = new EventEmitter();
   fakeChild.stdout = new EventEmitter();
@@ -791,10 +791,10 @@ test("runCursorCliTurn uses temp workspace for MCP merge and --workspace when cw
     env: {},
     permissionMode: "confirm",
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "node",
       args: ["server.cjs"],
-      env: [{ name: "NETCATTY_MCP_PORT", value: "1" }],
+      env: [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "1" }],
     }],
     emitter,
     spawnImpl: (_cmd, args, opts) => {
@@ -840,7 +840,7 @@ test("runCursorCliTurn surfaces MCP merge failure instead of continuing without 
     env: {},
     permissionMode: "confirm",
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "node",
       args: ["server.cjs"],
     }],
@@ -864,5 +864,5 @@ test("runCursorCliTurn surfaces MCP merge failure instead of continuing without 
   assert.equal(spawned, false);
   assert.equal(emitter.calls.length, 1);
   assert.equal(emitter.calls[0][0], "error");
-  assert.match(emitter.calls[0][1], /Failed to prepare Netcatty MCP for Cursor CLI/i);
+  assert.match(emitter.calls[0][1], /Failed to prepare Intelligent Terminal MCP for Cursor CLI/i);
 });

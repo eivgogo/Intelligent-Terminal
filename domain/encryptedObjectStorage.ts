@@ -1,6 +1,6 @@
 /**
  * Shared encrypted-object storage surface for built-in cloud adapters and
- * plugin sync Providers. Netcatty always encrypts before write and decrypts
+ * plugin sync Providers. Intelligent Terminal always encrypts before write and decrypts
  * after read; implementations only handle already-encrypted bytes.
  */
 
@@ -68,4 +68,4 @@ export interface EncryptedObjectStorage {
 }
 
 /** Default object key used when adapting the legacy single-file CloudAdapter path. */
-export const DEFAULT_ENCRYPTED_SYNC_OBJECT_KEY = 'netcatty-vault.json';
+export const DEFAULT_ENCRYPTED_SYNC_OBJECT_KEY = 'intelligent-terminal-vault.json';

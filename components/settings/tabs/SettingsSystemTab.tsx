@@ -20,7 +20,7 @@ import type {
   AppLockTimeoutMinutes,
 } from "../../../domain/appLock";
 import { getCredentialProtectionAvailability } from "../../../infrastructure/services/credentialProtection";
-import { netcattyBridge } from "../../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../../infrastructure/services/intelligentTerminalBridge";
 import type { UpdateState } from "../../../application/state/useUpdateCheck";
 import { SessionLogFormat, keyEventToString } from "../../../domain/models";
 import type {
@@ -273,7 +273,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
 
   // Load app version (and name) on mount
   useEffect(() => {
-    const promise = netcattyBridge.get()?.getAppInfo?.();
+    const promise = intelligentTerminalBridge.get()?.getAppInfo?.();
     if (promise) {
       promise
         .then((info) => {
@@ -285,7 +285,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, []);
 
   const loadTempDirInfo = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.getTempDirInfo) return;
 
     setIsLoading(true);
@@ -318,7 +318,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [loadCredentialProtectionStatus]);
 
   const loadCrashLogs = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.getCrashLogs) return;
     setIsLoadingCrashLogs(true);
     try {
@@ -336,7 +336,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [loadCrashLogs]);
 
   const loadSshDebugLogInfo = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.getSshDebugLogInfo) return;
     setIsLoadingSshDebugLogInfo(true);
     try {
@@ -364,7 +364,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
         setLogEntries([]);
         return;
       }
-      const bridge = netcattyBridge.get();
+      const bridge = intelligentTerminalBridge.get();
       if (!bridge?.readCrashLog) return;
       const requestId = ++expandRequestRef.current;
       // Optimistically show expanded state while loading
@@ -384,7 +384,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   );
 
   const handleClearCrashLogs = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.clearCrashLogs) return;
     setIsClearingCrashLogs(true);
     setCrashLogClearResult(null);
@@ -403,13 +403,13 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [loadCrashLogs]);
 
   const handleOpenCrashLogsDir = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.openCrashLogsDir) return;
     await bridge.openCrashLogsDir();
   }, []);
 
   const handleClearTempFiles = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.clearTempDir) return;
 
     setIsClearing(true);
@@ -427,13 +427,13 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [loadTempDirInfo]);
 
   const handleOpenTempDir = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!tempDirInfo?.path || !bridge?.openTempDir) return;
     await bridge.openTempDir();
   }, [tempDirInfo]);
 
   const handleSelectSessionLogsDir = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.selectSessionLogsDir) return;
 
     try {
@@ -447,7 +447,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [setSessionLogsDir]);
 
   const handleOpenSessionLogsDir = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!sessionLogsDir || !bridge?.openSessionLogsDir) return;
 
     try {
@@ -458,7 +458,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [sessionLogsDir]);
 
   const handleClearSessionLogs = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!sessionLogsDir || !bridge?.clearSessionLogsDir) return;
     if (!window.confirm(t("settings.sessionLogs.clearConfirm"))) return;
 
@@ -480,7 +480,7 @@ const SettingsSystemTab: React.FC<SettingsSystemTabProps> = ({
   }, [sessionLogsDir, t]);
 
   const handleOpenSshDebugLogDir = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.openSshDebugLogDir) return;
     await bridge.openSshDebugLogDir();
   }, []);

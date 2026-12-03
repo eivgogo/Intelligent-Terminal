@@ -1,11 +1,11 @@
-/// <reference path="./types/global/netcatty-bridge-session.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-sftp.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-sync.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-files.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-ai.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-app.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-system.d.ts" />
-/// <reference path="./types/global/netcatty-bridge-script.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-session.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-sftp.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-sync.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-files.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-ai.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-app.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-system.d.ts" />
+/// <reference path="./types/global/intelligent-terminal-bridge-script.d.ts" />
 declare module "*.cjs" {
   const value: Record<string, unknown>;
   export = value;
@@ -19,7 +19,7 @@ declare module 'react' {
 
 declare global {
   // Proxy configuration for SSH connections
-  interface NetcattyProxyConfig {
+  interface IntelligentTerminalProxyConfig {
     type: 'http' | 'socks5' | 'command';
     host: string;
     port: number;
@@ -39,7 +39,7 @@ declare global {
   }
 
   // Jump host configuration for SSH tunneling
-  interface NetcattyJumpHost {
+  interface IntelligentTerminalJumpHost {
     hostname: string;
     hostId?: string;
     port: number;
@@ -54,7 +54,7 @@ declare global {
     keyId?: string;
     keySource?: 'generated' | 'imported' | 'reference';
     label?: string; // Display label for UI
-    proxy?: NetcattyProxyConfig;
+    proxy?: IntelligentTerminalProxyConfig;
     identityFilePaths?: string[];
     useSshAgent?: boolean;
     agentPublicKeys?: string[];
@@ -84,7 +84,7 @@ declare global {
 
   // Host key information for verification
   // Reserved for future host key verification UI feature
-  interface _NetcattyHostKeyInfo {
+  interface _IntelligentTerminalHostKeyInfo {
     hostname: string;
     port: number;
     keyType: string;
@@ -92,7 +92,7 @@ declare global {
     publicKey?: string;
   }
 
-  interface NetcattySSHOptions {
+  interface IntelligentTerminalSSHOptions {
     sessionId?: string;
     hostId?: string;
     hostLabel?: string;
@@ -122,9 +122,9 @@ declare global {
     // Environment variables to set in the remote shell
     env?: Record<string, string>;
     // Proxy configuration
-    proxy?: NetcattyProxyConfig;
+    proxy?: IntelligentTerminalProxyConfig;
     // Jump hosts (bastion chain)
-    jumpHosts?: NetcattyJumpHost[];
+    jumpHosts?: IntelligentTerminalJumpHost[];
     // SSH-level keepalive interval in seconds (0 = disabled)
     keepaliveInterval?: number;
     // Unanswered keepalives before ssh2 declares the connection dead
@@ -215,8 +215,8 @@ declare global {
     passphrase?: string;
     knownHosts?: import("./domain/models").KnownHost[];
     verifyHostKeys?: boolean;
-    proxy?: NetcattyProxyConfig;
-    jumpHosts?: NetcattyJumpHost[];
+    proxy?: IntelligentTerminalProxyConfig;
+    jumpHosts?: IntelligentTerminalJumpHost[];
     identityFilePaths?: string[];
     useSshAgent?: boolean;
     agentPublicKeys?: string[];
@@ -290,7 +290,7 @@ declare global {
         ruleId?: string;
       };
 
-  interface NetcattyWindowsPtyInfo {
+  interface IntelligentTerminalWindowsPtyInfo {
     backend: 'conpty' | 'winpty';
     buildNumber?: number;
   }
@@ -298,12 +298,12 @@ declare global {
   type PortForwardStatusCallback = (status: 'inactive' | 'connecting' | 'active' | 'error', error?: string) => void;
   type PortForwardRuntimeEventCallback = (event: PortForwardRuntimeEvent) => void;
 
-  interface NetcattyPluginRuntimeStatus {
+  interface IntelligentTerminalPluginRuntimeStatus {
     available: boolean;
     experimental: true;
   }
 
-  interface NetcattyInstalledPlugin {
+  interface IntelligentTerminalInstalledPlugin {
     id: string;
     enabled: boolean;
     activeVersion: string | null;
@@ -316,87 +316,87 @@ declare global {
     };
   }
 
-  interface NetcattyExtensionProviderContribution {
+  interface IntelligentTerminalExtensionProviderContribution {
     pluginId: string;
     pluginVersion: string;
     pluginDisplayName?: string;
-    provider: import("@netcatty/plugin-contract").ProviderContribution;
+    provider: import("@intelligent-terminal/plugin-contract").ProviderContribution;
   }
 
-  interface NetcattyExtensionProviderRequest {
+  interface IntelligentTerminalExtensionProviderRequest {
     providerId: string;
     kind: 'connection' | 'authentication' | 'importer';
     operation: string;
     requestId?: string;
-    payload?: import("@netcatty/plugin-contract").JsonValue;
+    payload?: import("@intelligent-terminal/plugin-contract").JsonValue;
     deadlineMs?: number;
   }
 
-  interface NetcattyPluginConnectionStartRequest {
+  interface IntelligentTerminalPluginConnectionStartRequest {
     requestId?: string;
     sessionId: string;
     protocol?: string;
     hostLabel?: string;
     hostname?: string;
     providerId: string;
-    configuration: import("@netcatty/plugin-contract").JsonValue;
+    configuration: import("@intelligent-terminal/plugin-contract").JsonValue;
     columns: number;
     rows: number;
-    credential?: import("@netcatty/plugin-contract").CredentialRef | import("@netcatty/plugin-contract").SecretRef;
+    credential?: import("@intelligent-terminal/plugin-contract").CredentialRef | import("@intelligent-terminal/plugin-contract").SecretRef;
     authenticationProviderId?: string;
     sessionLog?: { enabled: boolean; directory: string; format: string; timestampsEnabled?: boolean };
     deadlineMs?: number;
   }
 
-  interface NetcattyPluginImporterPreview {
+  interface IntelligentTerminalPluginImporterPreview {
     providerId: string;
-    result: import("@netcatty/plugin-contract").ImporterParseResult;
-    records: ReadonlyArray<import("@netcatty/plugin-contract").ImporterRecord>;
+    result: import("@intelligent-terminal/plugin-contract").ImporterParseResult;
+    records: ReadonlyArray<import("@intelligent-terminal/plugin-contract").ImporterRecord>;
   }
 
-  interface NetcattyPluginImporterProgressEvent {
+  interface IntelligentTerminalPluginImporterProgressEvent {
     requestId: string;
     providerId: string;
-    progress: Extract<import("@netcatty/plugin-contract").ImporterRecord, { type: "progress" }>;
+    progress: Extract<import("@intelligent-terminal/plugin-contract").ImporterRecord, { type: "progress" }>;
   }
 
-  interface NetcattyPluginAuthenticationChallengeOpenEvent {
+  interface IntelligentTerminalPluginAuthenticationChallengeOpenEvent {
     requestId: string;
     challengeRequestId: string;
-    challenge: import("@netcatty/plugin-contract").AuthenticationChallenge;
+    challenge: import("@intelligent-terminal/plugin-contract").AuthenticationChallenge;
   }
 
-  interface NetcattyPluginAuthenticationChallengeCancelEvent {
+  interface IntelligentTerminalPluginAuthenticationChallengeCancelEvent {
     requestId: string;
     challengeRequestId: string;
     challengeId?: string;
     cancelled: true;
   }
 
-  type NetcattyPluginAuthenticationChallengeEvent =
-    | NetcattyPluginAuthenticationChallengeOpenEvent
-    | NetcattyPluginAuthenticationChallengeCancelEvent;
+  type IntelligentTerminalPluginAuthenticationChallengeEvent =
+    | IntelligentTerminalPluginAuthenticationChallengeOpenEvent
+    | IntelligentTerminalPluginAuthenticationChallengeCancelEvent;
 
-  interface NetcattyBridge {
-    getPluginRuntimeStatus?(): Promise<NetcattyPluginRuntimeStatus>;
-    listPlugins?(): Promise<NetcattyInstalledPlugin[]>;
-    installPluginPackage?(archivePath: string, options?: { enable?: boolean }): Promise<NetcattyInstalledPlugin>;
-    setPluginEnabled?(pluginId: string, enabled: boolean): Promise<NetcattyInstalledPlugin>;
-    restartPlugin?(pluginId: string): Promise<NetcattyInstalledPlugin>;
+  interface IntelligentTerminalBridge {
+    getPluginRuntimeStatus?(): Promise<IntelligentTerminalPluginRuntimeStatus>;
+    listPlugins?(): Promise<IntelligentTerminalInstalledPlugin[]>;
+    installPluginPackage?(archivePath: string, options?: { enable?: boolean }): Promise<IntelligentTerminalInstalledPlugin>;
+    setPluginEnabled?(pluginId: string, enabled: boolean): Promise<IntelligentTerminalInstalledPlugin>;
+    restartPlugin?(pluginId: string): Promise<IntelligentTerminalInstalledPlugin>;
     uninstallPlugin?(pluginId: string): Promise<boolean>;
-    getPluginContributions?(options?: NetcattyPluginContributionQuery): Promise<NetcattyPluginContributionSnapshot>;
-    getPluginContributionIcon?(pluginId: string, icon: Extract<NetcattyPluginIconReference, { kind: 'package' }>): Promise<{ light: string; dark?: string }>;
+    getPluginContributions?(options?: IntelligentTerminalPluginContributionQuery): Promise<IntelligentTerminalPluginContributionSnapshot>;
+    getPluginContributionIcon?(pluginId: string, icon: Extract<IntelligentTerminalPluginIconReference, { kind: 'package' }>): Promise<{ light: string; dark?: string }>;
     executePluginCommand?(command: string, args?: unknown, context?: Record<string, unknown>): Promise<unknown>;
     updatePluginSetting?(pluginId: string, settingId: string, value: unknown, scopeId?: string): Promise<{ restartRequired: boolean }>;
     resetPluginSetting?(pluginId: string, settingId: string, scopeId?: string): Promise<{ restartRequired: boolean }>;
-    setPluginEnvironment?(environment: NetcattyPluginEnvironment): Promise<void>;
-    listPluginTerminalProviders?(options: NetcattyTerminalProviderQuery): Promise<ReadonlyArray<NetcattyTerminalProviderContribution>>;
-    providePluginTerminal?(request: NetcattyTerminalProviderRequest): Promise<ReadonlyArray<NetcattyTerminalProviderResult>>;
+    setPluginEnvironment?(environment: IntelligentTerminalPluginEnvironment): Promise<void>;
+    listPluginTerminalProviders?(options: IntelligentTerminalTerminalProviderQuery): Promise<ReadonlyArray<IntelligentTerminalTerminalProviderContribution>>;
+    providePluginTerminal?(request: IntelligentTerminalTerminalProviderRequest): Promise<ReadonlyArray<IntelligentTerminalTerminalProviderResult>>;
     cancelPluginTerminalRequest?(requestId: string): Promise<boolean>;
-    publishPluginTerminalSessionEvent?(event: NetcattyTerminalSessionEvent): Promise<ReadonlyArray<{ pluginId: string; delivered: boolean }>>;
-    listPluginExtensionProviders?(options: { kind: 'connection' | 'authentication' | 'importer' | 'sync'; locale?: string }): Promise<ReadonlyArray<NetcattyExtensionProviderContribution>>;
+    publishPluginTerminalSessionEvent?(event: IntelligentTerminalTerminalSessionEvent): Promise<ReadonlyArray<{ pluginId: string; delivered: boolean }>>;
+    listPluginExtensionProviders?(options: { kind: 'connection' | 'authentication' | 'importer' | 'sync'; locale?: string }): Promise<ReadonlyArray<IntelligentTerminalExtensionProviderContribution>>;
     updatePluginCredentialCatalog?(entries: ReadonlyArray<{ id: string; ciphertext: string }>): Promise<number>;
-    invokePluginExtensionProvider?(request: NetcattyExtensionProviderRequest): Promise<import("@netcatty/plugin-contract").JsonValue>;
+    invokePluginExtensionProvider?(request: IntelligentTerminalExtensionProviderRequest): Promise<import("@intelligent-terminal/plugin-contract").JsonValue>;
     cancelPluginExtensionRequest?(requestId: string): Promise<boolean>;
     pluginSyncConnect?(request: {
       requestId?: string;
@@ -488,14 +488,14 @@ declare global {
     collectPluginSyncSidecars?(): Promise<unknown>;
     applyPluginSyncSidecars?(bundle: unknown): Promise<{ applied: boolean; count?: number; entries?: unknown }>;
     pluginHostReady?(): boolean;
-    startPluginConnection?(request: NetcattyPluginConnectionStartRequest): Promise<{ sessionId: string; providerId: string; status: 'connecting' | 'connected'; diagnostics: ReadonlyArray<import("@netcatty/plugin-contract").ProviderValidationIssue> }>;
+    startPluginConnection?(request: IntelligentTerminalPluginConnectionStartRequest): Promise<{ sessionId: string; providerId: string; status: 'connecting' | 'connected'; diagnostics: ReadonlyArray<import("@intelligent-terminal/plugin-contract").ProviderValidationIssue> }>;
     writePluginConnection?(sessionId: string, data: Uint8Array): Promise<void>;
     controlPluginConnection?(sessionId: string, operation: 'resize' | 'signal' | 'reconnect' | 'close' | 'getStatus', payload?: Record<string, unknown>): Promise<unknown>;
-    detectPluginImporter?(request: { providerId: string; sample: Uint8Array; fileName?: string; mediaType?: string; deadlineMs?: number }): Promise<import("@netcatty/plugin-contract").ImporterDetectResult>;
+    detectPluginImporter?(request: { providerId: string; sample: Uint8Array; fileName?: string; mediaType?: string; deadlineMs?: number }): Promise<import("@intelligent-terminal/plugin-contract").ImporterDetectResult>;
     selectPluginImporterFile?(): Promise<{ selectionToken: string; fileName: string; sample: Uint8Array } | null>;
     releasePluginImporterFile?(selectionToken: string): Promise<boolean>;
-    parsePluginImporterFile?(request: { requestId?: string; providerId: string; selectionToken: string; mediaType?: string; options?: import("@netcatty/plugin-contract").JsonValue; deadlineMs?: number }): Promise<NetcattyPluginImporterPreview>;
-    onPluginImporterProgress?(callback: (event: NetcattyPluginImporterProgressEvent) => void): () => void;
+    parsePluginImporterFile?(request: { requestId?: string; providerId: string; selectionToken: string; mediaType?: string; options?: import("@intelligent-terminal/plugin-contract").JsonValue; deadlineMs?: number }): Promise<IntelligentTerminalPluginImporterPreview>;
+    onPluginImporterProgress?(callback: (event: IntelligentTerminalPluginImporterProgressEvent) => void): () => void;
     respondPluginAuthenticationChallenge?(response: {
       requestId: string;
       challengeRequestId: string;
@@ -503,30 +503,30 @@ declare global {
       response?: string | boolean | ReadonlyArray<string>;
       cancelled?: boolean;
     }): Promise<void>;
-    onPluginAuthenticationChallenge?(callback: (event: NetcattyPluginAuthenticationChallengeEvent) => void): () => void;
+    onPluginAuthenticationChallenge?(callback: (event: IntelligentTerminalPluginAuthenticationChallengeEvent) => void): () => void;
     onPluginConnectionData?(callback: (event: { sessionId: string; data: Uint8Array }) => void): () => void;
     onPluginConnectionClosed?(callback: (event: { sessionId: string; reason: string }) => void): () => void;
-    openPluginView?(payload: NetcattyPluginViewOpenRequest): Promise<{ instanceId: string }>;
+    openPluginView?(payload: IntelligentTerminalPluginViewOpenRequest): Promise<{ instanceId: string }>;
     closePluginView?(instanceId: string): Promise<void>;
     setPluginViewBounds?(instanceId: string, bounds: { x: number; y: number; width: number; height: number }): Promise<void>;
     setPluginViewVisibility?(instanceId: string, visible: boolean): Promise<void>;
     postPluginViewMessage?(instanceId: string, message: unknown): Promise<void>;
     onPluginContributionsChanged?(callback: (event: { reason: string; pluginId: string | null; revision: number }) => void): () => void;
     onPluginViewMessage?(callback: (event: { pluginId: string; viewId: string; message: unknown }) => void): () => void;
-    onPluginViewClosed?(callback: (event: NetcattyPluginViewClosedEvent) => void): () => void;
-    getPluginScopeCatalog?(): Promise<NetcattyPluginScopeCatalog>;
-    setPluginScopeCatalog?(catalog: NetcattyPluginScopeCatalog): Promise<void>;
-    onPluginScopeCatalogChanged?(callback: (catalog: NetcattyPluginScopeCatalog) => void): () => void;
+    onPluginViewClosed?(callback: (event: IntelligentTerminalPluginViewClosedEvent) => void): () => void;
+    getPluginScopeCatalog?(): Promise<IntelligentTerminalPluginScopeCatalog>;
+    setPluginScopeCatalog?(catalog: IntelligentTerminalPluginScopeCatalog): Promise<void>;
+    onPluginScopeCatalogChanged?(callback: (catalog: IntelligentTerminalPluginScopeCatalog) => void): () => void;
   }
 
-  interface NetcattyPluginContributionQuery {
+  interface IntelligentTerminalPluginContributionQuery {
     locale?: string;
     context?: Record<string, unknown>;
     menuContexts?: Partial<Record<string, Record<string, unknown>>>;
     scopeIds?: Partial<Record<'workspace' | 'host' | 'session' | 'device', string>>;
   }
 
-  interface NetcattyPluginSettingContribution {
+  interface IntelligentTerminalPluginSettingContribution {
     id: string;
     label: string;
     description?: string;
@@ -548,18 +548,18 @@ declare global {
     valueSchema?: unknown;
   }
 
-  type NetcattyPluginIconReference =
+  type IntelligentTerminalPluginIconReference =
     | { kind: 'theme'; name: string }
     | { kind: 'package'; light: string; dark?: string };
 
-  interface NetcattyPluginContributionSnapshot {
+  interface IntelligentTerminalPluginContributionSnapshot {
     locale: string;
     plugins: ReadonlyArray<{
       id: string;
       version: string;
       displayName: string;
       description: string;
-      commands: ReadonlyArray<{ id: string; title: string; category?: string; description?: string; icon?: NetcattyPluginIconReference; enabled: boolean }>;
+      commands: ReadonlyArray<{ id: string; title: string; category?: string; description?: string; icon?: IntelligentTerminalPluginIconReference; enabled: boolean }>;
       keybindings: ReadonlyArray<{ command: string; key: string; mac?: string; linux?: string; windows?: string; args?: unknown; enabled: boolean }>;
       menus: ReadonlyArray<{
         id: string;
@@ -574,14 +574,14 @@ declare global {
         group?: string;
         shortcut?: string;
         showKeybinding?: boolean;
-        icon?: NetcattyPluginIconReference;
+        icon?: IntelligentTerminalPluginIconReference;
       }>;
-      settings: ReadonlyArray<NetcattyPluginSettingContribution>;
-      views: ReadonlyArray<{ id: string; title: string; location: string; entry: string; icon?: NetcattyPluginIconReference; order?: number; visible: boolean; retainContextWhenHidden?: boolean }>;
+      settings: ReadonlyArray<IntelligentTerminalPluginSettingContribution>;
+      views: ReadonlyArray<{ id: string; title: string; location: string; entry: string; icon?: IntelligentTerminalPluginIconReference; order?: number; visible: boolean; retainContextWhenHidden?: boolean }>;
     }>;
   }
 
-  interface NetcattyPluginEnvironment {
+  interface IntelligentTerminalPluginEnvironment {
     locale: string;
     theme: string;
     reducedMotion: boolean;
@@ -589,7 +589,7 @@ declare global {
     themeTokens?: Record<string, string>;
   }
 
-  type NetcattyTerminalProviderKind =
+  type IntelligentTerminalTerminalProviderKind =
     | 'terminal.completion'
     | 'terminal.decoration'
     | 'terminal.link'
@@ -600,7 +600,7 @@ declare global {
     | 'terminal.background'
     | 'terminal.theme';
 
-  interface NetcattyTerminalProviderContribution {
+  interface IntelligentTerminalTerminalProviderContribution {
     pluginId: string;
     pluginVersion: string;
     runtimeId?: string;
@@ -609,19 +609,19 @@ declare global {
       id: string;
       label: string;
       description?: string;
-      kind: NetcattyTerminalProviderKind;
+      kind: IntelligentTerminalTerminalProviderKind;
       capabilities?: ReadonlyArray<string>;
       configurationSchema?: unknown;
     };
   }
 
-  interface NetcattyTerminalProviderQuery {
-    kind: NetcattyTerminalProviderKind;
+  interface IntelligentTerminalTerminalProviderQuery {
+    kind: IntelligentTerminalTerminalProviderKind;
     locale?: string;
     preferredProviderIds?: ReadonlyArray<string>;
   }
 
-  interface NetcattyTerminalSessionSnapshot {
+  interface IntelligentTerminalTerminalSessionSnapshot {
     sessionId: string;
     hostId?: string;
     workspaceId?: string;
@@ -635,7 +635,7 @@ declare global {
     alternateScreen?: boolean;
   }
 
-  interface NetcattyTerminalSessionEvent {
+  interface IntelligentTerminalTerminalSessionEvent {
     type:
       | 'snapshot'
       | 'created'
@@ -649,27 +649,27 @@ declare global {
       | 'commandCompleted'
       | 'disconnected'
       | 'disposed';
-    session: NetcattyTerminalSessionSnapshot;
+    session: IntelligentTerminalTerminalSessionSnapshot;
     exitCode?: number;
   }
 
-  interface NetcattyTerminalProviderRequest {
+  interface IntelligentTerminalTerminalProviderRequest {
     requestId: string;
-    kind: NetcattyTerminalProviderKind;
+    kind: IntelligentTerminalTerminalProviderKind;
     operation: string;
-    session: NetcattyTerminalSessionSnapshot;
+    session: IntelligentTerminalTerminalSessionSnapshot;
     payload?: unknown;
     locale?: string;
     preferredProviderIds?: ReadonlyArray<string>;
     deadlineMs?: number;
   }
 
-  type NetcattyTerminalProviderResult = {
+  type IntelligentTerminalTerminalProviderResult = {
     pluginId: string;
     pluginVersion: string;
     runtimeId?: string;
     providerId: string;
-    kind: NetcattyTerminalProviderKind;
+    kind: IntelligentTerminalTerminalProviderKind;
     requestId: string;
     status: 'ok';
     result: unknown;
@@ -678,20 +678,20 @@ declare global {
     pluginVersion: string;
     runtimeId?: string;
     providerId: string;
-    kind: NetcattyTerminalProviderKind;
+    kind: IntelligentTerminalTerminalProviderKind;
     requestId: string;
     status: 'cancelled';
   } | {
     pluginId: string;
     pluginVersion: string;
     providerId: string;
-    kind: NetcattyTerminalProviderKind;
+    kind: IntelligentTerminalTerminalProviderKind;
     requestId: string;
     status: 'failed';
     error: { code: number; message: string; data?: unknown };
   };
 
-  interface NetcattyPluginViewOpenRequest {
+  interface IntelligentTerminalPluginViewOpenRequest {
     viewId: string;
     instanceId?: string;
     scopeId: string;
@@ -699,22 +699,22 @@ declare global {
     context?: Record<string, unknown>;
   }
 
-  interface NetcattyPluginViewClosedEvent {
+  interface IntelligentTerminalPluginViewClosedEvent {
     instanceId: string;
     pluginId: string;
     viewId: string;
     reason: string;
   }
 
-  type NetcattyPluginSettingScopeKind = 'workspace' | 'host' | 'session' | 'device';
+  type IntelligentTerminalPluginSettingScopeKind = 'workspace' | 'host' | 'session' | 'device';
 
-  type NetcattyPluginScopeCatalog = Record<
-    NetcattyPluginSettingScopeKind,
+  type IntelligentTerminalPluginScopeCatalog = Record<
+    IntelligentTerminalPluginSettingScopeKind,
     ReadonlyArray<{ id: string; label: string }>
   >;
 
   interface Window {
-    netcatty?: NetcattyBridge;
+    intelligentTerminal?: IntelligentTerminalBridge;
   }
 
 }

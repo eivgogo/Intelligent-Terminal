@@ -136,8 +136,8 @@ test("buildGrokCliArgs applies MCP-mode local-tool lockdown via real builder", (
   assert.match(denied, /run_terminal_command/);
   assert.match(denied, /search_replace/);
   assert.match(denied, /write/);
-  // MCP meta-tools must not appear in the deny list (Netcatty remote path).
-  assert.doesNotMatch(denied, /mcp|netcatty/i);
+  // MCP meta-tools must not appear in the deny list (Intelligent Terminal remote path).
+  assert.doesNotMatch(denied, /mcp|intelligent-terminal/i);
 
   const skillsArgs = buildGrokCliArgs({
     prompt: "list sessions",
@@ -384,12 +384,12 @@ test("translateGrokStreamEvent maps error events to emitError and stop", () => {
 
 test("buildGrokMcpServerTomlSection escapes paths and env", () => {
   const section = buildGrokMcpServerTomlSection({
-    name: "netcatty-remote-hosts",
+    name: "intelligent-terminal-remote-hosts",
     command: "C:\\Program Files\\node.exe",
     args: ["mcp.cjs", "--flag"],
     env: [{ name: "TOKEN", value: 'a"b' }],
   });
-  assert.match(section, /\[mcp_servers\.netcatty-remote-hosts\]/);
+  assert.match(section, /\[mcp_servers\.intelligent-terminal-remote-hosts\]/);
   assert.match(section, /command = "C:\\\\Program Files\\\\node\.exe"/);
   assert.match(section, /args = \["mcp\.cjs", "--flag"\]/);
   assert.match(section, /TOKEN = "a\\"b"/);
@@ -404,7 +404,7 @@ test("stripGrokMcpServerSection removes only the named server block", () => {
     "[mcp_servers.other]",
     'command = "echo"',
     "",
-    "[mcp_servers.netcatty-remote-hosts]",
+    "[mcp_servers.intelligent-terminal-remote-hosts]",
     'command = "node"',
     "enabled = true",
     "",
@@ -412,13 +412,13 @@ test("stripGrokMcpServerSection removes only the named server block", () => {
     "x = 1",
   ].join("\n");
 
-  const stripped = stripGrokMcpServerSection(input, "netcatty-remote-hosts");
+  const stripped = stripGrokMcpServerSection(input, "intelligent-terminal-remote-hosts");
   assert.match(stripped, /\[mcp_servers\.other\]/);
   assert.match(stripped, /\[ui\]/);
-  assert.doesNotMatch(stripped, /netcatty-remote-hosts/);
+  assert.doesNotMatch(stripped, /intelligent-terminal-remote-hosts/);
 });
 
-test("mergeWorkspaceGrokMcpToml upserts netcatty without dropping other servers", () => {
+test("mergeWorkspaceGrokMcpToml upserts intelligent-terminal without dropping other servers", () => {
   resetGrokMcpMergeRefcountsForTests();
   const path = require("node:path");
   const repo = path.join("repo-fixture");
@@ -434,7 +434,7 @@ test("mergeWorkspaceGrokMcpToml upserts netcatty without dropping other servers"
   files.set(configPath, original);
 
   const handle = mergeWorkspaceGrokMcpToml(repo, [{
-    name: "netcatty-remote-hosts",
+    name: "intelligent-terminal-remote-hosts",
     command: "node",
     args: ["mcp.cjs"],
     env: [{ name: "TOKEN", value: "x" }],
@@ -448,7 +448,7 @@ test("mergeWorkspaceGrokMcpToml upserts netcatty without dropping other servers"
 
   const written = files.get(configPath);
   assert.match(written, /\[mcp_servers\.other\]/);
-  assert.match(written, /\[mcp_servers\.netcatty-remote-hosts\]/);
+  assert.match(written, /\[mcp_servers\.intelligent-terminal-remote-hosts\]/);
   assert.match(written, /TOKEN = "x"/);
 
   handle.restore();

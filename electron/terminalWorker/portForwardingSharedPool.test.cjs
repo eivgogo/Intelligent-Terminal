@@ -108,8 +108,8 @@ function createHarness() {
     registerBridges(ipcMain) {
       registerPortForwardingWorkerBridge(ipcMain);
       for (const [channel, kind] of [
-        ["netcatty:test:terminal-open", LEASE_KINDS.shell],
-        ["netcatty:test:sftp-open", LEASE_KINDS.sftp],
+        ["intelligent-terminal:test:terminal-open", LEASE_KINDS.shell],
+        ["intelligent-terminal:test:sftp-open", LEASE_KINDS.sftp],
       ]) {
         ipcMain.handle(channel, async (_event, payload) => {
           let transport = findTransportByEndpoint(endpoint, { kind: "channel" });
@@ -150,15 +150,15 @@ function portForwardPayload(tunnelId, overrides = {}) {
 
 async function cleanupHarness(parentPort, siblingHolders, tunnelId) {
   if (tunnelId) {
-    await parentPort.request("netcatty:portforward:stop", { tunnelId }).catch(() => {});
+    await parentPort.request("intelligent-terminal:portforward:stop", { tunnelId }).catch(() => {});
   }
   for (const holder of siblingHolders) returnTransport(holder);
   resetSshTransportRegistryForTests({ defaultIdleTtlMs: 0 });
 }
 
 for (const [label, channel] of [
-  ["terminal", "netcatty:test:terminal-open"],
-  ["SFTP", "netcatty:test:sftp-open"],
+  ["terminal", "intelligent-terminal:test:terminal-open"],
+  ["SFTP", "intelligent-terminal:test:sftp-open"],
 ]) {
   test(`worker ${label} opened after port forwarding reuses one physical SSH dial`, async (t) => {
     physicalDialCount = 0;
@@ -167,7 +167,7 @@ for (const [label, channel] of [
     t.after(() => cleanupHarness(parentPort, siblingHolders, "pf-first"));
 
     assert.equal((await parentPort.request(
-      "netcatty:portforward:start",
+      "intelligent-terminal:portforward:start",
       portForwardPayload("pf-first"),
     )).success, true);
     await parentPort.request(channel, { id: `${label}-after` });
@@ -183,7 +183,7 @@ for (const [label, channel] of [
 
     await parentPort.request(channel, { id: `${label}-first` });
     assert.equal((await parentPort.request(
-      "netcatty:portforward:start",
+      "intelligent-terminal:portforward:start",
       portForwardPayload("pf-after"),
     )).success, true);
 
@@ -197,9 +197,9 @@ test("worker port forwarding with reuseTransport false stays physically independ
   const { parentPort, siblingHolders } = createHarness();
   t.after(() => cleanupHarness(parentPort, siblingHolders, "pf-dedicated"));
 
-  await parentPort.request("netcatty:test:sftp-open", { id: "sftp-first" });
+  await parentPort.request("intelligent-terminal:test:sftp-open", { id: "sftp-first" });
   assert.equal((await parentPort.request(
-    "netcatty:portforward:start",
+    "intelligent-terminal:portforward:start",
     portForwardPayload("pf-dedicated", { reuseTransport: false }),
   )).success, true);
 

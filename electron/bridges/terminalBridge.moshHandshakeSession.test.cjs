@@ -78,7 +78,7 @@ function loadBridgeWithFakePty(spawns) {
 }
 
 function makeHarness(t) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-mosh-session-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-mosh-session-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   const binDir = path.join(tmp, "bin");
@@ -205,7 +205,7 @@ test("startMoshSession keeps the original hostname as a UDP fallback", async (t)
 });
 
 test("startMoshSession uses bundled mosh-client even when PATH contains another client", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-mosh-session-path-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-mosh-session-path-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   const binDir = path.join(tmp, "bin");
@@ -270,7 +270,7 @@ test("startMoshSession handshake path sends the existing exit event on failure",
 
   h.spawns[0].emitExit({ exitCode: 255, signal: 0 });
 
-  const exit = h.sent.find((evt) => evt.channel === "netcatty:exit");
+  const exit = h.sent.find((evt) => evt.channel === "intelligent-terminal:exit");
   assert.ok(exit);
   assert.equal(exit.payload.sessionId, "mosh-test-session");
   assert.equal(exit.payload.reason, "error");
@@ -280,7 +280,7 @@ test("startMoshSession handshake path sends the existing exit event on failure",
     "exit payload should name the handshake failure",
   );
   const dataChunks = h.sent
-    .filter((evt) => evt.channel === "netcatty:data" || evt.channel === "netcatty:session-data")
+    .filter((evt) => evt.channel === "intelligent-terminal:data" || evt.channel === "intelligent-terminal:session-data")
     .map((evt) => String(evt.payload?.data ?? evt.payload ?? ""));
   assert.ok(
     dataChunks.some((chunk) => /Mosh handshake failed/i.test(chunk)),
@@ -351,7 +351,7 @@ test("startMoshSession MFA auto mode keeps publickey first and prefers keyboard-
       authMethod: "auto",
       password: "saved-secret",
       requiresMfa: true,
-      identityFilePaths: [path.join(os.tmpdir(), "netcatty-mosh-mfa-id_ed25519")],
+      identityFilePaths: [path.join(os.tmpdir(), "intelligent-terminal-mosh-mfa-id_ed25519")],
       useSshAgent: false,
     },
     { moshClientLookup: h.lookupOpts },
@@ -417,14 +417,14 @@ test("startMoshSession passes vault private keys to ssh via a temp identity file
 
 test("startMoshSession passes certificates with reference identity files", async (t) => {
   const h = makeHarness(t);
-  const referenceKeyPath = path.join(os.tmpdir(), "netcatty-reference-id_ed25519");
+  const referenceKeyPath = path.join(os.tmpdir(), "intelligent-terminal-reference-id_ed25519");
   await h.bridge.startMoshSession(
     h.event,
     {
       ...h.options,
       keyId: "reference-key-1",
       identityFilePaths: [referenceKeyPath],
-      certificate: "ssh-ed25519-cert-v01@openssh.com AAAATEST netcatty-cert",
+      certificate: "ssh-ed25519-cert-v01@openssh.com AAAATEST intelligent-terminal-cert",
     },
     { moshClientLookup: h.lookupOpts },
   );
@@ -440,7 +440,7 @@ test("startMoshSession passes certificates with reference identity files", async
   assert.notEqual(certFlagIndex, -1);
   const certPath = h.spawns[0].args[certFlagIndex].slice("CertificateFile=".length);
   assert.equal(fs.existsSync(certPath), true);
-  assert.match(fs.readFileSync(certPath, "utf8"), /netcatty-cert/);
+  assert.match(fs.readFileSync(certPath, "utf8"), /intelligent-terminal-cert/);
 
   h.spawns[0].emitExit({ exitCode: 255, signal: 0 });
   assert.equal(fs.existsSync(certPath), false);
@@ -535,13 +535,13 @@ test("startMoshSession handshake path sends the existing exit event after mosh-c
   assert.equal(h.spawns.length, 2);
   h.spawns[1].emitExit({ exitCode: 0, signal: 0 });
 
-  const exit = h.sent.find((evt) => evt.channel === "netcatty:exit");
+  const exit = h.sent.find((evt) => evt.channel === "intelligent-terminal:exit");
   assert.ok(exit);
   assert.equal(exit.payload.sessionId, "mosh-test-session");
   assert.equal(exit.payload.reason, "exited");
 });
 
-test("startMoshSession keeps MoshCatty on Netcatty's primary terminal screen", async (t) => {
+test("startMoshSession keeps MoshCatty on Intelligent Terminal's primary terminal screen", async (t) => {
   const h = makeHarness(t);
   await h.bridge.startMoshSession(h.event, h.options, { moshClientLookup: h.lookupOpts });
 
@@ -562,12 +562,12 @@ test("startMoshSession restores terminal modes on exit without leaving the prima
   h.spawns[1].emitExit({ exitCode: 1, signal: 0 });
 
   const terminalData = h.sent
-    .filter((evt) => evt.channel === "netcatty:data")
+    .filter((evt) => evt.channel === "intelligent-terminal:data")
     .map((evt) => evt.payload.data)
     .join("");
-  const exitIndex = h.sent.findIndex((evt) => evt.channel === "netcatty:exit");
+  const exitIndex = h.sent.findIndex((evt) => evt.channel === "intelligent-terminal:exit");
   const cleanupIndex = h.sent.findIndex(
-    (evt) => evt.channel === "netcatty:data" && evt.payload.data.includes("\x1b[?25h"),
+    (evt) => evt.channel === "intelligent-terminal:data" && evt.payload.data.includes("\x1b[?25h"),
   );
 
   assert.match(terminalData, /\x1b\[\?25h/);
@@ -610,13 +610,13 @@ test("startMoshSession tags handshake output and emits ready after mosh-client s
   // Pty output is coalesced and flushed on the next turn.
   await new Promise((resolve) => setImmediate(resolve));
   const handshakeData = h.sent.find((evt) =>
-    evt.channel === "netcatty:data" && evt.payload?.data?.includes("login banner"),
+    evt.channel === "intelligent-terminal:data" && evt.payload?.data?.includes("login banner"),
   );
-  assert.ok(handshakeData, "expected handshake data on netcatty:data");
+  assert.ok(handshakeData, "expected handshake data on intelligent-terminal:data");
   assert.equal(handshakeData.payload.meta?.moshHandshake, true);
 
   assert.equal(
-    h.sent.some((evt) => evt.channel === "netcatty:mosh:ready"),
+    h.sent.some((evt) => evt.channel === "intelligent-terminal:mosh:ready"),
     false,
     "ready must not fire before the mosh-client swap",
   );
@@ -624,8 +624,8 @@ test("startMoshSession tags handshake output and emits ready after mosh-client s
   h.spawns[0].emitData("MOSH CONNECT 60002 ABCDEFGHIJKLMNOPQRSTUV==\r\n");
   h.spawns[0].emitExit({ exitCode: 0, signal: 0 });
 
-  const ready = h.sent.find((evt) => evt.channel === "netcatty:mosh:ready");
-  assert.ok(ready, "expected netcatty:mosh:ready after client swap");
+  const ready = h.sent.find((evt) => evt.channel === "intelligent-terminal:mosh:ready");
+  assert.ok(ready, "expected intelligent-terminal:mosh:ready after client swap");
   assert.equal(ready.payload.sessionId, "mosh-test-session");
   assert.equal(h.sessions.get("mosh-test-session")?.moshHandshakePhase, "mosh-client");
 });
@@ -644,7 +644,7 @@ test("startMoshSession clears successful SSH bootstrap output before the Mosh sc
   await new Promise((resolve) => h.sessions.get("mosh-test-session").flushPendingData(resolve));
 
   const terminalData = h.sent
-    .filter((evt) => evt.channel === "netcatty:data")
+    .filter((evt) => evt.channel === "intelligent-terminal:data")
     .map((evt) => evt.payload.data)
     .join("");
   const bootstrapIndex = terminalData.indexOf("Welcome to Ubuntu");
@@ -715,7 +715,7 @@ test("closeSession ends a Mosh stats companion connection", async (t) => {
 });
 
 test("startMoshSession fails when bundled mosh-client is missing even if PATH has mosh-client", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-mosh-session-missing-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-mosh-session-missing-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   const binDir = path.join(tmp, "bin");

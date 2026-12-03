@@ -1,0 +1,29 @@
+#!/bin/sh
+
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SERVER_SCRIPT="$SCRIPT_DIR/../mcp/intelligent-terminal-external-mcp-server.cjs"
+
+APP_BIN=""
+if [ -n "${INTELLIGENT_TERMINAL_CLI_ELECTRON_EXEC_PATH:-}" ] && [ -x "${INTELLIGENT_TERMINAL_CLI_ELECTRON_EXEC_PATH}" ]; then
+  APP_BIN="${INTELLIGENT_TERMINAL_CLI_ELECTRON_EXEC_PATH}"
+elif [ -x "$SCRIPT_DIR/../../../../MacOS/Intelligent Terminal" ]; then
+  APP_BIN="$SCRIPT_DIR/../../../../MacOS/Intelligent Terminal"
+elif [ -x "$SCRIPT_DIR/../../../../Intelligent Terminal" ]; then
+  APP_BIN="$SCRIPT_DIR/../../../../Intelligent Terminal"
+elif [ -x "$SCRIPT_DIR/../../../../intelligent-terminal" ]; then
+  APP_BIN="$SCRIPT_DIR/../../../../intelligent-terminal"
+fi
+
+if [ -n "$APP_BIN" ]; then
+  export ELECTRON_RUN_AS_NODE=1
+  exec "$APP_BIN" "$SERVER_SCRIPT" "$@"
+fi
+
+if command -v node >/dev/null 2>&1; then
+  exec node "$SERVER_SCRIPT" "$@"
+fi
+
+printf '%s\n' "Failed to locate the bundled Intelligent Terminal runtime for intelligent-terminal-external-mcp." >&2
+exit 1

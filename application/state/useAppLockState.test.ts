@@ -164,7 +164,7 @@ test("normalizes app lock system unlock bridge status and results", () => {
 test("resolveUnlockAttempt validates empty, incorrect, and correct passwords", async () => {
   const originalWindow = globalThis.window;
   globalThis.window = {
-    netcatty: {
+    intelligentTerminal: {
       requestAppLockUnlock: async (password: string) =>
         password === "secret"
           ? { ok: true as const }

@@ -29,10 +29,10 @@ function createApp({ executablePath, packaged = true }) {
   };
 }
 
-test("Windows zip build uses a data directory beside Netcatty.exe when present", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-portable-data-"));
+test("Windows zip build uses a data directory beside Intelligent Terminal.exe when present", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-portable-data-"));
   test.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const executablePath = path.join(root, "Netcatty.exe");
+  const executablePath = path.join(root, "Intelligent Terminal.exe");
   const dataDirectory = path.join(root, "data");
   fs.mkdirSync(dataDirectory);
   const { app, writes } = createApp({ executablePath });
@@ -54,7 +54,7 @@ test("Windows zip build uses a data directory beside Netcatty.exe when present",
 });
 
 test("Windows single-file build uses data beside the portable launcher", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-portable-launcher-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-portable-launcher-"));
   test.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const launcherDirectory = path.join(root, "usb-drive");
   const runtimeDirectory = path.join(root, "temporary-runtime");
@@ -62,7 +62,7 @@ test("Windows single-file build uses data beside the portable launcher", () => {
   fs.mkdirSync(dataDirectory, { recursive: true });
   fs.mkdirSync(runtimeDirectory, { recursive: true });
   const { app, writes } = createApp({
-    executablePath: path.join(runtimeDirectory, "Netcatty.exe"),
+    executablePath: path.join(runtimeDirectory, "Intelligent Terminal.exe"),
   });
 
   const result = applyPortableDataDirectory({
@@ -82,10 +82,10 @@ test("Windows single-file build uses data beside the portable launcher", () => {
 });
 
 test("Windows builds keep the system profile when no data directory is present", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-standard-data-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-standard-data-"));
   test.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const { app, writes } = createApp({
-    executablePath: path.join(root, "Netcatty.exe"),
+    executablePath: path.join(root, "Intelligent Terminal.exe"),
   });
 
   const result = applyPortableDataDirectory({
@@ -99,7 +99,7 @@ test("Windows builds keep the system profile when no data directory is present",
 });
 
 test("development and non-Windows builds ignore a neighboring data directory", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-other-platform-data-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-other-platform-data-"));
   test.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, "data"));
 
@@ -109,7 +109,7 @@ test("development and non-Windows builds ignore a neighboring data directory", (
     { packaged: true, platform: "linux" },
   ]) {
     const { app, writes } = createApp({
-      executablePath: path.join(root, "Netcatty.exe"),
+      executablePath: path.join(root, "Intelligent Terminal.exe"),
       packaged: options.packaged,
     });
     const result = applyPortableDataDirectory({
@@ -123,11 +123,11 @@ test("development and non-Windows builds ignore a neighboring data directory", (
 });
 
 test("a file named data does not enable portable mode", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-data-file-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-data-file-"));
   test.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, "data"), "not a directory");
   const { app, writes } = createApp({
-    executablePath: path.join(root, "Netcatty.exe"),
+    executablePath: path.join(root, "Intelligent Terminal.exe"),
   });
 
   assert.equal(applyPortableDataDirectory({ app, env: {}, platform: "win32" }), null);

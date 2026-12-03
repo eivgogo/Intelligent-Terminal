@@ -4,7 +4,7 @@ import {
   normalizeAppLockSettings,
   type AppLockSettings,
 } from '../../domain/appLock';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import {
   normalizeRuntimeAppLockState,
   useAppLockRuntime,
@@ -103,7 +103,7 @@ export function getIdleLockDelayMs(
 export async function resolveUnlockAttempt(password: string): Promise<AppLockUnlockResult> {
   if (!password) return { ok: false, error: 'empty' };
   try {
-    return await netcattyBridge.get()?.requestAppLockUnlock?.(password) ?? { ok: false, error: 'incorrect' };
+    return await intelligentTerminalBridge.get()?.requestAppLockUnlock?.(password) ?? { ok: false, error: 'incorrect' };
   } catch {
     return { ok: false, error: 'incorrect' };
   }
@@ -134,7 +134,7 @@ export function createOptimisticUnlockedRuntimeState(
 export function useAppLockState(settings: AppLockSettings) {
   const normalizedSettings = useMemo(() => normalizeAppLockSettings(settings), [settings]);
   const systemUnlockRefreshKey = `${normalizedSettings.enabled}:${normalizedSettings.systemUnlockEnabled}:${Boolean(normalizedSettings.passwordVerifier)}`;
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   const { runtimeState, refreshRuntimeState, setRuntimeState } = useAppLockRuntime(bridge);
   const [systemUnlockStatus, setSystemUnlockStatus] = useState<AppLockSystemUnlockStatus>(
     DEFAULT_APP_LOCK_SYSTEM_UNLOCK_STATUS,

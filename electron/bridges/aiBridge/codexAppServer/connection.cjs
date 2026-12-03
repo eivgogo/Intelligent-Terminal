@@ -181,7 +181,7 @@ class CodexAppServerConnection {
     try {
       await this.request("initialize", {
         clientInfo: {
-          name: "netcatty",
+          name: "intelligent-terminal",
           title: "Intelligent Terminal",
           version: this.appVersion,
         },

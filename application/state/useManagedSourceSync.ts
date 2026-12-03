@@ -6,13 +6,20 @@ import {
   toSafeSshHostAlias,
   isSafeSshHostMatchLiteral,
 } from "../../domain/sshConfigSerializer";
-import { netcattyBridge } from "../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../infrastructure/services/intelligentTerminalBridge";
 import { STORAGE_KEY_MANAGED_SOURCES } from "../../infrastructure/config/storageKeys";
 import { localStorageAdapter } from "../../infrastructure/persistence/localStorageAdapter";
 import { withVaultImportLock } from "./vaultManagedImportLock";
 
-const MANAGED_BLOCK_BEGIN = "# BEGIN NETCATTY MANAGED - DO NOT EDIT THIS BLOCK";
-const MANAGED_BLOCK_END = "# END NETCATTY MANAGED";
+const MANAGED_BLOCK_BEGIN = "# BEGIN Intelligent Terminal MANAGED - DO NOT EDIT THIS BLOCK";
+const MANAGED_BLOCK_END = "# END Intelligent Terminal MANAGED";
+const LEGACY_MANAGED_BLOCK_BEGIN = "# BEGIN NETCATTY MANAGED - DO NOT EDIT THIS BLOCK";
+const LEGACY_MANAGED_BLOCK_END = "# END NETCATTY MANAGED";
+
+const normalizeManagedBlockMarkers = (content: string): string =>
+  content
+    .replaceAll(LEGACY_MANAGED_BLOCK_BEGIN, MANAGED_BLOCK_BEGIN)
+    .replaceAll(LEGACY_MANAGED_BLOCK_END, MANAGED_BLOCK_END);
 
 export interface UseManagedSourceSyncOptions {
   hosts: Host[];
@@ -56,7 +63,7 @@ export const useManagedSourceSync = ({
 
   const readExistingFileContent = useCallback(
     async (filePath: string): Promise<string | null> => {
-      const bridge = netcattyBridge.get();
+      const bridge = intelligentTerminalBridge.get();
       if (!bridge?.readLocalFile) {
         return null;
       }
@@ -86,6 +93,7 @@ export const useManagedSourceSync = ({
         return `${MANAGED_BLOCK_BEGIN}\n${managedContent}${MANAGED_BLOCK_END}\n`;
       }
 
+      existingContent = normalizeManagedBlockMarkers(existingContent);
       const beginIndex = existingContent.indexOf(MANAGED_BLOCK_BEGIN);
       const endIndex = existingContent.indexOf(MANAGED_BLOCK_END);
 
@@ -126,7 +134,7 @@ export const useManagedSourceSync = ({
 
   const writeSshConfigToFile = useCallback(
     async (source: ManagedSource, managedHosts: Host[], allHosts = hostsRef.current) => {
-      const bridge = netcattyBridge.get();
+      const bridge = intelligentTerminalBridge.get();
       if (!bridge?.writeLocalFile) {
         console.warn("[ManagedSourceSync] writeLocalFile not available");
         return false;

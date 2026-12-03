@@ -1,4 +1,4 @@
-import { definePlugin } from "@netcatty/plugin-sdk";
+import { definePlugin } from "@intelligent-terminal/plugin-sdk";
 
 export default definePlugin({
   async activate(context) {

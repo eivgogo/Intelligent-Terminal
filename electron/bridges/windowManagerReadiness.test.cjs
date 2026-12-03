@@ -265,7 +265,7 @@ test("showAndFocusMainWindow restores minimized windows before focusing", () => 
     "show",
     "focus",
     "webContents.focus",
-    "send:netcatty:window:focus-requested",
+    "send:intelligent-terminal:window:focus-requested",
   ]);
 });
 
@@ -287,7 +287,7 @@ test("notifyWindowFocusRequested sends only the explicit focus IPC", () => {
 
   notifyWindowFocusRequested(win);
 
-  assert.deepEqual(sent, ["netcatty:window:focus-requested"]);
+  assert.deepEqual(sent, ["intelligent-terminal:window:focus-requested"]);
 });
 
 test("notifyWindowWillHide sends will-hide IPC before native hide", () => {
@@ -308,7 +308,7 @@ test("notifyWindowWillHide sends will-hide IPC before native hide", () => {
 
   notifyWindowWillHide(win);
 
-  assert.deepEqual(sent, ["netcatty:window:will-hide"]);
+  assert.deepEqual(sent, ["intelligent-terminal:window:will-hide"]);
 });
 
 test("buildAppMenu closes a non-app window directly when Cmd+W is invoked", () => {
@@ -320,7 +320,7 @@ test("buildAppMenu closes a non-app window directly when Cmd+W is invoked", () =
     },
   };
 
-  buildAppMenu(Menu, { name: "Netcatty" }, true);
+  buildAppMenu(Menu, { name: "Intelligent Terminal" }, true);
 
   const windowMenu = capturedTemplate.find((item) => item.label === "Window");
   assert.ok(windowMenu);
@@ -379,13 +379,13 @@ test("buildAppMenu sends Cmd+W to any registered main window renderer", () => {
   registerMainWindow(firstMainWindow);
   registerMainWindow(secondMainWindow);
   try {
-    buildAppMenu(Menu, { name: "Netcatty" }, true);
+    buildAppMenu(Menu, { name: "Intelligent Terminal" }, true);
     const windowMenu = capturedTemplate.find((item) => item.label === "Window");
     const closeItem = windowMenu.submenu.find((item) => item.accelerator === "CommandOrControl+W");
 
     closeItem.click(null, firstMainWindow);
 
-    assert.deepEqual(calls, ["first:netcatty:window:command-close"]);
+    assert.deepEqual(calls, ["first:intelligent-terminal:window:command-close"]);
   } finally {
     unregisterMainWindow(firstMainWindow);
     unregisterMainWindow(secondMainWindow);
@@ -401,7 +401,7 @@ test("buildAppMenu keeps app reload click-only so custom reload-like shortcuts r
     },
   };
 
-  buildAppMenu(Menu, { name: "Netcatty" }, false);
+  buildAppMenu(Menu, { name: "Intelligent Terminal" }, false);
 
   const viewMenu = capturedTemplate.find((item) => item.label === "View");
   assert.ok(viewMenu);
@@ -453,7 +453,7 @@ test("buildAppMenu renders localized plugin commands with checked and disabled s
     },
   ]);
   try {
-    buildAppMenu(Menu, { name: "Netcatty" }, false, "zh-CN");
+    buildAppMenu(Menu, { name: "Intelligent Terminal" }, false, "zh-CN");
     const pluginsMenu = capturedTemplate.find((item) => item.label === "插件");
     assert.ok(pluginsMenu);
     assert.deepEqual(pluginsMenu.submenu.map(({ id, label, enabled, checked, type }) => ({
@@ -496,7 +496,7 @@ test("requestWindowCommandClose sends command-close to renderer-capable windows"
   };
 
   assert.equal(requestWindowCommandClose(win), true);
-  assert.deepEqual(sentChannels, ["netcatty:window:command-close"]);
+  assert.deepEqual(sentChannels, ["intelligent-terminal:window:command-close"]);
 });
 
 test("shouldCloseWindowFromInput only matches macOS Command+W keydown", () => {
@@ -1353,11 +1353,11 @@ test("main window clears renderer readiness when the main frame starts navigatin
   assert.equal(typeof webContentsHandlers["did-start-navigation"], "function");
   assert.equal(typeof webContentsHandlers["will-navigate"], "function");
 
-  webContentsHandlers["did-start-navigation"]({}, "app://netcatty/index.html", false, false);
+  webContentsHandlers["did-start-navigation"]({}, "app://intelligent-terminal/index.html", false, false);
   assert.equal(rendererReadyIds.has(7), true);
   assert.deepEqual(clearedReadyIds, []);
 
-  webContentsHandlers["did-start-navigation"]({}, "app://netcatty/index.html#/vault", true, true);
+  webContentsHandlers["did-start-navigation"]({}, "app://intelligent-terminal/index.html#/vault", true, true);
   assert.equal(rendererReadyIds.has(7), true);
   assert.deepEqual(clearedReadyIds, []);
 
@@ -1375,15 +1375,15 @@ test("main window clears renderer readiness when the main frame starts navigatin
   let blockedAppPortNavigation = false;
   webContentsHandlers["will-navigate"](
     { preventDefault() { blockedAppPortNavigation = true; } },
-    "app://netcatty:123/index.html",
+    "app://intelligent-terminal:123/index.html",
   );
   assert.equal(blockedAppPortNavigation, true);
 
-  webContentsHandlers["did-start-navigation"]({}, "app://netcatty:123/index.html", false, true);
+  webContentsHandlers["did-start-navigation"]({}, "app://intelligent-terminal:123/index.html", false, true);
   assert.equal(rendererReadyIds.has(7), true);
   assert.deepEqual(clearedReadyIds, []);
 
-  webContentsHandlers["did-start-navigation"]({}, "app://netcatty/index.html", false, true);
+  webContentsHandlers["did-start-navigation"]({}, "app://intelligent-terminal/index.html", false, true);
   assert.equal(rendererReadyIds.has(7), false);
   assert.deepEqual(clearedReadyIds, [7]);
 });
@@ -2171,7 +2171,7 @@ test("window IPC handlers target the sender owner window", async () => {
     buildFromTemplate(template) {
       return { template };
     },
-  }, { name: "Netcatty" }, false, "en", {
+  }, { name: "Intelligent Terminal" }, false, "en", {
     setAppLockWindowTitle(target, title) {
       guardedTitles.push([target, title]);
       target.setTitle(title);
@@ -2180,7 +2180,7 @@ test("window IPC handlers target the sender owner window", async () => {
   });
   registerWindowHandlers(ipcMain, { themeSource: "light" });
 
-  const result = await handlers.get("netcatty:window:focus")({
+  const result = await handlers.get("intelligent-terminal:window:focus")({
     sender: {
       id: 202,
       getOwnerBrowserWindow() {
@@ -2191,7 +2191,7 @@ test("window IPC handlers target the sender owner window", async () => {
 
   assert.equal(result, true);
   assert.deepEqual(calls, ["focus", "webContents.focus"]);
-  const titleResult = await handlers.get("netcatty:window:setTitle")({
+  const titleResult = await handlers.get("intelligent-terminal:window:setTitle")({
     sender: {
       id: 202,
       getOwnerBrowserWindow() {
@@ -2220,11 +2220,11 @@ test("window IPC handlers target the sender owner window", async () => {
     },
   });
 
-  const opacityResult = await handlers.get("netcatty:setWindowOpacity")(null, 0.7);
+  const opacityResult = await handlers.get("intelligent-terminal:setWindowOpacity")(null, 0.7);
   assert.equal(opacityResult, true);
   assert.deepEqual(opacityCalls, [0.7]);
 
-  await handlers.get("netcatty:window:minimize")({
+  await handlers.get("intelligent-terminal:window:minimize")({
     sender: {
       id: 505,
       getOwnerBrowserWindow() {
@@ -2294,7 +2294,7 @@ test("sendWhenRendererReady delivers the payload once the renderer reports ready
 
   const result = await sendWhenRendererReady(
     win,
-    "netcatty:window:openSession",
+    "intelligent-terminal:window:openSession",
     { title: "Prod" },
     {
       timeoutMs: 8000,
@@ -2309,7 +2309,7 @@ test("sendWhenRendererReady delivers the payload once the renderer reports ready
   assert.equal(waited[0].target, win);
   assert.deepEqual(waited[0].opts, { timeoutMs: 8000 });
   assert.deepEqual(sent, [
-    { channel: "netcatty:window:openSession", payload: { title: "Prod" } },
+    { channel: "intelligent-terminal:window:openSession", payload: { title: "Prod" } },
   ]);
 });
 
@@ -2318,7 +2318,7 @@ test("sendWhenRendererReady reports failure without sending when readiness times
 
   const result = await sendWhenRendererReady(
     win,
-    "netcatty:window:openSession",
+    "intelligent-terminal:window:openSession",
     { title: "Prod" },
     {
       timeoutMs: 5,
@@ -2337,7 +2337,7 @@ test("sendWhenRendererReady reports failure without sending when the window is g
 
   const result = await sendWhenRendererReady(
     win,
-    "netcatty:window:openSession",
+    "intelligent-terminal:window:openSession",
     { title: "Prod" },
     {
       timeoutMs: 8000,
@@ -2354,7 +2354,7 @@ test("sendWhenRendererReady can cancel after readiness before sending", async ()
 
   const result = await sendWhenRendererReady(
     win,
-    "netcatty:window:openSession",
+    "intelligent-terminal:window:openSession",
     { title: "Prod" },
     {
       timeoutMs: 8000,
@@ -2373,7 +2373,7 @@ test("sendWhenRendererReady reports cancellation instead of timeout after cancel
 
   const result = await sendWhenRendererReady(
     win,
-    "netcatty:window:openSession",
+    "intelligent-terminal:window:openSession",
     { title: "Prod" },
     {
       timeoutMs: 5,

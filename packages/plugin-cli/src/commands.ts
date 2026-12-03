@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { PluginManifest } from "@netcatty/plugin-contract";
+import type { PluginManifest } from "@intelligent-terminal/plugin-contract";
 
 import {
   buildPluginPackage,
@@ -39,7 +39,7 @@ export async function initPlugin(
     version: "0.1.0",
     publisher: options.id.split(".")[0] || "local",
     engines: {
-      netcatty: ">=0.0.0",
+      "intelligent-terminal": ">=0.0.0",
       api: ">=0.1.0-internal <0.2.0",
     },
     main: { browser: "dist/index.js" },
@@ -49,7 +49,7 @@ export async function initPlugin(
   await mkdir(path.join(directory, "src"), { recursive: true });
   await Promise.all([
     writeFile(
-      path.join(directory, "netcatty.plugin.json"),
+      path.join(directory, "intelligent-terminal.plugin.json"),
       `${JSON.stringify(manifest, null, 2)}\n`,
       "utf8",
     ),
@@ -61,7 +61,7 @@ export async function initPlugin(
         private: true,
         type: "module",
         scripts: { build: "tsc -p tsconfig.json" },
-        dependencies: { "@netcatty/plugin-sdk": "0.1.0-internal" },
+        dependencies: { "@intelligent-terminal/plugin-sdk": "0.1.0-internal" },
         devDependencies: { typescript: "^5.9.0" },
       }, null, 2)}\n`,
       "utf8",
@@ -84,7 +84,7 @@ export async function initPlugin(
     ),
     writeFile(
       path.join(directory, "src/index.ts"),
-      `import { definePlugin } from "@netcatty/plugin-sdk";\n\nexport default definePlugin({\n  activate(context) {\n    context.logger.info(${activationMessage});\n  },\n});\n`,
+      `import { definePlugin } from "@intelligent-terminal/plugin-sdk";\n\nexport default definePlugin({\n  activate(context) {\n    context.logger.info(${activationMessage});\n  },\n});\n`,
       "utf8",
     ),
   ]);

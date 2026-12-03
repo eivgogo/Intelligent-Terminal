@@ -1,12 +1,12 @@
 {
-  "name": "@netcatty/plugin-cli",
+  "name": "@intelligent-terminal/plugin-cli",
   "version": "0.1.0-internal",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
   "files": ["dist"],
   "bin": {
-    "netcatty-plugin": "./dist/cli.js"
+    "intelligent-terminal-plugin": "./dist/cli.js"
   },
   "exports": {
     ".": {
@@ -18,7 +18,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@netcatty/plugin-contract": "0.1.0-internal",
+    "@intelligent-terminal/plugin-contract": "0.1.0-internal",
     "ajv": "8.18.0",
     "ajv-formats": "3.0.1",
     "semver": "^7.7.3",

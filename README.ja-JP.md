@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>🔥 AI 搭載の SSH クライアント、SFTP ブラウザ & ターミナルマネージャー 🚀</strong><br/>
-  <a href="https://netcatty.app"><strong>netcatty.app</strong></a>
+  <a href="https://intelligent-terminal.app"><strong>intelligent-terminal.app</strong></a>
 </p>
 
 <p align="center">
@@ -228,7 +228,7 @@ Intelligent Terminal は Nix および NixOS ユーザー向けに、公式 Linu
 nix run github:binaricat/Netcatty
 ```
 
-宣言型インストールには、Intelligent Terminal flake を input として追加し、NixOS または Home Manager のパッケージリストで `inputs.netcatty.packages.${pkgs.system}.default` を使用してください。
+宣言型インストールには、Intelligent Terminal flake を input として追加し、NixOS または Home Manager のパッケージリストで `inputs.intelligent-terminal.packages.${pkgs.system}.default` を使用してください。
 
 ### 前提条件
 - Node.js 18+ と npm
@@ -239,7 +239,7 @@ nix run github:binaricat/Netcatty
 ```bash
 # リポジトリをクローン
 git clone https://github.com/binaricat/Netcatty.git
-cd Netcatty
+cd Intelligent Terminal
 
 # 依存関係をインストール
 npm install

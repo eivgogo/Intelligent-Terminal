@@ -906,7 +906,7 @@ test("endpoint key changes when known-host trust content changes", () => {
 });
 
 test("endpoint key changes when an identity file changes in place", (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-pool-key-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-pool-key-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const identityPath = path.join(dir, "id_ed25519");
   fs.writeFileSync(identityPath, "first-private-key");

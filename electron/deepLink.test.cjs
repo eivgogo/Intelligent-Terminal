@@ -36,7 +36,7 @@ test("isSshDeepLinkUrl accepts only ssh URLs", () => {
 test("collectSshDeepLinkUrls extracts ssh URLs from process arguments", () => {
   assert.deepEqual(
     collectSshDeepLinkUrls([
-      "/Applications/Netcatty.app/Contents/MacOS/Netcatty",
+      "/Applications/Intelligent Terminal.app/Contents/MacOS/Intelligent Terminal",
       "--flag",
       "ssh://alice@example.com",
       "file:///tmp/example",
@@ -49,7 +49,7 @@ test("collectSshDeepLinkUrls extracts ssh URLs from process arguments", () => {
 test("collectPuttyStyleDeepLinkUrls converts PuTTY argv when no ssh:// token is present", () => {
   assert.deepEqual(
     collectPuttyStyleDeepLinkUrls([
-      String.raw`C:\Program Files\Netcatty\Netcatty.exe`,
+      String.raw`C:\Program Files\Intelligent Terminal\Intelligent Terminal.exe`,
       "-ssh",
       "alice@10.0.0.8",
       "-P",
@@ -64,7 +64,7 @@ test("collectPuttyStyleDeepLinkUrls converts PuTTY argv when no ssh:// token is 
 test("collectPuttyStyleDeepLinkUrls leaves ssh:// tokens to the existing collector", () => {
   assert.deepEqual(
     collectPuttyStyleDeepLinkUrls([
-      "Netcatty.exe",
+      "Intelligent Terminal.exe",
       "-url",
       "ssh://alice@example.com",
       "-ssh",
@@ -172,7 +172,7 @@ test("isTelnetDeepLinkUrl accepts only telnet URLs", () => {
 test("collectTelnetDeepLinkUrls extracts telnet URLs from process arguments", () => {
   assert.deepEqual(
     collectTelnetDeepLinkUrls([
-      "/Applications/Netcatty.app/Contents/MacOS/Netcatty",
+      "/Applications/Intelligent Terminal.app/Contents/MacOS/Intelligent Terminal",
       "--flag",
       "telnet://example.com:2001",
       "file:///tmp/example",
@@ -186,7 +186,7 @@ test("ssh deep link enabled preference persists outside renderer localStorage", 
   const fs = require("node:fs");
   const os = require("node:os");
   const path = require("node:path");
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-deeplink-"));
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-deeplink-"));
   const app = { getPath: () => userDataDir };
 
   assert.equal(readSshDeepLinkEnabledPreference({ app }), true);
@@ -348,7 +348,7 @@ test("isJmsDeepLinkUrl accepts only jms URLs", () => {
 test("collectJmsDeepLinkUrls extracts jms URLs from process arguments", () => {
   assert.deepEqual(
     collectJmsDeepLinkUrls([
-      "/Applications/Netcatty.app/Contents/MacOS/Netcatty",
+      "/Applications/Intelligent Terminal.app/Contents/MacOS/Intelligent Terminal",
       "--flag",
       "jms://payload-one",
       "file:///tmp/example",
@@ -383,7 +383,7 @@ test("jms deep link enabled preference defaults to disabled", () => {
   const fs = require("node:fs");
   const os = require("node:os");
   const path = require("node:path");
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-jms-deeplink-"));
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-jms-deeplink-"));
   const app = { getPath: () => userDataDir };
 
   assert.equal(readJmsDeepLinkEnabledPreference({ app }), false);

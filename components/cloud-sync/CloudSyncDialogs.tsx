@@ -566,7 +566,7 @@ export const CloudSyncDialogs: React.FC<CloudSyncDialogsProps> = ({
                             <Input
                                 value={s3Prefix}
                                 onChange={(e) => setS3Prefix(e.target.value)}
-                                placeholder="backups/netcatty"
+                                placeholder="backups/intelligent-terminal"
                             />
                         </div>
 

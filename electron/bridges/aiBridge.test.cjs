@@ -29,7 +29,7 @@ function loadBridgeWithMocks(options = {}) {
       setVaultAgentInvoker() {},
       getOrCreateHost: async () => 4010,
       getScopedSessionIds: () => [],
-      buildMcpServerConfig: () => ({ name: "netcatty-remote-hosts", type: "http", url: "http://127.0.0.1:4010" }),
+      buildMcpServerConfig: () => ({ name: "intelligent-terminal-remote-hosts", type: "http", url: "http://127.0.0.1:4010" }),
       getPermissionMode: () =>
         typeof options.getPermissionMode === "function"
           ? options.getPermissionMode()
@@ -48,8 +48,8 @@ function loadBridgeWithMocks(options = {}) {
       cleanup() {},
     },
     "../cli/discoveryPath.cjs": {
-      getCliLauncherPath: () => "/tmp/netcatty-tool-cli",
-      TOOL_CLI_DISCOVERY_ENV_VAR: "NETCATTY_TOOL_CLI_DISCOVERY_FILE",
+      getCliLauncherPath: () => "/tmp/intelligent-terminal-tool-cli",
+      TOOL_CLI_DISCOVERY_ENV_VAR: "INTELLIGENT_TERMINAL_TOOL_CLI_DISCOVERY_FILE",
     },
     "./ai/userSkills.cjs": {
       scanUserSkills: async () => ({ readyCount: 0, warningCount: 0, skills: [], warnings: [] }),
@@ -153,6 +153,10 @@ function loadBridgeWithMocks(options = {}) {
       probeGrokAuth: (...args) =>
         typeof options.probeGrokAuth === "function"
           ? options.probeGrokAuth(...args)
+          : { authenticated: false, authSource: null },
+      probePiAuth: (...args) =>
+        typeof options.probePiAuth === "function"
+          ? options.probePiAuth(...args)
           : { authenticated: false, authSource: null },
     },
     "./ai/ptyExec.cjs": {
@@ -410,11 +414,11 @@ test("streaming requests do not abort active thinking output at the idle deadlin
       new Promise((resolve, reject) => {
         const started = Date.now();
         const poll = () => {
-          if (sentEvents.some(({ channel }) => channel === "netcatty:ai:stream:end")) {
+          if (sentEvents.some(({ channel }) => channel === "intelligent-terminal:ai:stream:end")) {
             resolve();
             return;
           }
-          const errorEvent = sentEvents.find(({ channel }) => channel === "netcatty:ai:stream:error");
+          const errorEvent = sentEvents.find(({ channel }) => channel === "intelligent-terminal:ai:stream:error");
           if (errorEvent) {
             reject(new Error(errorEvent.payload.error));
             return;
@@ -435,7 +439,7 @@ test("streaming requests do not abort active thinking output at the idle deadlin
     assert.equal(requestClosed, true);
     assert.equal(bridge._getActiveStreamCountForTests(), 0);
     assert.equal(
-      sentEvents.some(({ channel }) => channel === "netcatty:ai:stream:error"),
+      sentEvents.some(({ channel }) => channel === "intelligent-terminal:ai:stream:error"),
       false,
     );
   } finally {
@@ -487,7 +491,7 @@ test("streaming requests abort after the idle deadline when no more bytes arrive
       new Promise((resolve, reject) => {
         const started = Date.now();
         const poll = () => {
-          const errorEvent = sentEvents.find(({ channel }) => channel === "netcatty:ai:stream:error");
+          const errorEvent = sentEvents.find(({ channel }) => channel === "intelligent-terminal:ai:stream:error");
           if (errorEvent) {
             resolve(errorEvent.payload.error);
             return;
@@ -530,7 +534,7 @@ test("mcp attachment update handler forwards current chat attachments", async ()
   bridge.registerHandlers(ipcMain);
 
   try {
-    const updateAttachments = ipcMain.handlers.get("netcatty:ai:mcp:update-attachments");
+    const updateAttachments = ipcMain.handlers.get("intelligent-terminal:ai:mcp:update-attachments");
     assert.equal(typeof updateAttachments, "function");
     const attachments = [{
       filename: "hosts_export_2026-06-25.csv",
@@ -566,7 +570,7 @@ test("command timeout handler accepts one-day timeout values", async () => {
   bridge.registerHandlers(ipcMain);
 
   try {
-    const setCommandTimeout = ipcMain.handlers.get("netcatty:ai:mcp:set-command-timeout");
+    const setCommandTimeout = ipcMain.handlers.get("intelligent-terminal:ai:mcp:set-command-timeout");
     assert.equal(typeof setCommandTimeout, "function");
 
     const result = await setCommandTimeout({ sender: { id: 1 } }, { timeout: 86_400 });
@@ -617,19 +621,19 @@ test("streaming AI responses preserve UTF-8 characters split across network chun
     assert.ok(address && typeof address === "object");
     const baseURL = `http://127.0.0.1:${address.port}`;
     const sender = { id: 1 };
-    await ipcMain.handlers.get("netcatty:ai:sync-providers")(
+    await ipcMain.handlers.get("intelligent-terminal:ai:sync-providers")(
       { sender },
       { providers: [{ id: "split-utf8", baseURL }] },
     );
 
     const streamFinished = new Promise((resolve, reject) => {
       handleStreamEvent = (channel, payload) => {
-        if (channel === "netcatty:ai:stream:end") resolve();
-        else if (channel === "netcatty:ai:stream:error") reject(new Error(payload.error));
+        if (channel === "intelligent-terminal:ai:stream:end") resolve();
+        else if (channel === "intelligent-terminal:ai:stream:error") reject(new Error(payload.error));
       };
     });
 
-    const result = await ipcMain.handlers.get("netcatty:ai:chat:stream")(
+    const result = await ipcMain.handlers.get("intelligent-terminal:ai:chat:stream")(
       { sender },
       {
         requestId: "split-utf8-request",
@@ -642,7 +646,7 @@ test("streaming AI responses preserve UTF-8 characters split across network chun
     await streamFinished;
 
     assert.equal(result.ok, true);
-    const dataEvent = sentEvents.find(({ channel }) => channel === "netcatty:ai:stream:data");
+    const dataEvent = sentEvents.find(({ channel }) => channel === "intelligent-terminal:ai:stream:data");
     assert.equal(dataEvent?.payload.data, '{"choices":[{"delta":{"content":"环境正常"}}]}');
   } finally {
     restore();
@@ -686,19 +690,19 @@ test("streaming AI responses accept SSE data: lines without a space after the co
     assert.ok(address && typeof address === "object");
     const baseURL = `http://127.0.0.1:${address.port}`;
     const sender = { id: 1 };
-    await ipcMain.handlers.get("netcatty:ai:sync-providers")(
+    await ipcMain.handlers.get("intelligent-terminal:ai:sync-providers")(
       { sender },
       { providers: [{ id: "axonhub-legacy", baseURL }] },
     );
 
     const streamFinished = new Promise((resolve, reject) => {
       handleStreamEvent = (channel, payload) => {
-        if (channel === "netcatty:ai:stream:end") resolve();
-        else if (channel === "netcatty:ai:stream:error") reject(new Error(payload.error));
+        if (channel === "intelligent-terminal:ai:stream:end") resolve();
+        else if (channel === "intelligent-terminal:ai:stream:error") reject(new Error(payload.error));
       };
     });
 
-    const result = await ipcMain.handlers.get("netcatty:ai:chat:stream")(
+    const result = await ipcMain.handlers.get("intelligent-terminal:ai:chat:stream")(
       { sender },
       {
         requestId: "axonhub-legacy-request",
@@ -712,7 +716,7 @@ test("streaming AI responses accept SSE data: lines without a space after the co
 
     assert.equal(result.ok, true);
     const dataEvents = sentEvents
-      .filter(({ channel }) => channel === "netcatty:ai:stream:data")
+      .filter(({ channel }) => channel === "intelligent-terminal:ai:stream:data")
       .map(({ payload }) => payload.data);
     assert.deepEqual(dataEvents, [
       '{"choices":[{"delta":{"content":"hello"}}]}',
@@ -759,19 +763,19 @@ test("streaming AI responses flush a trailing data: line that has no space and n
     assert.ok(address && typeof address === "object");
     const baseURL = `http://127.0.0.1:${address.port}`;
     const sender = { id: 1 };
-    await ipcMain.handlers.get("netcatty:ai:sync-providers")(
+    await ipcMain.handlers.get("intelligent-terminal:ai:sync-providers")(
       { sender },
       { providers: [{ id: "flush-no-space", baseURL }] },
     );
 
     const streamFinished = new Promise((resolve, reject) => {
       handleStreamEvent = (channel, payload) => {
-        if (channel === "netcatty:ai:stream:end") resolve();
-        else if (channel === "netcatty:ai:stream:error") reject(new Error(payload.error));
+        if (channel === "intelligent-terminal:ai:stream:end") resolve();
+        else if (channel === "intelligent-terminal:ai:stream:error") reject(new Error(payload.error));
       };
     });
 
-    const result = await ipcMain.handlers.get("netcatty:ai:chat:stream")(
+    const result = await ipcMain.handlers.get("intelligent-terminal:ai:chat:stream")(
       { sender },
       {
         requestId: "flush-no-space-request",
@@ -784,7 +788,7 @@ test("streaming AI responses flush a trailing data: line that has no space and n
     await streamFinished;
 
     assert.equal(result.ok, true);
-    const dataEvent = sentEvents.find(({ channel }) => channel === "netcatty:ai:stream:data");
+    const dataEvent = sentEvents.find(({ channel }) => channel === "intelligent-terminal:ai:stream:data");
     assert.equal(dataEvent?.payload.data, '{"choices":[{"delta":{"content":"tail"}}]}');
   } finally {
     restore();
@@ -792,7 +796,7 @@ test("streaming AI responses flush a trailing data: line that has no space and n
 });
 
 test("discover returns the 3-layer contract for an installed, authenticated agent", async (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-discover-contract-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-discover-contract-"));
   t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
   const claudePath = path.join(tempDir, process.platform === "win32" ? "claude.cmd" : "claude");
   fs.writeFileSync(
@@ -811,7 +815,7 @@ test("discover returns the 3-layer contract for an installed, authenticated agen
   bridge.registerHandlers(ipcMain);
 
   try {
-    const discover = ipcMain.handlers.get("netcatty:ai:agents:discover");
+    const discover = ipcMain.handlers.get("intelligent-terminal:ai:agents:discover");
     assert.equal(typeof discover, "function");
     const agents = await discover({ sender: { id: 1 } });
     const claude = agents.find((agent) => agent.command === "claude");
@@ -843,7 +847,7 @@ test("resolve-cli does not fall back to PATH when a custom path is invalid", asy
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli({ sender: { id: 1 } }, {
       command: "codex",
       customPath: "/missing/codex",
@@ -878,7 +882,7 @@ test("codex login does not reuse an active session from a different resolved pat
   bridge.registerHandlers(ipcMain);
 
   try {
-    const startLogin = ipcMain.handlers.get("netcatty:ai:codex:start-login");
+    const startLogin = ipcMain.handlers.get("intelligent-terminal:ai:codex:start-login");
     const result = await startLogin({ sender: { id: 1 } }, {});
 
     assert.equal(result.ok, false);
@@ -889,7 +893,7 @@ test("codex login does not reuse an active session from a different resolved pat
 });
 
 test("codex integration keeps ChatGPT connected when the SDK validation probe fails", async (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-codex-integration-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-codex-integration-"));
   t.after(() => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
@@ -914,7 +918,7 @@ test("codex integration keeps ChatGPT connected when the SDK validation probe fa
   bridge.registerHandlers(ipcMain);
 
   try {
-    const handler = ipcMain.handlers.get("netcatty:ai:codex:get-integration");
+    const handler = ipcMain.handlers.get("intelligent-terminal:ai:codex:get-integration");
     assert.equal(typeof handler, "function");
 
     const result = await handler({ sender: { id: 1 } }, {
@@ -932,7 +936,7 @@ test("codex integration keeps ChatGPT connected when the SDK validation probe fa
 });
 
 test("resolve-cli probes Windows cmd paths with spaces", { skip: process.platform !== "win32" }, async (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty codex resolve "));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal codex resolve "));
   t.after(() => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
@@ -958,7 +962,7 @@ test("resolve-cli probes Windows cmd paths with spaces", { skip: process.platfor
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveHandler = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveHandler = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     assert.equal(typeof resolveHandler, "function");
 
     const result = await resolveHandler({ sender: { id: 1 } }, { command: "codex", customPath: "" });
@@ -976,7 +980,7 @@ test("resolve-cli probes Windows cmd paths with spaces", { skip: process.platfor
 });
 
 test("resolve-cli probes Windows Claude cmd paths with spaces", { skip: process.platform !== "win32" }, async (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty claude resolve "));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal claude resolve "));
   t.after(() => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
@@ -1002,7 +1006,7 @@ test("resolve-cli probes Windows Claude cmd paths with spaces", { skip: process.
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveHandler = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveHandler = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     assert.equal(typeof resolveHandler, "function");
 
     const result = await resolveHandler({ sender: { id: 1 } }, { command: "claude", customPath: "" });
@@ -1020,7 +1024,7 @@ test("resolve-cli probes Windows Claude cmd paths with spaces", { skip: process.
 });
 
 test("resolve-cli probes Windows Claude exe paths with spaces", { skip: process.platform !== "win32" }, async (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty claude exe resolve "));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal claude exe resolve "));
   t.after(() => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
@@ -1042,7 +1046,7 @@ test("resolve-cli probes Windows Claude exe paths with spaces", { skip: process.
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveHandler = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveHandler = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     assert.equal(typeof resolveHandler, "function");
 
     const result = await resolveHandler({ sender: { id: 1 } }, { command: "claude", customPath: "" });
@@ -1068,7 +1072,7 @@ test("resolve-cli reports Cursor SDK installed but unavailable without an API ke
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli({ sender: { id: 1 } }, { command: "cursor", customPath: "" });
     assert.deepEqual(result, {
       path: "cursor",
@@ -1099,7 +1103,7 @@ test("resolve-cli separates Cursor SDK installation from API key availability", 
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli(
       { sender: { id: 1 } },
       { command: "cursor", customPath: "/Applications/Cursor.app/Contents/MacOS/Cursor" },
@@ -1134,7 +1138,7 @@ test("resolve-cli ignores custom Cursor paths and stores the SDK sentinel path",
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli(
       { sender: { id: 1 } },
       { command: "cursor", customPath: "/tmp/not-cursor" },
@@ -1168,7 +1172,7 @@ test("resolve-cli exposes Cursor SDK support when installed and authenticated", 
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli({ sender: { id: 1 } }, { command: "cursor", customPath: "" });
     assert.deepEqual(result, {
       path: "cursor",
@@ -1198,7 +1202,7 @@ test("resolve-cli exposes Cursor SDK support when API key is saved in settings",
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli(
       { sender: { id: 1 } },
       { command: "cursor", customPath: "", apiKeyPresent: true },
@@ -1232,7 +1236,7 @@ test("resolve-cli reports settings as Cursor auth source when settings and env k
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli(
       { sender: { id: 1 } },
       { command: "cursor", customPath: "", apiKeyPresent: true },
@@ -1258,7 +1262,7 @@ test("resolve-cli can refresh shell env before resolving Cursor", async () => {
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli(
       { sender: { id: 1 } },
       { command: "cursor", customPath: "", refreshShellEnv: true },
@@ -1286,7 +1290,7 @@ test("discover exposes Cursor when CLI login succeeds without API key", async ()
   bridge.registerHandlers(ipcMain);
 
   try {
-    const discover = ipcMain.handlers.get("netcatty:ai:agents:discover");
+    const discover = ipcMain.handlers.get("intelligent-terminal:ai:agents:discover");
     const agents = await discover({ sender: { id: 1 } }, {});
     const cursor = agents.find((agent) => agent.command === "cursor");
 
@@ -1309,7 +1313,7 @@ test("discover exposes Cursor SDK support when API key is saved in settings", as
   bridge.registerHandlers(ipcMain);
 
   try {
-    const discover = ipcMain.handlers.get("netcatty:ai:agents:discover");
+    const discover = ipcMain.handlers.get("intelligent-terminal:ai:agents:discover");
     const agents = await discover({ sender: { id: 1 } }, { apiKeyPresent: true });
     const cursor = agents.find((agent) => agent.command === "cursor");
 
@@ -1337,7 +1341,7 @@ test("resolve-cli exposes Cursor CLI login without API key", async () => {
   bridge.registerHandlers(ipcMain);
 
   try {
-    const resolveCli = ipcMain.handlers.get("netcatty:ai:resolve-cli");
+    const resolveCli = ipcMain.handlers.get("intelligent-terminal:ai:resolve-cli");
     const result = await resolveCli({ sender: { id: 1 } }, { command: "cursor", customPath: "" });
     assert.equal(result.available, true);
     assert.equal(result.authenticated, true);
@@ -1361,7 +1365,7 @@ test("discover can refresh shell env before scanning Cursor", async () => {
   bridge.registerHandlers(ipcMain);
 
   try {
-    const discover = ipcMain.handlers.get("netcatty:ai:agents:discover");
+    const discover = ipcMain.handlers.get("intelligent-terminal:ai:agents:discover");
     const agents = await discover({ sender: { id: 1 } }, { refreshShellEnv: true });
     const cursor = agents.find((agent) => agent.command === "cursor");
 
@@ -1409,7 +1413,7 @@ async function withCapturingServer(t, options, respond) {
   assert.ok(address && typeof address === "object");
   const baseURL = `http://127.0.0.1:${address.port}`;
   const sender = { id: 1 };
-  await ipcMain.handlers.get("netcatty:ai:sync-providers")(
+  await ipcMain.handlers.get("intelligent-terminal:ai:sync-providers")(
     { sender },
     { providers: [{ id: "content-length", baseURL }] },
   );
@@ -1440,12 +1444,12 @@ test("streaming AI requests send Content-Length instead of chunked encoding", { 
 
     const streamFinished = new Promise((resolve, reject) => {
       ctx.onStreamEvent((channel, payload) => {
-        if (channel === "netcatty:ai:stream:end") resolve();
-        else if (channel === "netcatty:ai:stream:error") reject(new Error(payload.error));
+        if (channel === "intelligent-terminal:ai:stream:end") resolve();
+        else if (channel === "intelligent-terminal:ai:stream:error") reject(new Error(payload.error));
       });
     });
 
-    const result = await ctx.ipcMain.handlers.get("netcatty:ai:chat:stream")(
+    const result = await ctx.ipcMain.handlers.get("intelligent-terminal:ai:chat:stream")(
       { sender: ctx.sender },
       {
         requestId: "content-length-stream",
@@ -1477,19 +1481,19 @@ test("Content-Length for AI request bodies counts bytes, not UTF-16 code units",
     // shorter than the UTF-8 byte length, so `body.length` would truncate.
     const body = JSON.stringify({
       stream: true,
-      system: "你是 Catty Agent，一个内置于 netcatty 的终端自动化助手。请检查磁盘使用率。",
+      system: "你是 Catty Agent，一个内置于 intelligent-terminal 的终端自动化助手。请检查磁盘使用率。",
       messages: [{ role: "user", content: "检查系统状态" }],
     });
     assert.notEqual(body.length, Buffer.byteLength(body));
 
     const streamFinished = new Promise((resolve, reject) => {
       ctx.onStreamEvent((channel, payload) => {
-        if (channel === "netcatty:ai:stream:end") resolve();
-        else if (channel === "netcatty:ai:stream:error") reject(new Error(payload.error));
+        if (channel === "intelligent-terminal:ai:stream:end") resolve();
+        else if (channel === "intelligent-terminal:ai:stream:error") reject(new Error(payload.error));
       });
     });
 
-    const result = await ctx.ipcMain.handlers.get("netcatty:ai:chat:stream")(
+    const result = await ctx.ipcMain.handlers.get("intelligent-terminal:ai:chat:stream")(
       { sender: ctx.sender },
       {
         requestId: "content-length-multibyte",
@@ -1518,7 +1522,7 @@ test("non-streaming AI requests send Content-Length instead of chunked encoding"
   try {
     const body = JSON.stringify({ model: "test-model", input: "hi" });
 
-    const result = await ctx.ipcMain.handlers.get("netcatty:ai:fetch")(
+    const result = await ctx.ipcMain.handlers.get("intelligent-terminal:ai:fetch")(
       { sender: ctx.sender },
       {
         url: `${ctx.baseURL}/v1/messages`,

@@ -8,7 +8,7 @@
 
 import {
   PLUGIN_SYNC_INLINE_OBJECT_BYTES,
-} from '@netcatty/plugin-contract';
+} from '@intelligent-terminal/plugin-contract';
 import type {
   EncryptedObjectAccount,
   EncryptedObjectStorageCapabilities,
@@ -117,11 +117,11 @@ type ElectronPluginSyncApi = {
 
 function getPluginSyncApi(): ElectronPluginSyncApi | null {
   if (typeof window === 'undefined') return null;
-  // Preload exposes the production bridge as window.netcatty only.
+  // Preload exposes the production bridge as window.intelligentTerminal only.
   const bridge = (window as Window & {
-    netcatty?: ElectronPluginSyncApi;
+    intelligentTerminal?: ElectronPluginSyncApi;
     electron?: ElectronPluginSyncApi;
-  }).netcatty
+  }).intelligentTerminal
     ?? (window as Window & { electron?: ElectronPluginSyncApi }).electron;
   return bridge ?? null;
 }

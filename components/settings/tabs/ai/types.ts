@@ -111,7 +111,7 @@ export interface UserSkillsStatusResult {
   error?: string;
 }
 
-export interface NetcattyAiBridge {
+export interface IntelligentTerminalAiBridge {
   aiDiscoverAgents?: (options?: { refreshShellEnv?: boolean; apiKeyPresent?: boolean }) => Promise<Array<AgentPathInfo & { command: string }>>;
   aiPrewarmShellEnv?: () => Promise<{ ok: boolean; error?: string }>;
   aiCodexGetIntegration?: (options?: { refreshShellEnv?: boolean; validateChatGptAuth?: boolean; codexPath?: string }) => Promise<CodexIntegrationStatus>;
@@ -184,19 +184,25 @@ export const AGENT_DEFAULTS: Record<string, Omit<ExternalAgentConfig, "id" | "co
     icon: "grok",
     sdkBackend: "grok",
   },
+  pi: {
+    name: "Pi",
+    args: [],
+    icon: "pi",
+    sdkBackend: "pi",
+  },
 };
 
 // ---------------------------------------------------------------------------
 // Bridge helpers
 // ---------------------------------------------------------------------------
 
-export function getBridge(): NetcattyAiBridge | undefined {
-  return (window as unknown as { netcatty?: NetcattyAiBridge }).netcatty;
+export function getBridge(): IntelligentTerminalAiBridge | undefined {
+  return (window as unknown as { intelligentTerminal?: IntelligentTerminalAiBridge }).intelligentTerminal;
 }
 
 export function normalizeCodexBridgeError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
-  if (message.includes("No handler registered for 'netcatty:ai:codex:")) {
+  if (message.includes("No handler registered for 'intelligent-terminal:ai:codex:")) {
     return "Codex main-process handlers are not loaded yet. Fully restart Intelligent Terminal, or restart the Electron dev process, then try again.";
   }
   return message;

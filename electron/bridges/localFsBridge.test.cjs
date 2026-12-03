@@ -23,7 +23,7 @@ test("local tree traversal defaults match the remote traversal safety budget", (
 });
 
 test("expected symlink delete refuses a replacement file", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-delete-type-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-delete-type-"));
   const target = path.join(root, "target");
   t.after(async () => fs.promises.rm(root, { recursive: true, force: true }));
   await fs.promises.writeFile(target, "new owner");
@@ -178,7 +178,7 @@ test("listWindowsHiddenBasenames invokes attrib.exe with /d so hidden directorie
 });
 
 test("collectLocalTreeEntries preserves empty directories in selected folders", async () => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(path.join(selected, "empty"), { recursive: true });
   await fs.promises.mkdir(path.join(selected, "src"), { recursive: true });
@@ -203,7 +203,7 @@ test("collectLocalTreeEntries preserves empty directories in selected folders", 
 });
 
 test("collectLocalTreeEntries reports progressive file counts during scan", async () => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-progress-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-progress-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(path.join(selected, "src"), { recursive: true });
   await fs.promises.writeFile(path.join(selected, "readme.txt"), "hi");
@@ -226,7 +226,7 @@ test("collectLocalTreeEntries reports progressive file counts during scan", asyn
 });
 
 test("collectLocalTreeEntries aborts when cancelled mid-scan", async () => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-cancel-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-cancel-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(path.join(selected, "a"), { recursive: true });
   await fs.promises.mkdir(path.join(selected, "b"), { recursive: true });
@@ -253,7 +253,7 @@ test("collectLocalTreeEntries aborts when cancelled mid-scan", async () => {
 });
 
 test("collectLocalTreeEntries bounds and parallelizes metadata reads within a directory", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-parallel-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-parallel-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(selected, { recursive: true });
   await Promise.all(Array.from({ length: 64 }, (_, index) => (
@@ -285,7 +285,7 @@ test("collectLocalTreeEntries bounds and parallelizes metadata reads within a di
 });
 
 test("collectLocalTreeEntries skips a child that disappears during inspection", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-vanished-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-vanished-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(selected, { recursive: true });
   await fs.promises.writeFile(path.join(selected, "stable.txt"), "stable");
@@ -313,7 +313,7 @@ test("collectLocalTreeEntries skips a child that disappears during inspection", 
 });
 
 test("collectLocalTreeEntries does not follow a directory symlink cycle", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-cycle-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-cycle-"));
   const selected = path.join(root, "project");
   const nested = path.join(selected, "nested");
   await fs.promises.mkdir(nested, { recursive: true });
@@ -339,7 +339,7 @@ test("collectLocalTreeEntries does not follow a directory symlink cycle", async 
 });
 
 test("collectLocalTreeEntries counts a cyclic directory alias against the global budget", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-cycle-budget-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-cycle-budget-"));
   const selected = path.join(root, "project");
   const nested = path.join(selected, "nested");
   await fs.promises.mkdir(nested, { recursive: true });
@@ -362,7 +362,7 @@ test("collectLocalTreeEntries counts a cyclic directory alias against the global
 });
 
 test("collectLocalTreeEntries bounds non-cyclic directory symlink fan-out", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-fanout-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-fanout-"));
   const selected = path.join(root, "project");
   const shared = path.join(root, "shared");
   await fs.promises.mkdir(selected, { recursive: true });
@@ -393,7 +393,7 @@ test("collectLocalTreeEntries bounds non-cyclic directory symlink fan-out", asyn
 });
 
 test("collectLocalTreeEntries accepts exact directory and entry budget boundaries", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-budget-edge-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-budget-edge-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(path.join(selected, "nested"), { recursive: true });
   await fs.promises.writeFile(path.join(selected, "one.txt"), "1");
@@ -413,7 +413,7 @@ test("collectLocalTreeEntries accepts exact directory and entry budget boundarie
 });
 
 test("collectLocalTreeEntries rejects one entry beyond the global entry budget", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-entry-budget-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-entry-budget-"));
   const selected = path.join(root, "project");
   await fs.promises.mkdir(selected, { recursive: true });
   await Promise.all([
@@ -430,7 +430,7 @@ test("collectLocalTreeEntries rejects one entry beyond the global entry budget",
 });
 
 test("collectLocalTreeEntries follows a non-cyclic directory symlink for folder upload", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-directory-link-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-directory-link-"));
   const selected = path.join(root, "project");
   const target = path.join(root, "shared-assets");
   const link = path.join(selected, "assets");
@@ -458,7 +458,7 @@ test("collectLocalTreeEntries follows a non-cyclic directory symlink for folder 
 });
 
 test("statLocal follows symlinks and reports target size for resume sizing", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stat-local-follow-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stat-local-follow-"));
   const target = path.join(root, "outside.bin");
   const link = path.join(root, "tool.sh");
   await fs.promises.writeFile(target, "target-bytes-longer");
@@ -485,7 +485,7 @@ test("statLocal follows symlinks and reports target size for resume sizing", asy
 });
 
 test("lstatLocal classifies symlinks without following the target", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-lstat-local-link-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-lstat-local-link-"));
   const target = path.join(root, "outside.bin");
   const link = path.join(root, "tool.sh");
   await fs.promises.writeFile(target, "target-bytes-longer");
@@ -512,7 +512,7 @@ test("lstatLocal classifies symlinks without following the target", async (t) =>
 });
 
 test("collectLocalTreeEntries uses the target metadata for a leaf file symlink", async (t) => {
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-tree-file-link-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-tree-file-link-"));
   const selected = path.join(root, "project");
   const target = path.join(root, "target.bin");
   const link = path.join(selected, "linked.bin");
@@ -543,7 +543,7 @@ test("collectLocalTreeEntries uses the target metadata for a leaf file symlink",
 
 test("readLocalFile returns only the trailing maxBytes when requested", async () => {
   const { readLocalFile } = require("./localFsBridge.cjs");
-  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-read-"));
+  const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-read-"));
   const filePath = path.join(root, "hist.txt");
   const body = "AAAA\nBBBB\nCCCC\nDDDD\n";
   await fs.promises.writeFile(filePath, body);

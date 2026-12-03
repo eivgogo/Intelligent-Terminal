@@ -17,11 +17,11 @@ test("disabled development host does not construct plugin infrastructure", () =>
   assert.equal(created, 0);
 });
 
-test("synchronous plugin host construction failure leaves Netcatty available", () => {
+test("synchronous plugin host construction failure leaves Intelligent Terminal available", () => {
   const errors = [];
   let registered = 0;
   const service = startDevelopmentPluginHost({
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     createService() { throw new Error("corrupt plugin database"); },
     registerShutdown() { registered += 1; },
     logger: { error(...args) { errors.push(args); } },
@@ -42,7 +42,7 @@ test("created plugin host initializes and registers one shutdown owner", async (
     },
   };
   assert.equal(startDevelopmentPluginHost({
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     createService: () => service,
     registerShutdown(handler) { shutdownHandler = handler; },
     logger: { error() {} },
@@ -64,7 +64,7 @@ test("asynchronous initialization failure closes and leaves the host unavailable
     },
   };
   assert.equal(startDevelopmentPluginHost({
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     createService: () => service,
     registerShutdown(handler) { shutdownHandler = handler; },
     logger: { error(...args) { errors.push(args); } },
@@ -80,7 +80,7 @@ test("failure while registering shutdown closes the constructed host", async () 
   let shutdown = 0;
   const errors = [];
   const service = startDevelopmentPluginHost({
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     createService: () => ({
       manager: {
         async initialize() {},

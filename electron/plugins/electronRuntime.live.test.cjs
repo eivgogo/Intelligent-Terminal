@@ -16,7 +16,7 @@ if (!process.versions.electron) {
   const { createPluginHostService } = require("./hostService.cjs");
 
   const appRoot = path.resolve(__dirname, "..", "..");
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-electron-smoke-"));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-electron-smoke-"));
   electron.app.setPath("userData", userData);
   electron.app.commandLine.appendSwitch("disable-gpu");
   electron.app.on("window-all-closed", () => {});
@@ -48,17 +48,17 @@ if (!process.versions.electron) {
       height: 32,
     });
 
-    const { buildPluginPackage } = await import("@netcatty/plugin-cli");
+    const { buildPluginPackage } = await import("@intelligent-terminal/plugin-cli");
     const fixtures = [
-      { id: "com.netcatty.runtime-smoke-browser", kind: "browser" },
-      { id: "com.netcatty.runtime-smoke-utility", kind: "utility" },
+      { id: "com.intelligent-terminal.runtime-smoke-browser", kind: "browser" },
+      { id: "com.intelligent-terminal.runtime-smoke-utility", kind: "utility" },
     ];
     const runtimeAppRoot = path.join(userData, "runtime-app");
     const runtimeDirectory = path.join(runtimeAppRoot, "electron", "plugins", "runtime");
     for (const packageName of ["plugin-contract", "plugin-sdk"]) {
       fs.cpSync(
-        path.join(appRoot, "node_modules", "@netcatty", packageName, "dist"),
-        path.join(runtimeAppRoot, "node_modules", "@netcatty", packageName, "dist"),
+        path.join(appRoot, "node_modules", "@intelligent-terminal", packageName, "dist"),
+        path.join(runtimeAppRoot, "node_modules", "@intelligent-terminal", packageName, "dist"),
         { recursive: true },
       );
     }
@@ -99,15 +99,15 @@ if (!process.versions.electron) {
     console.error(error);
     await new Promise((resolve) => setTimeout(resolve, 250));
     for (const pluginId of [
-      "com.netcatty.runtime-smoke-browser",
-      "com.netcatty.runtime-smoke-utility",
+      "com.intelligent-terminal.runtime-smoke-browser",
+      "com.intelligent-terminal.runtime-smoke-utility",
     ]) {
       try {
         const logPath = path.join(userData, "plugins", "logs", pluginId, "runtime.log");
         console.error(fs.readFileSync(logPath, "utf8"));
       } catch {}
     }
-    if (process.env.NETCATTY_PLUGIN_SMOKE_KEEP) console.error(`Smoke data retained at ${userData}`);
+    if (process.env.INTELLIGENT_TERMINAL_PLUGIN_SMOKE_KEEP) console.error(`Smoke data retained at ${userData}`);
     else fs.rmSync(userData, { recursive: true, force: true });
     electron.app.exit(1);
   });

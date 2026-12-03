@@ -34,12 +34,12 @@ function normalizePluginModuleResources(resources) {
 function createDefaultPluginModuleResources(appRoot, additional = []) {
   return normalizePluginModuleResources([
     {
-      specifier: "@netcatty/plugin-sdk",
-      directory: path.join(appRoot, "node_modules", "@netcatty", "plugin-sdk", "dist"),
+      specifier: "@intelligent-terminal/plugin-sdk",
+      directory: path.join(appRoot, "node_modules", "@intelligent-terminal", "plugin-sdk", "dist"),
     },
     {
-      specifier: "@netcatty/plugin-contract",
-      directory: path.join(appRoot, "node_modules", "@netcatty", "plugin-contract", "dist"),
+      specifier: "@intelligent-terminal/plugin-contract",
+      directory: path.join(appRoot, "node_modules", "@intelligent-terminal", "plugin-contract", "dist"),
     },
     ...additional,
   ]);

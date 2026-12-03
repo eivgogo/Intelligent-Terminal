@@ -2,14 +2,23 @@ import { Host } from "./models";
 import { hasMacKeychainAgentDirectives } from "./sshAuth";
 
 const DEFAULT_SSH_PORT = 22;
-const MANAGED_BLOCK_BEGIN = "# BEGIN NETCATTY MANAGED - DO NOT EDIT THIS BLOCK";
-const MANAGED_BLOCK_END = "# END NETCATTY MANAGED";
+const MANAGED_BLOCK_BEGIN = "# BEGIN Intelligent Terminal MANAGED - DO NOT EDIT THIS BLOCK";
+const MANAGED_BLOCK_END = "# END Intelligent Terminal MANAGED";
+// Pre-rename marker lines: rewritten in place so an existing managed block is
+// updated instead of being duplicated next to a fresh one.
+const LEGACY_MANAGED_BLOCK_BEGIN = "# BEGIN NETCATTY MANAGED - DO NOT EDIT THIS BLOCK";
+const LEGACY_MANAGED_BLOCK_END = "# END NETCATTY MANAGED";
+
+export const normalizeManagedBlockMarkers = (content: string): string =>
+  content
+    .replaceAll(LEGACY_MANAGED_BLOCK_BEGIN, MANAGED_BLOCK_BEGIN)
+    .replaceAll(LEGACY_MANAGED_BLOCK_END, MANAGED_BLOCK_END);
 const UNSAFE_SSH_CONFIG_VALUE = /[\r\n\0]/;
 const UNSAFE_SSH_PROXY_JUMP_HOSTNAME = /[\s,@#]/;
 const UNSAFE_SSH_PROXY_JUMP_USERNAME = /[\s,#]/;
 const UNSAFE_SSH_HOST_ALIAS = /["\\*?!,[\]@#]/;
 const UNSAFE_SSH_HOST_MATCH_LITERAL = /[\s*?!,[\]@#]/;
-const ENCODED_HOST_ALIAS_PREFIX = "netcatty-encoded-";
+const ENCODED_HOST_ALIAS_PREFIX = "intelligent-terminal-encoded-";
 
 const assertSafeSshConfigValue = (value: string, field: string): void => {
   if (UNSAFE_SSH_CONFIG_VALUE.test(value)) {
@@ -238,7 +247,7 @@ export const mergeWithExistingSshConfig = (
   managedHostnameSet: Set<string>,
   allHosts?: Host[],
 ): string => {
-  const lines = existingContent.split(/\r?\n/);
+  const lines = normalizeManagedBlockMarkers(existingContent).split(/\r?\n/);
   const preservedBlocks: string[] = [];
   // Track preamble lines (comments/blank lines before first Host/Match block)
   let preambleLines: string[] = [];

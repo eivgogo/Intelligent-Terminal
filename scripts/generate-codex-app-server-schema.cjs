@@ -5,7 +5,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
-const cacheDir = path.join(root, "node_modules", ".cache", "netcatty", "codex-app-server-schema");
+const cacheDir = path.join(root, "node_modules", ".cache", "intelligent-terminal", "codex-app-server-schema");
 const sourceFile = path.join(cacheDir, "codex_app_server_protocol.schemas.json");
 const targetFile = path.join(
   root,

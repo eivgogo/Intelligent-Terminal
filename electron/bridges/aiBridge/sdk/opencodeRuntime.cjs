@@ -3,7 +3,7 @@
 /**
  * OpenCode dual-runtime resolution.
  *
- * Netcatty drives OpenCode through a single SDK backend key (`opencode`), but
+ * Intelligent Terminal drives OpenCode through a single SDK backend key (`opencode`), but
  * the two CLI generations need two different transports:
  *
  *   - 1.x -> `@opencode-ai/sdk` in-process client (`opencodeDriver.cjs`)
@@ -14,7 +14,7 @@
  * never resumed by the other after an upgrade or downgrade.
  *
  * Detection is best-effort: any probe failure falls back to the 1.x transport,
- * which is what Netcatty shipped before v2 support existed.
+ * which is what Intelligent Terminal shipped before v2 support existed.
  */
 
 const { spawn } = require("node:child_process");
@@ -26,8 +26,8 @@ const OPENCODE_RUNTIME_SDK = "sdk";
 const OPENCODE_RUNTIME_V2 = "http-v2";
 /** First CLI major version served by the HTTP/SSE transport. */
 const OPENCODE_V2_MIN_MAJOR = 2;
-/** Env override, mirroring NETCATTY_GROK_RUNTIME. */
-const OPENCODE_RUNTIME_ENV = "NETCATTY_OPENCODE_RUNTIME";
+/** Env override, mirroring INTELLIGENT_TERMINAL_GROK_RUNTIME. */
+const OPENCODE_RUNTIME_ENV = "INTELLIGENT_TERMINAL_OPENCODE_RUNTIME";
 const OPENCODE_VERSION_PROBE_TIMEOUT_MS = 5000;
 const OPENCODE_RUNTIME_CACHE_TTL_MS = 60 * 1000;
 const OPENCODE_RUNTIME_CACHE_MAX_ENTRIES = 16;

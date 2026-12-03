@@ -245,7 +245,7 @@ function createBridgeRegistrar(context) {
       const applicationMenuProvider = () => {
           const snapshot = pluginHostService.contributionService.snapshot({
             locale: windowManager.getCurrentLanguage?.() ?? "en",
-            context: { "netcatty.surface": "application" },
+            context: { "intelligent-terminal.surface": "application" },
           });
           return snapshot.plugins.flatMap((plugin) => {
             const commandById = new Map(plugin.commands.map((command) => [command.id, command]));
@@ -300,7 +300,7 @@ function createBridgeRegistrar(context) {
                 const command = event?.altKey && menu.alt ? menu.alt : menu.command;
                 void pluginHostService.contributionService.executeCommand(command, undefined, {
                   source: "application-menu",
-                  context: { "netcatty.surface": "application" },
+                  context: { "intelligent-terminal.surface": "application" },
                 }).catch((error) => console.warn("[Plugins] Application command failed:", error?.message ?? error));
               },
               };
@@ -396,7 +396,7 @@ function createBridgeRegistrar(context) {
       const { registerPluginShutdown } = require("../plugins/shutdownCoordinator.cjs");
       registerPluginShutdown(async () => {
         try {
-          await terminalWorkerManager.request("netcatty:portforward:stopAll", {}, {});
+          await terminalWorkerManager.request("intelligent-terminal:portforward:stopAll", {}, {});
         } catch (error) {
           console.warn("[PortForward] Worker shutdown cleanup failed:", error?.message || error);
         }
@@ -501,9 +501,9 @@ function createBridgeRegistrar(context) {
     appLockController?.registerHandlers?.(ipcMain);
   
     // ZMODEM cancel handler
-    ipcMain.on("netcatty:zmodem:cancel", (event, payload) => {
+    ipcMain.on("intelligent-terminal:zmodem:cancel", (event, payload) => {
       if (terminalWorkerManager) {
-        terminalWorkerManager.send("netcatty:zmodem:cancel", payload, {
+        terminalWorkerManager.send("intelligent-terminal:zmodem:cancel", payload, {
           webContentsId: event?.sender?.id,
         });
         return;
@@ -514,9 +514,9 @@ function createBridgeRegistrar(context) {
       }
     });
 
-    ipcMain.handle("netcatty:zmodem:drag-drop-upload", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:zmodem:drag-drop-upload", async (event, payload) => {
       if (terminalWorkerManager) {
-        return terminalWorkerManager.request("netcatty:zmodem:drag-drop-upload", payload, {
+        return terminalWorkerManager.request("intelligent-terminal:zmodem:drag-drop-upload", payload, {
           webContentsId: event?.sender?.id,
         });
       }
@@ -575,7 +575,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Fig autocomplete spec loader — uses dynamic import() since @withfig/autocomplete is ESM
-    ipcMain.handle("netcatty:figspec:list", async () => {
+    ipcMain.handle("intelligent-terminal:figspec:list", async () => {
       try {
         const fs = require("fs");
         const mod = await import("@withfig/autocomplete");
@@ -595,7 +595,7 @@ function createBridgeRegistrar(context) {
         return [];
       }
     });
-    ipcMain.handle("netcatty:figspec:load", async (_event, commandName) => {
+    ipcMain.handle("intelligent-terminal:figspec:load", async (_event, commandName) => {
       try {
         // Sanitize: reject absolute paths, path traversal, and non-spec characters
         if (!commandName || commandName.startsWith("/") || commandName.startsWith("\\") ||
@@ -627,7 +627,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Local directory listing for autocomplete (local terminal sessions)
-    ipcMain.handle("netcatty:local:listdir", async (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:local:listdir", async (_event, payload) => {
       try {
         const {
           path: dirPath,
@@ -673,7 +673,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Settings window handler
-    ipcMain.handle("netcatty:settings:open", async (event) => {
+    ipcMain.handle("intelligent-terminal:settings:open", async (event) => {
       try {
         await getWindowManager().openSettingsWindow(electronModule, {
           preload,
@@ -691,7 +691,7 @@ function createBridgeRegistrar(context) {
       }
     });
 
-    ipcMain.handle("netcatty:window:openSession", async (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:window:openSession", async (_event, payload) => {
       try {
         if (!payload || typeof payload !== "object" || !payload.sourceSession) {
           return { success: false, error: "Invalid session payload" };
@@ -722,7 +722,7 @@ function createBridgeRegistrar(context) {
         }
         const delivery = await getWindowManager().sendWhenRendererReady(
           win,
-          "netcatty:window:openSession",
+          "intelligent-terminal:window:openSession",
           {
             title,
             sourceSession: payload.sourceSession,
@@ -744,7 +744,7 @@ function createBridgeRegistrar(context) {
       }
     });
 
-    ipcMain.handle("netcatty:window:openTerminalPopup", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:window:openTerminalPopup", async (event, payload) => {
       try {
         if (!payload || typeof payload !== "object") {
           return { success: false, error: "Invalid popup payload" };
@@ -785,7 +785,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Cloud sync master password (stored in-memory + persisted via safeStorage)
-    ipcMain.handle("netcatty:cloudSync:session:setPassword", async (_event, password) => {
+    ipcMain.handle("intelligent-terminal:cloudSync:session:setPassword", async (_event, password) => {
       cloudSyncSessionPassword = typeof password === "string" && password.length ? password : null;
       if (cloudSyncSessionPassword) {
         persistCloudSyncPassword(cloudSyncSessionPassword);
@@ -795,7 +795,7 @@ function createBridgeRegistrar(context) {
       return true;
     });
   
-    ipcMain.handle("netcatty:cloudSync:session:getPassword", createCloudSyncSessionPasswordReader({
+    ipcMain.handle("intelligent-terminal:cloudSync:session:getPassword", createCloudSyncSessionPasswordReader({
       getAppLockController,
       getCachedPassword: () => cloudSyncSessionPassword,
       setCachedPassword: (password) => {
@@ -804,7 +804,7 @@ function createBridgeRegistrar(context) {
       readPersistedPassword: readPersistedCloudSyncPassword,
     }));
   
-    ipcMain.handle("netcatty:cloudSync:session:clearPassword", async () => {
+    ipcMain.handle("intelligent-terminal:cloudSync:session:clearPassword", async () => {
       cloudSyncSessionPassword = null;
       clearPersistedCloudSyncPassword();
       return true;
@@ -815,12 +815,12 @@ function createBridgeRegistrar(context) {
     // no default browser configured — error 0x483). Rejects only in the rare
     // case where both the system browser AND the fallback window fail, so
     // existing callers that rely on rejection semantics still abort cleanly.
-    ipcMain.handle("netcatty:openExternal", async (_event, url) => {
+    ipcMain.handle("intelligent-terminal:openExternal", async (_event, url) => {
       const { shell } = electronModule;
       await getWindowManager().tryOpenExternalWithFallback(shell, url);
     });
   
-    ipcMain.handle("netcatty:openPath", async (_event, targetPath) => {
+    ipcMain.handle("intelligent-terminal:openPath", async (_event, targetPath) => {
       if (typeof targetPath !== "string" || targetPath.trim() === "") {
         return { success: false, error: "Invalid path" };
       }
@@ -838,7 +838,7 @@ function createBridgeRegistrar(context) {
     });
   
     // App information for About/Application screens
-    ipcMain.handle("netcatty:app:getInfo", async () => {
+    ipcMain.handle("intelligent-terminal:app:getInfo", async () => {
       return {
         name: app.getName(),
         version: app.getVersion(),
@@ -847,7 +847,7 @@ function createBridgeRegistrar(context) {
     });
   
     // PTY child process list for busy-check before close
-    ipcMain.handle("netcatty:pty:childProcesses", async (_event, sessionId) => {
+    ipcMain.handle("intelligent-terminal:pty:childProcesses", async (_event, sessionId) => {
       if (typeof sessionId !== "string") return [];
       return ptyProcessTree.getChildProcesses(sessionId);
     });
@@ -856,7 +856,7 @@ function createBridgeRegistrar(context) {
     // Returns true only if the user explicitly clicks "Close". ESC/dialog-dismiss
     // resolves as cancelId (0) → false, which is the safe default (do not close).
     ipcMain.handle(
-      "netcatty:dialog:confirmCloseBusy",
+      "intelligent-terminal:dialog:confirmCloseBusy",
       async (event, payload) => {
         const command = typeof payload?.command === "string" ? payload.command : "unknown";
         const title = typeof payload?.title === "string" ? payload.title : "Confirm close";
@@ -884,7 +884,7 @@ function createBridgeRegistrar(context) {
     registerSystemNotificationHandlers(ipcMain, { electronModule, BrowserWindow });
 
     // Clipboard helpers for renderer fallback paths (e.g. Monaco paste in Electron)
-    ipcMain.handle("netcatty:clipboard:readText", async () => {
+    ipcMain.handle("intelligent-terminal:clipboard:readText", async () => {
       try {
         return clipboard?.readText?.() || "";
       } catch {
@@ -892,7 +892,7 @@ function createBridgeRegistrar(context) {
       }
     });
 
-    ipcMain.handle("netcatty:clipboard:writeText", async (_event, text) => {
+    ipcMain.handle("intelligent-terminal:clipboard:writeText", async (_event, text) => {
       try {
         if (typeof clipboard?.writeText !== "function") return false;
         clipboard.writeText(typeof text === "string" ? text : "");
@@ -902,20 +902,20 @@ function createBridgeRegistrar(context) {
       }
     });
 
-    ipcMain.handle("netcatty:clipboard:readFiles", async () => {
+    ipcMain.handle("intelligent-terminal:clipboard:readFiles", async () => {
       return readClipboardFiles({ clipboard, fsImpl: fs, pathImpl: path });
     });
 
-    ipcMain.handle("netcatty:clipboard:readImage", async () => {
+    ipcMain.handle("intelligent-terminal:clipboard:readImage", async () => {
       return readClipboardImage({ clipboard, fsImpl: fs, tempDirBridge });
     });
 
-    ipcMain.handle("netcatty:clipboard:hasImage", async () => {
+    ipcMain.handle("intelligent-terminal:clipboard:hasImage", async () => {
       return hasClipboardImage({ clipboard });
     });
   
     // Select an application from system file picker
-    ipcMain.handle("netcatty:selectApplication", async () => {
+    ipcMain.handle("intelligent-terminal:selectApplication", async () => {
       const { dialog } = electronModule;
       
       let filters = [];
@@ -951,7 +951,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Open a file with a specific application
-    ipcMain.handle("netcatty:openWithApplication", async (_event, { filePath, appPath }) => {
+    ipcMain.handle("intelligent-terminal:openWithApplication", async (_event, { filePath, appPath }) => {
       const { spawn: cpSpawn } = require("node:child_process");
       
       console.log(`[Main] Opening file with application:`);
@@ -1027,7 +1027,7 @@ function createBridgeRegistrar(context) {
     });
 
     // Open a file with the system default application
-    ipcMain.handle("netcatty:openWithSystemDefault", async (_event, { filePath }) => {
+    ipcMain.handle("intelligent-terminal:openWithSystemDefault", async (_event, { filePath }) => {
       const { shell } = require("electron");
 
       try {
@@ -1042,7 +1042,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Show save file dialog and return selected path
-    ipcMain.handle("netcatty:showSaveDialog", async (_event, { defaultPath, filters }) => {
+    ipcMain.handle("intelligent-terminal:showSaveDialog", async (_event, { defaultPath, filters }) => {
       const { dialog } = electronModule;
   
       const result = await dialog.showSaveDialog({
@@ -1058,7 +1058,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Select a file and return the selected path
-    ipcMain.handle("netcatty:selectFile", async (_event, { title, defaultPath, filters }) => {
+    ipcMain.handle("intelligent-terminal:selectFile", async (_event, { title, defaultPath, filters }) => {
       const { dialog } = electronModule;
   
       const result = await dialog.showOpenDialog({
@@ -1076,7 +1076,7 @@ function createBridgeRegistrar(context) {
     });
   
     // Select a directory and return the selected path
-    ipcMain.handle("netcatty:selectDirectory", async (_event, { title, defaultPath }) => {
+    ipcMain.handle("intelligent-terminal:selectDirectory", async (_event, { title, defaultPath }) => {
       const { dialog } = electronModule;
   
       const result = await dialog.showOpenDialog({
@@ -1093,11 +1093,11 @@ function createBridgeRegistrar(context) {
     });
   
     // Download SFTP file to temp with progress reporting via transfer events.
-    // Progress/complete/cancelled events are delivered via the netcatty:transfer:*
+    // Progress/complete/cancelled events are delivered via the intelligent-terminal:transfer:*
     // channels (handled by transferBridge.startTransfer), so the IPC return value
     // only carries the resolved temp path. Cancellation is NOT an error here —
     // the UI already transitions the task to "cancelled" via the dedicated event.
-    ipcMain.handle("netcatty:sftp:downloadToTempWithProgress", async (event, { sftpId, remotePath, fileName, encoding, transferId }) => {
+    ipcMain.handle("intelligent-terminal:sftp:downloadToTempWithProgress", async (event, { sftpId, remotePath, fileName, encoding, transferId }) => {
       const localPath = await getTempDirBridge().getTempFilePath(fileName);
       const cleanupPartialDownload = async () => {
         try {
@@ -1125,13 +1125,13 @@ function createBridgeRegistrar(context) {
               event,
               payload,
               undefined,
-              () => terminalWorkerManager.request("netcatty:transfer:start", {
+              () => terminalWorkerManager.request("intelligent-terminal:transfer:start", {
                 ...payload,
                 skipAdmission: true,
               }, {
                 webContentsId: event?.sender?.id,
               }),
-            ) : terminalWorkerManager.request("netcatty:transfer:start", payload, {
+            ) : terminalWorkerManager.request("intelligent-terminal:transfer:start", payload, {
               webContentsId: event?.sender?.id,
             }))
           : await transferBridge.startTransfer(event, payload);
@@ -1151,13 +1151,13 @@ function createBridgeRegistrar(context) {
     });
   
     // Delete a temp file (for cleanup when editors close)
-    ipcMain.handle("netcatty:deleteTempFile", async (_event, { filePath }) => {
+    ipcMain.handle("intelligent-terminal:deleteTempFile", async (_event, { filePath }) => {
       try {
-        // Only allow deleting files in Netcatty temp directory for security
-        const netcattyTempDir = path.resolve(getTempDirBridge().getTempDir());
+        // Only allow deleting files in Intelligent Terminal temp directory for security
+        const intelligentTerminalTempDir = path.resolve(getTempDirBridge().getTempDir());
         const resolvedPath = path.resolve(String(filePath || ""));
-        if (!isPathInside(netcattyTempDir, resolvedPath)) {
-          console.warn(`[Main] Refused to delete file outside Netcatty temp dir: ${filePath}`);
+        if (!isPathInside(intelligentTerminalTempDir, resolvedPath)) {
+          console.warn(`[Main] Refused to delete file outside Intelligent Terminal temp dir: ${filePath}`);
           return { success: false };
         }
         

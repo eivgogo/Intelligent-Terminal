@@ -73,4 +73,4 @@ const releaseNix = renderReleaseNix({
 });
 
 fs.writeFileSync('nix/release.nix', releaseNix);
-console.log(`Updated nix/release.nix for Netcatty ${version}`);
+console.log(`Updated nix/release.nix for Intelligent Terminal ${version}`);

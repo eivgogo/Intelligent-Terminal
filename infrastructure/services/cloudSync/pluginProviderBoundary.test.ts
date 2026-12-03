@@ -104,7 +104,7 @@ describe('plugin provider manager boundary', () => {
     storage.set(SYNC_STORAGE_KEYS.DEVICE_NAME, 'Test Device');
     const manager = createManagerHarness(storage);
     registerPluginProviderIdImpl.call(manager, 'com.example.backup.sync');
-    storage.set('netcatty_provider_plugin_v1:com.example.backup.sync', {
+    storage.set('intelligent_terminal_provider_plugin_v1:com.example.backup.sync', {
       provider: 'com.example.backup.sync',
       status: 'connected',
       config: { endpoint: 'https://example.test' },
@@ -247,7 +247,7 @@ describe('plugin provider manager boundary', () => {
       storage.get(SYNC_STORAGE_KEYS.PLUGIN_CLOUD_PROVIDERS),
       ['com.example.backup.sync'],
     );
-    assert.ok(storage.get('netcatty_provider_plugin_v1:com.example.backup.sync'));
+    assert.ok(storage.get('intelligent_terminal_provider_plugin_v1:com.example.backup.sync'));
 
     unregisterPluginProviderIdImpl.call(manager, 'com.example.backup.sync');
     assert.equal(storage.has(SYNC_STORAGE_KEYS.PLUGIN_CLOUD_PROVIDERS), false);
@@ -409,7 +409,7 @@ describe('createAdapter WebDAV production path', () => {
             username: 'user',
             password: 'secret',
           },
-          resourceId: '/netcatty-vault.json',
+          resourceId: '/intelligent-terminal-vault.json',
         },
       },
     };
@@ -417,7 +417,7 @@ describe('createAdapter WebDAV production path', () => {
 
     const a1 = await getConnectedAdapterImpl.call(manager, 'webdav');
     assert.equal(a1.isAuthenticated, true);
-    assert.equal(a1.resourceId, '/netcatty-vault.json');
+    assert.equal(a1.resourceId, '/intelligent-terminal-vault.json');
     const a2 = await getConnectedAdapterImpl.call(manager, 'webdav');
     assert.equal(a1, a2, 'must reuse cached adapter when isAuthenticated is true');
   });

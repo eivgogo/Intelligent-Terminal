@@ -40,7 +40,7 @@ test("expandWindowsShimPath expands %~dp0 relative to the shim directory", () =>
 });
 
 test("parseCursorAgentCmdLaunch reads node.exe + index.js from the installer shim", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-shim-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-shim-"));
   try {
     const { shimPath, nodeExe, script } = writeCursorAgentInstall(tmp);
     const launch = parseCursorAgentCmdLaunch(shimPath);
@@ -51,7 +51,7 @@ test("parseCursorAgentCmdLaunch reads node.exe + index.js from the installer shi
 });
 
 test("resolveCursorAgentVersionsLaunch picks the newest version directory", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-versions-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-versions-"));
   try {
     const older = writeCursorAgentInstall(tmp, "2026.01.01-old");
     const newer = writeCursorAgentInstall(tmp, "2026.08.01-new");
@@ -68,7 +68,7 @@ test("resolveCursorAgentVersionsLaunch picks the newest version directory", () =
 });
 
 test("resolveCursorAgentNativeLaunch prefers the shim's node+script over a lone exe unwrap", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-native-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-native-"));
   try {
     const { shimPath, nodeExe, script } = writeCursorAgentInstall(tmp);
     const launch = resolveCursorAgentNativeLaunch(shimPath);
@@ -79,7 +79,7 @@ test("resolveCursorAgentNativeLaunch prefers the shim's node+script over a lone 
 });
 
 test("resolveCursorCliSpawnSpec puts the prompt on argv, not a cmd.exe line", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-spawn-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-spawn-"));
   try {
     const { shimPath, nodeExe, script } = writeCursorAgentInstall(tmp);
     const prompt = 'do "%USERPROFILE%" and `whoami` then say hello';

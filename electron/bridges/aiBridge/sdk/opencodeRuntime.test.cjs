@@ -72,11 +72,11 @@ test("normalizeOpenCodeRuntimeOverride accepts both vocabularies", () => {
 
 test("resolveOpenCodeRuntimeOverride prefers the explicit argument over env", () => {
   assert.equal(
-    resolveOpenCodeRuntimeOverride({ NETCATTY_OPENCODE_RUNTIME: "v1" }, "v2"),
+    resolveOpenCodeRuntimeOverride({ INTELLIGENT_TERMINAL_OPENCODE_RUNTIME: "v1" }, "v2"),
     OPENCODE_RUNTIME_V2,
   );
   assert.equal(
-    resolveOpenCodeRuntimeOverride({ NETCATTY_OPENCODE_RUNTIME: "v2" }),
+    resolveOpenCodeRuntimeOverride({ INTELLIGENT_TERMINAL_OPENCODE_RUNTIME: "v2" }),
     OPENCODE_RUNTIME_V2,
   );
   assert.equal(resolveOpenCodeRuntimeOverride({}), null);
@@ -129,7 +129,7 @@ test("resolver honours the env override without probing", async () => {
 
   const forced = await resolver.resolve({
     binPath: "/opt/opencode",
-    env: { NETCATTY_OPENCODE_RUNTIME: "v1" },
+    env: { INTELLIGENT_TERMINAL_OPENCODE_RUNTIME: "v1" },
   });
   assert.equal(forced.runtime, OPENCODE_RUNTIME_SDK);
   assert.equal(forced.source, "override");
@@ -137,7 +137,7 @@ test("resolver honours the env override without probing", async () => {
 
   const forcedV2 = await resolver.resolve({
     binPath: "/opt/opencode",
-    env: { NETCATTY_OPENCODE_RUNTIME: "v2" },
+    env: { INTELLIGENT_TERMINAL_OPENCODE_RUNTIME: "v2" },
   });
   assert.equal(forcedV2.runtime, OPENCODE_RUNTIME_V2);
 });

@@ -13,7 +13,7 @@ const {
 } = require("./vaultBackupBridge.cjs");
 
 function createTempRoot() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-vault-backup-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-vault-backup-"));
 }
 
 // All tests default to encrypted=true because the bridge now refuses to

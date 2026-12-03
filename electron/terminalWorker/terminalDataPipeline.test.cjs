@@ -22,7 +22,7 @@ function readFrame(message) {
 
 function postResult(port, sequence, creditBytes, data) {
   const envelope = createTerminalInterceptorEnvelope({
-    type: "netcatty:terminal-interceptor:result",
+    type: "intelligent-terminal:terminal-interceptor:result",
     sequence,
     status: "ok",
     creditBytes,
@@ -39,7 +39,7 @@ function attachTransform(pipeline, options = {}) {
   listen(channel.port2, (message) => {
     const envelope = readFrame(message);
     const frame = envelope.frame;
-    if (frame.type !== "netcatty:terminal-interceptor:chunk") return;
+    if (frame.type !== "intelligent-terminal:terminal-interceptor:chunk") return;
     seen.push({ sequence: frame.sequence, data: Buffer.from(envelope.transfer).toString("utf8") });
     if (options.hold) return;
     const transformed = Buffer.from(options.transform?.(Buffer.from(envelope.transfer).toString("utf8"))
@@ -105,7 +105,7 @@ test("sensitive passthrough stays ordered behind earlier intercepted input", asy
   let firstChunk;
   listen(channel.port2, (message) => {
     const envelope = readFrame(message);
-    if (envelope.frame.type === "netcatty:terminal-interceptor:chunk") firstChunk = envelope.frame;
+    if (envelope.frame.type === "intelligent-terminal:terminal-interceptor:chunk") firstChunk = envelope.frame;
   });
   pipeline.attach({
     sessionId: "session-1",
@@ -244,7 +244,7 @@ test("an elapsed deadline rejects a late response before its delayed timer callb
   channel.port2.unref?.();
   listen(channel.port2, (message) => {
     const envelope = readFrame(message);
-    if (envelope.frame.type !== "netcatty:terminal-interceptor:chunk") return;
+    if (envelope.frame.type !== "intelligent-terminal:terminal-interceptor:chunk") return;
     now += 100;
     const data = Uint8Array.from(Buffer.from("LATE")).buffer;
     postResult(channel.port2, envelope.frame.sequence, envelope.frame.byteLength, data);
@@ -355,7 +355,7 @@ test("queued output keeps the deadline from its arrival time", async () => {
   const chunks = [];
   listen(channel.port2, (message) => {
     const envelope = readFrame(message);
-    if (envelope.frame.type === "netcatty:terminal-interceptor:chunk") chunks.push(envelope.frame);
+    if (envelope.frame.type === "intelligent-terminal:terminal-interceptor:chunk") chunks.push(envelope.frame);
   });
   pipeline.attach({
     sessionId: "session-1",
@@ -398,7 +398,7 @@ test("invalid interceptor UTF-8 fails open and permanently trips the circuit bre
   channel.port2.unref?.();
   listen(channel.port2, (message) => {
     const envelope = readFrame(message);
-    if (envelope.frame.type !== "netcatty:terminal-interceptor:chunk") return;
+    if (envelope.frame.type !== "intelligent-terminal:terminal-interceptor:chunk") return;
     const data = Uint8Array.from([0xff]).buffer;
     postResult(channel.port2, envelope.frame.sequence, 4, data);
   });
@@ -428,11 +428,11 @@ test("the worker rejects a result that bypasses the canonical terminal frame sch
   channel.port2.unref?.();
   listen(channel.port2, (message) => {
     const envelope = readFrame(message);
-    if (envelope.frame.type !== "netcatty:terminal-interceptor:chunk") return;
+    if (envelope.frame.type !== "intelligent-terminal:terminal-interceptor:chunk") return;
     const data = Uint8Array.from(Buffer.from("UNSAFE")).buffer;
     channel.port2.postMessage({
       frame: {
-        type: "netcatty:terminal-interceptor:result",
+        type: "intelligent-terminal:terminal-interceptor:result",
         sequence: envelope.frame.sequence,
         status: "ok",
         creditBytes: envelope.frame.byteLength,

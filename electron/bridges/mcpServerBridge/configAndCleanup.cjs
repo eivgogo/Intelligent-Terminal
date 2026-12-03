@@ -24,38 +24,38 @@ function createConfigAndCleanupApi(ctx) {
         : getScopedSessionIds(chatSessionId);
     
       const runtimePath = toUnpackedAsarPath(
-        path.join(__dirname, "..", "mcp", "netcatty-mcp-server.cjs"),
+        path.join(__dirname, "..", "mcp", "intelligent-terminal-mcp-server.cjs"),
       );
       const runtime = resolveMcpServerRuntimeCommand();
     
       const env = [
         ...runtime.env,
-        { name: "NETCATTY_MCP_PORT", value: String(port) },
+        { name: "INTELLIGENT_TERMINAL_MCP_PORT", value: String(port) },
       ];
     
       if (authToken) {
-        env.push({ name: "NETCATTY_MCP_TOKEN", value: authToken });
+        env.push({ name: "INTELLIGENT_TERMINAL_MCP_TOKEN", value: authToken });
       }
       if (DEBUG_MCP) {
-        env.push({ name: "NETCATTY_MCP_DEBUG", value: "1" });
+        env.push({ name: "INTELLIGENT_TERMINAL_MCP_DEBUG", value: "1" });
       }
     
       // When chatSessionId is present, the MCP subprocess resolves scope dynamically
       // through main-process metadata, so avoid freezing session IDs at spawn time.
       if (!chatSessionId && effectiveIds && effectiveIds.length > 0) {
-        env.push({ name: "NETCATTY_MCP_SESSION_IDS", value: effectiveIds.join(",") });
+        env.push({ name: "INTELLIGENT_TERMINAL_MCP_SESSION_IDS", value: effectiveIds.join(",") });
       }
     
       // Pass chatSessionId so MCP server can scope getContext responses
       if (chatSessionId) {
-        env.push({ name: "NETCATTY_MCP_CHAT_SESSION_ID", value: chatSessionId });
+        env.push({ name: "INTELLIGENT_TERMINAL_MCP_CHAT_SESSION_ID", value: chatSessionId });
       }
     
       // Pass permission mode so MCP server can enforce it locally (defense-in-depth)
-      env.push({ name: "NETCATTY_MCP_PERMISSION_MODE", value: permissionMode });
+      env.push({ name: "INTELLIGENT_TERMINAL_MCP_PERMISSION_MODE", value: permissionMode });
     
       return {
-        name: "netcatty-remote-hosts",
+        name: "intelligent-terminal-remote-hosts",
         type: "stdio",
         command: runtime.command,
         args: [runtimePath],

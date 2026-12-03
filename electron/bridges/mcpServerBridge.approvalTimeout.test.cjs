@@ -45,8 +45,8 @@ test("cancelApprovalTimeoutFromRenderer keeps the absolute MCP deadline armed", 
   const requests = [];
   const cleared = [];
   win.webContents.on("send", (channel, payload) => {
-    if (channel === "netcatty:ai:mcp:approval-request") requests.push(payload);
-    if (channel === "netcatty:ai:mcp:approval-cleared") {
+    if (channel === "intelligent-terminal:ai:mcp:approval-request") requests.push(payload);
+    if (channel === "intelligent-terminal:ai:mcp:approval-cleared") {
       cleared.push(...(payload?.approvalIds || []));
     }
   });
@@ -87,7 +87,7 @@ test("cancelApprovalTimeoutFromRenderer still allows explicit approve before abs
 
   const requests = [];
   win.webContents.on("send", (channel, payload) => {
-    if (channel === "netcatty:ai:mcp:approval-request") requests.push(payload);
+    if (channel === "intelligent-terminal:ai:mcp:approval-request") requests.push(payload);
   });
 
   stubNow(t, 2_000_000);

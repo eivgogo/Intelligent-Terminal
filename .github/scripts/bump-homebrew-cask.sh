@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bump-homebrew-cask.sh — push a new version of the Netcatty cask to the
+# bump-homebrew-cask.sh — push a new version of the Intelligent Terminal cask to the
 # binaricat/homebrew-netcatty tap.
 #
 # Called from the release pipeline (`build.yml` → `homebrew-tap` job) after
@@ -15,7 +15,7 @@
 # Optional env vars:
 #   TAP_REPO             — default: binaricat/homebrew-netcatty
 #   ARTIFACTS_DIR        — default: artifacts
-#   CASK_PATH            — default: Casks/netcatty.rb
+#   CASK_PATH            — default: Casks/netcatty.rb (external tap: binaricat/homebrew-netcatty)
 #   MAX_PUSH_ATTEMPTS    — default: 5
 set -euo pipefail
 
@@ -123,7 +123,7 @@ for ((attempt=1; attempt<=MAX_PUSH_ATTEMPTS; attempt++)); do
   echo "Cask diff (attempt ${attempt}/${MAX_PUSH_ATTEMPTS}):"
   git --no-pager diff "$CASK_PATH"
   git add "$CASK_PATH"
-  git commit -m "Bump netcatty to ${VERSION}"
+  git commit -m "Bump intelligent-terminal to ${VERSION}"
 
   if push_output="$(git push origin HEAD:main 2>&1)"; then
     printf '%s\n' "$push_output"

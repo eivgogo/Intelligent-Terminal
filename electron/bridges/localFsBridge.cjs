@@ -647,20 +647,20 @@ async function extractLocalArchive(_event, payload) {
  * Register IPC handlers for local filesystem operations
  */
 function registerHandlers(ipcMain) {
-  ipcMain.handle("netcatty:local:list", listLocalDir);
-  ipcMain.handle("netcatty:local:read", readLocalFile);
-  ipcMain.handle("netcatty:local:write", writeLocalFile);
-  ipcMain.handle("netcatty:local:delete", deleteLocalFile);
-  ipcMain.handle("netcatty:local:rename", renameLocalFile);
-  ipcMain.handle("netcatty:local:extract", extractLocalArchive);
-  ipcMain.handle("netcatty:local:mkdir", mkdirLocal);
-  ipcMain.handle("netcatty:local:stat", statLocal);
-  ipcMain.handle("netcatty:local:lstat", lstatLocal);
-  ipcMain.handle("netcatty:local:tree", listLocalTree);
-  ipcMain.handle("netcatty:local:homedir", getHomeDir);
-  ipcMain.handle("netcatty:local:drives", listDrives);
-  ipcMain.handle("netcatty:system:info", getSystemInfo);
-  ipcMain.handle("netcatty:known-hosts:read", readKnownHosts);
+  ipcMain.handle("intelligent-terminal:local:list", listLocalDir);
+  ipcMain.handle("intelligent-terminal:local:read", readLocalFile);
+  ipcMain.handle("intelligent-terminal:local:write", writeLocalFile);
+  ipcMain.handle("intelligent-terminal:local:delete", deleteLocalFile);
+  ipcMain.handle("intelligent-terminal:local:rename", renameLocalFile);
+  ipcMain.handle("intelligent-terminal:local:extract", extractLocalArchive);
+  ipcMain.handle("intelligent-terminal:local:mkdir", mkdirLocal);
+  ipcMain.handle("intelligent-terminal:local:stat", statLocal);
+  ipcMain.handle("intelligent-terminal:local:lstat", lstatLocal);
+  ipcMain.handle("intelligent-terminal:local:tree", listLocalTree);
+  ipcMain.handle("intelligent-terminal:local:homedir", getHomeDir);
+  ipcMain.handle("intelligent-terminal:local:drives", listDrives);
+  ipcMain.handle("intelligent-terminal:system:info", getSystemInfo);
+  ipcMain.handle("intelligent-terminal:known-hosts:read", readKnownHosts);
 }
 
 module.exports = {

@@ -78,23 +78,23 @@ function createOpenConnectionApi(ctx) {
      * Mark a session client as SCP-mode and optionally probe shell access.
      */
     async function activateScpMode(client, { probe = true, signal = null, timeoutMs = SCP_PROBE_TIMEOUT_MS } = {}) {
-      client.__netcattyFileProtocol = "scp";
+      client.__intelligentTerminalFileProtocol = "scp";
       client.sftp = null;
       // Ensure closeSftp can tear down owned SSH sockets even when sftp is null.
       // Never end a shared terminal session socket.
-      if (typeof client.end === "function" && !client.__netcattyScpEndWrapped) {
+      if (typeof client.end === "function" && !client.__intelligentTerminalScpEndWrapped) {
         const prevEnd = client.end.bind(client);
         client.end = async (...args) => {
-          const ownsSocket = !client.__netcattySessionBacked
-            && !client.__netcattySourceSessionId
-            && !client.__netcattyTransportManaged;
+          const ownsSocket = !client.__intelligentTerminalSessionBacked
+            && !client.__intelligentTerminalSourceSessionId
+            && !client.__intelligentTerminalTransportManaged;
           if (ownsSocket) {
             try { client.client?.end?.(); } catch { /* ignore */ }
             try { client.client?.destroy?.(); } catch { /* ignore */ }
           }
           return prevEnd(...args);
         };
-        client.__netcattyScpEndWrapped = true;
+        client.__intelligentTerminalScpEndWrapped = true;
       }
       if (probe) {
         const bounded = createBoundedProbeSignal(signal, timeoutMs);
@@ -263,7 +263,7 @@ function createOpenConnectionApi(ctx) {
             connOpts.agent = systemAuthAgent;
           }
           if (hasCertificate) {
-            authAgent = new NetcattyAgent({
+            authAgent = new IntelligentTerminalAgent({
               mode: "certificate",
               webContents: event.sender,
               meta: {
@@ -760,29 +760,29 @@ function createOpenConnectionApi(ctx) {
           refHolder,
           sourceSessionId: options.sourceSessionId || null,
         });
-        reusedClient.__netcattyEndpointKey = transport.endpointKey || buildEndpointKey(reuseEndpoint);
-        reusedClient.__netcattyTransportManaged = true;
+        reusedClient.__intelligentTerminalEndpointKey = transport.endpointKey || buildEndpointKey(reuseEndpoint);
+        reusedClient.__intelligentTerminalTransportManaged = true;
         const fileProtocol = normalizeFileProtocol(options.fileProtocol);
         try {
           sendSftpProgress(event.sender, connId, options.hostname, "connecting", detail);
           if (fileProtocol === "scp") {
             await activateScpMode(reusedClient);
-            reusedClient.__netcattySudoMode = false;
+            reusedClient.__intelligentTerminalSudoMode = false;
             sftpClients.set(connId, reusedClient);
             sendSftpProgress(event.sender, connId, options.hostname, "connected", `${detail} (SCP mode)`);
             return { sftpId: connId, fileProtocol: "scp" };
           }
           try {
             await requireSftpChannel(reusedClient);
-            reusedClient.__netcattyFileProtocol = "sftp";
-            reusedClient.__netcattySudoMode = false;
+            reusedClient.__intelligentTerminalFileProtocol = "sftp";
+            reusedClient.__intelligentTerminalSudoMode = false;
             sftpClients.set(connId, reusedClient);
             sendSftpProgress(event.sender, connId, options.hostname, "connected", detail);
             return { sftpId: connId, fileProtocol: "sftp" };
           } catch (sftpErr) {
             if (fileProtocol === "sftp") throw sftpErr;
             await activateScpMode(reusedClient);
-            reusedClient.__netcattySudoMode = false;
+            reusedClient.__intelligentTerminalSudoMode = false;
             sftpClients.set(connId, reusedClient);
             sendSftpProgress(event.sender, connId, options.hostname, "connected", `${detail} (SCP mode)`);
             return { sftpId: connId, fileProtocol: "scp" };
@@ -851,7 +851,7 @@ function createOpenConnectionApi(ctx) {
 
       async function openFreshSftp() {
       const client = new SftpClient();
-      client.__netcattyEndpointKey = buildEndpointKey(reuseEndpoint);
+      client.__intelligentTerminalEndpointKey = buildEndpointKey(reuseEndpoint);
       let freshClientClosed = false;
       const closeFreshClient = () => {
         if (freshClientClosed) return;
@@ -1005,7 +1005,7 @@ function createOpenConnectionApi(ctx) {
         connectOpts.agent = systemAuthAgent;
       }
       if (hasCertificate) {
-        authAgent = new NetcattyAgent({
+        authAgent = new IntelligentTerminalAgent({
           mode: "certificate",
           webContents: event.sender,
           meta: {
@@ -1197,7 +1197,7 @@ function createOpenConnectionApi(ctx) {
 
             const finishSftp = (sftp) => {
               client.sftp = sftp;
-              client.__netcattyFileProtocol = "sftp";
+              client.__intelligentTerminalFileProtocol = "sftp";
               resolve();
             };
 
@@ -1288,9 +1288,9 @@ function createOpenConnectionApi(ctx) {
         }
     
         // Used by transferBridge to decide whether isolated fast-transfer channels are safe.
-        client.__netcattySudoMode = !!options.sudo && client.__netcattyFileProtocol !== "scp";
-        if (!client.__netcattyFileProtocol) {
-          client.__netcattyFileProtocol = "sftp";
+        client.__intelligentTerminalSudoMode = !!options.sudo && client.__intelligentTerminalFileProtocol !== "scp";
+        if (!client.__intelligentTerminalFileProtocol) {
+          client.__intelligentTerminalFileProtocol = "sftp";
         }
 
         // Register dedicated dials in the shared SSH transport registry so
@@ -1319,8 +1319,8 @@ function createOpenConnectionApi(ctx) {
               leaseId: `sftp:${connId}`,
               meta: { source: "openSftp-dedicated" },
             });
-            client.__netcattyRefHolder = refHolder;
-            client.__netcattyTransportManaged = true;
+            client.__intelligentTerminalRefHolder = refHolder;
+            client.__intelligentTerminalTransportManaged = true;
             if (pendingDialCoordination) {
               completeTransportDial(pendingDialCoordination, transport);
             }
@@ -1341,15 +1341,15 @@ function createOpenConnectionApi(ctx) {
     
         // Store jump connections for cleanup when SFTP is closed (legacy path
         // only — transport-managed connections park chain on the registry).
-        if (chainConnections.length > 0 && !client.__netcattyTransportManaged) {
+        if (chainConnections.length > 0 && !client.__intelligentTerminalTransportManaged) {
           jumpConnectionsMap.set(connId, {
             connections: chainConnections,
             socket: connectionSocket
           });
         }
     
-        console.log(`[SFTP] Connection established: ${connId} (protocol=${client.__netcattyFileProtocol})`);
-        return { sftpId: connId, fileProtocol: client.__netcattyFileProtocol };
+        console.log(`[SFTP] Connection established: ${connId} (protocol=${client.__intelligentTerminalFileProtocol})`);
+        return { sftpId: connId, fileProtocol: client.__intelligentTerminalFileProtocol };
       } catch (err) {
         // Cleanup jump connections on error
         cleanupPendingConnection();

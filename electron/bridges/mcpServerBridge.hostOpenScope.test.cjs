@@ -672,8 +672,8 @@ test("app live sync makes host_open session usable without External MCP or a sec
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:portforward:list") return Promise.resolve([]);
-        if (channel === "netcatty:ai:exec") {
+        if (channel === "intelligent-terminal:portforward:list") return Promise.resolve([]);
+        if (channel === "intelligent-terminal:ai:exec") {
           return Promise.resolve({ ok: true, stdout: "ready\n", stderr: "", exitCode: 0 });
         }
         throw new Error(`unexpected worker request: ${channel}`);
@@ -716,19 +716,19 @@ test("app live sync makes host_open session usable without External MCP or a sec
   );
   assert.equal(bridge.getSessionMeta("sess-opened", "chat-owner")?.connected, true);
 
-  const environment = await bridge.dispatchBuiltinRpc("netcatty/getContext", {
+  const environment = await bridge.dispatchBuiltinRpc("intelligent-terminal/getContext", {
     chatSessionId: "chat-owner",
   });
   const openedHost = environment.hosts.find((host) => host.sessionId === "sess-opened");
   assert.equal(openedHost?.connected, true);
 
-  const executed = await bridge.dispatchBuiltinRpc("netcatty/exec", {
+  const executed = await bridge.dispatchBuiltinRpc("intelligent-terminal/exec", {
     chatSessionId: "chat-owner",
     sessionId: "sess-opened",
     command: "pwd",
   });
   assert.deepEqual(executed, { ok: true, stdout: "ready\n", stderr: "", exitCode: 0 });
-  assert.equal(requests.some((entry) => entry.channel === "netcatty:ai:exec"), true);
+  assert.equal(requests.some((entry) => entry.channel === "intelligent-terminal:ai:exec"), true);
 });
 
 test("chat cleanup during host_open closes the late-created unowned session", async (t) => {

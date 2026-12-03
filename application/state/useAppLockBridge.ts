@@ -1,38 +1,38 @@
 import { useCallback } from 'react';
 
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import type { RuntimeAppLockReason } from './useAppLockRuntime';
 
 let rendererReadySent = false;
 
 export function useAppLockBridge() {
   const getRuntimeState = useCallback(async () => {
-    return netcattyBridge.get()?.getAppLockRuntimeState?.();
+    return intelligentTerminalBridge.get()?.getAppLockRuntimeState?.();
   }, []);
 
   const getSettings = useCallback(async () => {
-    return netcattyBridge.get()?.getAppLockSettings?.();
+    return intelligentTerminalBridge.get()?.getAppLockSettings?.();
   }, []);
 
   const setRuntimeLocked = useCallback(async (reason: Exclude<RuntimeAppLockReason, null>) => {
-    return netcattyBridge.get()?.setAppLockRuntimeLocked?.(reason);
+    return intelligentTerminalBridge.get()?.setAppLockRuntimeLocked?.(reason);
   }, []);
 
   const requestUnlock = useCallback(async (password: string) => {
-    return netcattyBridge.get()?.requestAppLockUnlock?.(password) ?? { ok: false as const, error: 'incorrect' as const };
+    return intelligentTerminalBridge.get()?.requestAppLockUnlock?.(password) ?? { ok: false as const, error: 'incorrect' as const };
   }, []);
 
   const requestReset = useCallback(async (currentPassword: string) => {
-    return netcattyBridge.get()?.requestAppLockReset?.(currentPassword);
+    return intelligentTerminalBridge.get()?.requestAppLockReset?.(currentPassword);
   }, []);
 
   const reportActivity = useCallback(async () => {
-    await netcattyBridge.get()?.reportAppLockActivity?.();
+    await intelligentTerminalBridge.get()?.reportAppLockActivity?.();
   }, []);
 
   const onRuntimeStateChanged = useCallback((listener: (state: unknown) => void) => {
     try {
-      return netcattyBridge.get()?.onAppLockRuntimeStateChanged?.(listener) ?? (() => {});
+      return intelligentTerminalBridge.get()?.onAppLockRuntimeStateChanged?.(listener) ?? (() => {});
     } catch {
       return () => {};
     }
@@ -40,7 +40,7 @@ export function useAppLockBridge() {
 
   const onSettingsChanged = useCallback((listener: (settings: unknown) => void) => {
     try {
-      return netcattyBridge.get()?.onAppLockSettingsChanged?.(listener) ?? (() => {});
+      return intelligentTerminalBridge.get()?.onAppLockSettingsChanged?.(listener) ?? (() => {});
     } catch {
       return () => {};
     }
@@ -50,7 +50,7 @@ export function useAppLockBridge() {
     if (rendererReadySent) return;
     rendererReadySent = true;
     try {
-      netcattyBridge.get()?.rendererReady?.();
+      intelligentTerminalBridge.get()?.rendererReady?.();
     } catch {
       // ignore
     }
@@ -58,7 +58,7 @@ export function useAppLockBridge() {
 
   const onAppLockReopen = useCallback((listener: () => void) => {
     try {
-      return netcattyBridge.get()?.onAppLockReopen?.(listener) ?? (() => {});
+      return intelligentTerminalBridge.get()?.onAppLockReopen?.(listener) ?? (() => {});
     } catch {
       return () => {};
     }

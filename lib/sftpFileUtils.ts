@@ -3,7 +3,7 @@
  * Helper functions for file type detection and extension handling
  */
 
-import { netcattyBridge } from "../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../infrastructure/services/intelligentTerminalBridge";
 
 // Known binary file extensions - files that should never be opened as text
 const BINARY_EXTENSIONS = new Set([
@@ -481,7 +481,7 @@ async function processEntriesIteratively(
 export function getPathForFile(file: File): string | undefined {
   try {
     // Try Electron's webUtils API (exposed via preload)
-    const path = netcattyBridge.get()?.getPathForFile?.(file);
+    const path = intelligentTerminalBridge.get()?.getPathForFile?.(file);
     if (path) return path;
     // Fallback: try legacy file.path property
     return (file as File & { path?: string }).path;
@@ -799,7 +799,7 @@ export async function extractDropEntries(
   options: MaterializeDropOptions = {},
 ): Promise<DropEntry[]> {
   const payload = captureDropPayload(dataTransfer);
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   return materializeDropEntries(payload, {
     listLocalTree: options.listLocalTree
       ?? (bridge?.listLocalTree

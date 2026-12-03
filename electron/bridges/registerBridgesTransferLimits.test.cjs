@@ -63,7 +63,7 @@ function createBridgeRegistrarForTest({
     app: {
       getPath: () => tempDir,
       getVersion: () => "0.0.0",
-      getName: () => "Netcatty",
+      getName: () => "Intelligent Terminal",
     },
     BrowserWindow: { getAllWindows: () => [] },
     shell: { openExternal() {}, openPath() {} },
@@ -110,7 +110,7 @@ function createBridgeRegistrarForTest({
 }
 
 test("the single temp-download entry routes direct downloads through the shared transfer bridge", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-download-temp-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-download-temp-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -134,7 +134,7 @@ test("the single temp-download entry routes direct downloads through the shared 
 
   registerBridges({});
 
-  const handler = ipcMain.handlers.get("netcatty:sftp:downloadToTempWithProgress");
+  const handler = ipcMain.handlers.get("intelligent-terminal:sftp:downloadToTempWithProgress");
   assert.equal(typeof handler, "function");
 
   const result = await handler(
@@ -172,7 +172,7 @@ test("the single temp-download entry routes direct downloads through the shared 
 });
 
 test("the retired no-progress temp-download IPC is not registered", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-download-worker-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-download-worker-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -184,12 +184,12 @@ test("the retired no-progress temp-download IPC is not registered", async (t) =>
   });
 
   registerBridges({});
-  assert.equal(ipcMain.handlers.has("netcatty:sftp:downloadToTemp"), false);
-  assert.equal(typeof ipcMain.handlers.get("netcatty:sftp:downloadToTempWithProgress"), "function");
+  assert.equal(ipcMain.handlers.has("intelligent-terminal:sftp:downloadToTemp"), false);
+  assert.equal(typeof ipcMain.handlers.get("intelligent-terminal:sftp:downloadToTempWithProgress"), "function");
 });
 
 test("downloadToTempWithProgress proxies transfer work to the terminal worker in worker mode", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-download-worker-progress-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-download-worker-progress-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -210,7 +210,7 @@ test("downloadToTempWithProgress proxies transfer work to the terminal worker in
 
   registerBridges({});
 
-  const handler = ipcMain.handlers.get("netcatty:sftp:downloadToTempWithProgress");
+  const handler = ipcMain.handlers.get("intelligent-terminal:sftp:downloadToTempWithProgress");
   const promise = handler(
     { sender: { id: 13 } },
     {
@@ -223,7 +223,7 @@ test("downloadToTempWithProgress proxies transfer work to the terminal worker in
   );
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.equal(child.messages[0].channel, "netcatty:transfer:start");
+  assert.equal(child.messages[0].channel, "intelligent-terminal:transfer:start");
   assert.equal(child.messages[0].webContentsId, 13);
   assert.deepEqual(child.messages[0].payload, {
     transferId: "transfer-1",

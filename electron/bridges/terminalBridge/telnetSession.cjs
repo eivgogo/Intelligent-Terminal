@@ -75,7 +75,7 @@ function createTelnetSessionApi(ctx) {
             };
           }
           const contents = electronModule.webContents.fromId(session?.webContentsId ?? event.sender.id);
-          contents?.send("netcatty:telnet:echo-mode", {
+          contents?.send("intelligent-terminal:telnet:echo-mode", {
             sessionId,
             remoteEcho: remoteEchoEnabled,
             localEcho: localEchoEnabled,
@@ -115,7 +115,7 @@ function createTelnetSessionApi(ctx) {
           onComplete() {
             const contents = electronModule.webContents.fromId(event.sender.id);
             const liveSession = sessions.get(sessionId);
-            contents?.send("netcatty:telnet:auto-login-complete", {
+            contents?.send("intelligent-terminal:telnet:auto-login-complete", {
               sessionId,
               bootEpoch: liveSession?.bootEpoch ?? options.bootEpoch,
             });
@@ -123,7 +123,7 @@ function createTelnetSessionApi(ctx) {
           onUserInput() {
             const contents = electronModule.webContents.fromId(event.sender.id);
             const liveSession = sessions.get(sessionId);
-            contents?.send("netcatty:telnet:auto-login-cancelled", {
+            contents?.send("intelligent-terminal:telnet:auto-login-cancelled", {
               sessionId,
               bootEpoch: liveSession?.bootEpoch ?? options.bootEpoch,
             });
@@ -239,7 +239,7 @@ function createTelnetSessionApi(ctx) {
           if (!claim.ok) {
             try { socket?.destroy?.(); } catch { /* ignore */ }
             const supersededError = new Error("Connection superseded by a newer reconnect");
-            supersededError.code = "NETCATTY_BOOT_SUPERSEDED";
+            supersededError.code = "INTELLIGENT_TERMINAL_BOOT_SUPERSEDED";
             // EventEmitter 'connect' callbacks are not covered by the
             // enclosing Promise executor try/catch — reject explicitly.
             reject(supersededError);

@@ -22,7 +22,7 @@ import {
 import { emitAIStateChanged } from './aiStateEvents';
 import { getAgentRuntime } from '../../infrastructure/ai/harness/globalAgentRuntime';
 
-/** Typed accessor for the Electron IPC bridge exposed on `window.netcatty`. */
+/** Typed accessor for the Electron IPC bridge exposed on `window.intelligentTerminal`. */
 export interface AIBridge {
   aiSdkAgentCleanup?: (chatSessionId: string) => Promise<{ ok: boolean }>;
   deleteChatToolOutputsTemp?: (chatSessionId: string) => Promise<{ deletedCount: number }>;
@@ -35,12 +35,12 @@ export interface AIBridge {
 }
 
 export function getAIBridge() {
-  return (window as unknown as { netcatty?: AIBridge }).netcatty;
+  return (window as unknown as { intelligentTerminal?: AIBridge }).intelligentTerminal;
 }
 
 
-export const AI_STATE_CHANGED_DRAFTS_BY_SCOPE = 'netcatty:ai-drafts-by-scope';
-export const AI_STATE_CHANGED_PANEL_VIEW_BY_SCOPE = 'netcatty:ai-panel-view-by-scope';
+export const AI_STATE_CHANGED_DRAFTS_BY_SCOPE = 'intelligent-terminal:ai-drafts-by-scope';
+export const AI_STATE_CHANGED_PANEL_VIEW_BY_SCOPE = 'intelligent-terminal:ai-panel-view-by-scope';
 
 export type DraftsByScope = Partial<Record<string, AIDraft>>;
 export type PanelViewByScope = Partial<Record<string, AIPanelView>>;

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>🔥 AI-Powered SSH Client, SFTP Browser & Terminal Manager 🚀</strong><br/>
-  <a href="https://netcatty.app"><strong>netcatty.app</strong></a>
+  <a href="https://intelligent-terminal.app"><strong>intelligent-terminal.app</strong></a>
 </p>
 
 <p align="center">
@@ -229,7 +229,7 @@ Intelligent Terminal provides a flake that wraps the official Linux AppImage rel
 nix run github:binaricat/Netcatty
 ```
 
-For declarative installs, add the Intelligent Terminal flake as an input and use `inputs.netcatty.packages.${pkgs.system}.default` in your NixOS or Home Manager package list.
+For declarative installs, add the Intelligent Terminal flake as an input and use `inputs.intelligent-terminal.packages.${pkgs.system}.default` in your NixOS or Home Manager package list.
 
 ### Prerequisites
 - Node.js 18+ and npm
@@ -240,7 +240,7 @@ For declarative installs, add the Intelligent Terminal flake as an input and use
 ```bash
 # Clone the repository
 git clone https://github.com/binaricat/Netcatty.git
-cd Netcatty
+cd Intelligent Terminal
 
 # Install dependencies
 npm install

@@ -12,7 +12,7 @@ const crypto = require("node:crypto");
 const { exec } = require("node:child_process");
 require("./boringSslDhCompat.cjs").installBoringSslDhCompat();
 const { Client: SSHClient, utils: sshUtils } = require("ssh2");
-const { NetcattyAgent } = require("./netcattyAgent.cjs");
+const { IntelligentTerminalAgent } = require("./intelligentTerminalAgent.cjs");
 const keyboardInteractiveHandler = require("./keyboardInteractiveHandler.cjs");
 const passphraseHandler = require("./passphraseHandler.cjs");
 const hostKeyVerifier = require("./hostKeyVerifier.cjs");
@@ -292,8 +292,8 @@ const SSH_DEBUG_REDACTED_KEYS = new Set([
   "key",
   "certificate",
 ]);
-let sshDebugLoggingEnabled = process.env.NETCATTY_SSH_DEBUG === "1";
-let sshDebugLogFilePath = tempDirBridge.getTempFilePath("netcatty-ssh.log");
+let sshDebugLoggingEnabled = process.env.INTELLIGENT_TERMINAL_SSH_DEBUG === "1";
+let sshDebugLogFilePath = tempDirBridge.getTempFilePath("intelligent-terminal-ssh.log");
 
 function sanitizeSshDebugValue(value, key = "") {
   if (SSH_DEBUG_REDACTED_KEYS.has(key)) return "[redacted]";
@@ -524,7 +524,7 @@ async function connectThroughChain(event, options, jumpHosts, targetHost, target
 
   const sendProgress = (hop, total, label, status, error) => {
     if (!sender.isDestroyed()) {
-      sender.send("netcatty:chain:progress", { sessionId, hop, total, label, status, error });
+      sender.send("intelligent-terminal:chain:progress", { sessionId, hop, total, label, status, error });
     }
   };
 
@@ -675,7 +675,7 @@ async function connectThroughChain(event, options, jumpHosts, targetHost, target
         connOpts.agent = systemAuthAgent;
       }
       if (hasCertificate) {
-        authAgent = new NetcattyAgent({
+        authAgent = new IntelligentTerminalAgent({
           mode: "certificate",
           webContents: event.sender,
           meta: {
@@ -965,7 +965,7 @@ async function connectThroughChain(event, options, jumpHosts, targetHost, target
 const startSessionApi = createStartSessionApi({
   get sessions() { return sessions; },
   get electronModule() { return electronModule; },
-  SSHClient, sshUtils, NetcattyAgent, keyboardInteractiveHandler, passphraseHandler, hostKeyVerifier,
+  SSHClient, sshUtils, IntelligentTerminalAgent, keyboardInteractiveHandler, passphraseHandler, hostKeyVerifier,
   quoteShellArg,
   fs, path, os, net, crypto, Buffer, process, console, setTimeout, clearTimeout,
   createProxySocket, attachX11Forwarding, createPtyOutputBuffer, sessionLogStreamManager,
@@ -994,7 +994,7 @@ const startSessionApi = createStartSessionApi({
 const { startSSHSession } = startSessionApi;
 const { createExecCommandApi } = require("./sshBridge/execCommand.cjs");
 const execCommandApi = createExecCommandApi({
-  SSHClient, NetcattyAgent, randomUUID, console, setTimeout, clearTimeout, Error,
+  SSHClient, IntelligentTerminalAgent, randomUUID, console, setTimeout, clearTimeout, Error,
   findAllDefaultPrivateKeysFromHelper, preparePrivateKeyForAuth, loadIdentityFileForAuth,
   prepareSystemSshAgentForAuth, getAvailableAgentSocket,
   isPassphraseCancelledError, buildAlgorithms, buildAuthHandler, applyAuthToConnOpts,
@@ -1030,7 +1030,7 @@ async function generateKeyPair(event, options) {
 
     const result = sshUtils.generateKeyPairSync(keyType, {
       bits: keyBits,
-      comment: comment || 'netcatty-generated-key',
+      comment: comment || 'intelligent-terminal-generated-key',
     });
 
     const privateKey = result.private;
@@ -1132,7 +1132,7 @@ function canReuseExistingSession(options) {
 function sendFinalStartFailureExit(event, options, err) {
   const sessionId = options.sessionId;
   if (!sessionId || event.sender?.isDestroyed?.()) return;
-  safeSend(event.sender, "netcatty:exit", {
+  safeSend(event.sender, "intelligent-terminal:exit", {
     sessionId,
     exitCode: 1,
     error: err?.message || String(err),
@@ -1256,7 +1256,7 @@ async function startSSHSessionWithRetries(event, options, pendingDialState) {
               if (isPassphraseError) {
                 try {
                   const failedKeyPaths = passphraseResult.keys.map(k => k.keyPath);
-                  event.sender.send('netcatty:passphrase-auth-failed', { keyPaths: failedKeyPaths });
+                  event.sender.send('intelligent-terminal:passphrase-auth-failed', { keyPaths: failedKeyPaths });
                 } catch (_) { /* sender may be destroyed */ }
               }
 
@@ -1308,7 +1308,7 @@ async function startSSHSessionWithRetries(event, options, pendingDialState) {
     // Non-auth errors (e.g. ECONNRESET, ETIMEDOUT) — wrap in a clean Error
     // so Electron's ipcMain.handle can serialize it back to the renderer
     // instead of it becoming an uncaught exception that crashes the app.
-    // See: https://github.com/nicely-gg/netcatty/issues/482
+    // See: https://github.com/nicely-gg/intelligent-terminal/issues/482
     const connError = new Error(err.message);
     connError.level = err.level || 'client-socket';
     connError.code = err.code;
@@ -1340,7 +1340,7 @@ async function startSSHSessionWrapper(event, options) {
   }
   try {
     // Main-process UDP Local Network probe (TN3179 discard-port connect) so
-    // TCC attributes to Netcatty before the (possibly worker-hosted) SSH dial.
+    // TCC attributes to Intelligent Terminal before the (possibly worker-hosted) SSH dial.
     // See #2663 / #2673. Carry the resolved first-hop address so direct-start
     // annotation (no terminal worker) still sees split-DNS LAN evidence.
     const probeResult = await ensureMacLocalNetworkAccess(options);
@@ -1381,7 +1381,7 @@ async function startSSHSessionWrapper(event, options) {
 const { createSystemKnownHostsApi } = require("./sshBridge/systemKnownHosts.cjs");
 // Lets the Mosh stats companion trust a host whose key is already recorded in
 // the user's system OpenSSH known_hosts (the trust source the Mosh handshake's
-// system `ssh` actually uses), in addition to Netcatty's in-app vault.
+// system `ssh` actually uses), in addition to Intelligent Terminal's in-app vault.
 const { isHostKeyTrustedBySystem } = createSystemKnownHostsApi({
   fs, path, os, crypto, log,
 });
@@ -1389,7 +1389,7 @@ const { isHostKeyTrustedBySystem } = createSystemKnownHostsApi({
 const { createMoshStatsConnectionApi } = require("./sshBridge/moshStatsConnection.cjs");
 const { ensureMoshStatsConnection, ensureEtStatsConnection } = createMoshStatsConnectionApi({
   get sessions() { return sessions; },
-  SSHClient, sshUtils, NetcattyAgent, buildAlgorithms, getSshAgentSocket, prepareSystemSshAgentForAuth,
+  SSHClient, sshUtils, IntelligentTerminalAgent, buildAlgorithms, getSshAgentSocket, prepareSystemSshAgentForAuth,
   readFileNoFollow, expandIdentityFilePath, isAutoFillablePasswordChallenge,
   hostKeyVerifier, isHostKeyTrustedBySystem, log,
 });
@@ -1427,11 +1427,11 @@ function registerWorkerHandle(ipcMain, terminalWorkerManager, channel) {
   ipcMain.handle(channel, async (event, payload) => {
     // SSH sessions run in utilityProcess; UDP-probe LAN access from the main
     // process first so macOS can show the Local Network privacy alert for
-    // the Netcatty app bundle instead of silently denying the helper
+    // the Intelligent Terminal app bundle instead of silently denying the helper
     // (#2663 / #2673 / TN3179). Mark the payload so the worker skips a
     // second hold / probe in its own process.
     let workerPayload = payload;
-    if (channel === "netcatty:start") {
+    if (channel === "intelligent-terminal:start") {
       const probeResult = await ensureMacLocalNetworkAccess(payload);
       workerPayload = {
         ...attachMacLocalNetworkProbeResult(
@@ -1462,50 +1462,50 @@ function registerHandlers(ipcMain, options = {}) {
   const terminalWorkerManager = options.terminalWorkerManager || null;
   if (terminalWorkerManager) {
     [
-      "netcatty:start",
-      "netcatty:ssh:exec",
-      "netcatty:ssh:pwd",
-      "netcatty:ssh:remoteInfo",
-      "netcatty:ssh:distroInfo",
-      "netcatty:ssh:readRemoteHistory",
-      "netcatty:ssh:listdir",
-      "netcatty:ssh:stats",
-      "netcatty:ssh:setEncoding",
+      "intelligent-terminal:start",
+      "intelligent-terminal:ssh:exec",
+      "intelligent-terminal:ssh:pwd",
+      "intelligent-terminal:ssh:remoteInfo",
+      "intelligent-terminal:ssh:distroInfo",
+      "intelligent-terminal:ssh:readRemoteHistory",
+      "intelligent-terminal:ssh:listdir",
+      "intelligent-terminal:ssh:stats",
+      "intelligent-terminal:ssh:setEncoding",
     ].forEach((channel) => registerWorkerHandle(ipcMain, terminalWorkerManager, channel));
     registerOwnedAuthResponseHandler(
       ipcMain,
       terminalWorkerManager,
-      "netcatty:keyboard-interactive:respond",
+      "intelligent-terminal:keyboard-interactive:respond",
       keyboardInteractiveHandler,
     );
     registerOwnedAuthResponseHandler(
       ipcMain,
       terminalWorkerManager,
-      "netcatty:passphrase:respond",
+      "intelligent-terminal:passphrase:respond",
       passphraseHandler,
     );
     registerOwnedAuthResponseHandler(
       ipcMain,
       terminalWorkerManager,
-      "netcatty:host-key:respond",
+      "intelligent-terminal:host-key:respond",
       hostKeyVerifier,
     );
-    ipcMain.on("netcatty:zmodem:overwrite-response", (event, payload) => {
-      terminalWorkerManager.send("netcatty:zmodem:overwrite-response", payload, {
+    ipcMain.on("intelligent-terminal:zmodem:overwrite-response", (event, payload) => {
+      terminalWorkerManager.send("intelligent-terminal:zmodem:overwrite-response", payload, {
         webContentsId: event?.sender?.id,
       });
     });
   } else {
-    ipcMain.handle("netcatty:start", startSSHSessionWrapper);
-    ipcMain.handle("netcatty:ssh:exec", execCommand);
-    ipcMain.handle("netcatty:ssh:pwd", getSessionPwd);
-    ipcMain.handle("netcatty:ssh:remoteInfo", getSessionRemoteInfo);
-    ipcMain.handle("netcatty:ssh:distroInfo", getSessionDistroInfo);
-    ipcMain.handle("netcatty:ssh:readRemoteHistory", readRemoteHistory);
-    ipcMain.handle("netcatty:ssh:listdir", listSessionDir);
-    ipcMain.handle("netcatty:ssh:stats", getServerStats);
-    ipcMain.handle("netcatty:ssh:setEncoding", setSessionEncoding);
-    ipcMain.on("netcatty:zmodem:overwrite-response", (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:start", startSSHSessionWrapper);
+    ipcMain.handle("intelligent-terminal:ssh:exec", execCommand);
+    ipcMain.handle("intelligent-terminal:ssh:pwd", getSessionPwd);
+    ipcMain.handle("intelligent-terminal:ssh:remoteInfo", getSessionRemoteInfo);
+    ipcMain.handle("intelligent-terminal:ssh:distroInfo", getSessionDistroInfo);
+    ipcMain.handle("intelligent-terminal:ssh:readRemoteHistory", readRemoteHistory);
+    ipcMain.handle("intelligent-terminal:ssh:listdir", listSessionDir);
+    ipcMain.handle("intelligent-terminal:ssh:stats", getServerStats);
+    ipcMain.handle("intelligent-terminal:ssh:setEncoding", setSessionEncoding);
+    ipcMain.on("intelligent-terminal:zmodem:overwrite-response", (_event, payload) => {
       const resolve = zmodemOverwritePending.get(payload?.requestId);
       if (resolve) { zmodemOverwritePending.delete(payload.requestId); resolve(payload); }
     });
@@ -1516,10 +1516,10 @@ function registerHandlers(ipcMain, options = {}) {
     // Register the SSH host key verification response handler
     hostKeyVerifier.registerHandler(ipcMain);
   }
-  ipcMain.handle("netcatty:key:generate", generateKeyPair);
-  ipcMain.handle("netcatty:sshDebugLog:info", getSshDebugLogInfo);
-  ipcMain.handle("netcatty:sshDebugLog:openDir", openSshDebugLogDir);
-  ipcMain.handle("netcatty:ssh:check-agent", async (_event, options = {}) => {
+  ipcMain.handle("intelligent-terminal:key:generate", generateKeyPair);
+  ipcMain.handle("intelligent-terminal:sshDebugLog:info", getSshDebugLogInfo);
+  ipcMain.handle("intelligent-terminal:sshDebugLog:openDir", openSshDebugLogDir);
+  ipcMain.handle("intelligent-terminal:ssh:check-agent", async (_event, options = {}) => {
     const identityAgent = typeof options === "string" ? options : options.identityAgent;
     if (process.platform === "win32" && !identityAgent) {
       return await checkWindowsSshAgent();
@@ -1533,7 +1533,7 @@ function registerHandlers(ipcMain, options = {}) {
       error: socketPath ? null : "SSH Agent socket not connectable",
     };
   });
-  ipcMain.handle("netcatty:ssh:get-default-keys", async () => {
+  ipcMain.handle("intelligent-terminal:ssh:get-default-keys", async () => {
     const sshDir = path.join(os.homedir(), ".ssh");
     const keys = [];
     try {

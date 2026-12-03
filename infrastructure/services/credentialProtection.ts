@@ -1,7 +1,7 @@
-import { netcattyBridge } from "./netcattyBridge";
+import { intelligentTerminalBridge } from "./intelligentTerminalBridge";
 
 export const getCredentialProtectionAvailability = async (): Promise<boolean | null> => {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (!bridge?.credentialsAvailable) return null;
 
   try {

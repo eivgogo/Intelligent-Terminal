@@ -2,9 +2,9 @@
  * Real OpenSSH SCP integration tests against a live host.
  *
  * Gated by env (or defaults for local interactive IT runs):
- *   NETCATTY_SCP_IT_HOST, NETCATTY_SCP_IT_USER, NETCATTY_SCP_IT_PASSWORD
- *   NETCATTY_SCP_IT_PORT (optional, default 22)
- *   NETCATTY_SCP_IT=1 to force-enable when password is set
+ *   INTELLIGENT_TERMINAL_SCP_IT_HOST, INTELLIGENT_TERMINAL_SCP_IT_USER, INTELLIGENT_TERMINAL_SCP_IT_PASSWORD
+ *   INTELLIGENT_TERMINAL_SCP_IT_PORT (optional, default 22)
+ *   INTELLIGENT_TERMINAL_SCP_IT=1 to force-enable when password is set
  *
  * When host/password are unset, the suite skips (CI-safe).
  * When set, failures fail the suite — do not soft-skip mid-run.
@@ -26,14 +26,14 @@ const {
   createSshExecAdapters,
 } = require("./scpBackend.cjs");
 
-const HOST = process.env.NETCATTY_SCP_IT_HOST || "";
-const USER = process.env.NETCATTY_SCP_IT_USER || "root";
-const PASSWORD = process.env.NETCATTY_SCP_IT_PASSWORD || "";
-const PORT = Number(process.env.NETCATTY_SCP_IT_PORT || 22);
-const ENABLED = process.env.NETCATTY_SCP_IT === "1"
+const HOST = process.env.INTELLIGENT_TERMINAL_SCP_IT_HOST || "";
+const USER = process.env.INTELLIGENT_TERMINAL_SCP_IT_USER || "root";
+const PASSWORD = process.env.INTELLIGENT_TERMINAL_SCP_IT_PASSWORD || "";
+const PORT = Number(process.env.INTELLIGENT_TERMINAL_SCP_IT_PORT || 22);
+const ENABLED = process.env.INTELLIGENT_TERMINAL_SCP_IT === "1"
   || (HOST && PASSWORD);
 
-const remotePrefix = `/tmp/netcatty-scp-it-${Date.now()}-${process.pid}`;
+const remotePrefix = `/tmp/intelligent-terminal-scp-it-${Date.now()}-${process.pid}`;
 
 function connectSsh() {
   return new Promise((resolve, reject) => {
@@ -75,9 +75,9 @@ suite("real OpenSSH SCP integration (shipped scpBackend)", () => {
   let localTmp;
 
   before(async () => {
-    assert.ok(HOST, "NETCATTY_SCP_IT_HOST required");
-    assert.ok(PASSWORD, "NETCATTY_SCP_IT_PASSWORD required");
-    localTmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-scp-it-local-"));
+    assert.ok(HOST, "INTELLIGENT_TERMINAL_SCP_IT_HOST required");
+    assert.ok(PASSWORD, "INTELLIGENT_TERMINAL_SCP_IT_PASSWORD required");
+    localTmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-scp-it-local-"));
     ssh = await connectSsh();
     const adapters = createSshExecAdapters(ssh);
     backend = createScpBackend(adapters);
@@ -239,10 +239,10 @@ suite("real OpenSSH SCP integration (shipped scpBackend)", () => {
 
 // Always-visible marker so logs show skip reason when env unset
 if (!ENABLED) {
-  describe("real OpenSSH SCP integration (skipped — set NETCATTY_SCP_IT_HOST/PASSWORD)", () => {
+  describe("real OpenSSH SCP integration (skipped — set INTELLIGENT_TERMINAL_SCP_IT_HOST/PASSWORD)", () => {
     it("documents skip condition", () => {
       console.log(
-        "[scp-it] skipped: export NETCATTY_SCP_IT_HOST NETCATTY_SCP_IT_USER NETCATTY_SCP_IT_PASSWORD (or NETCATTY_SCP_IT=1 with those set)",
+        "[scp-it] skipped: export INTELLIGENT_TERMINAL_SCP_IT_HOST INTELLIGENT_TERMINAL_SCP_IT_USER INTELLIGENT_TERMINAL_SCP_IT_PASSWORD (or INTELLIGENT_TERMINAL_SCP_IT=1 with those set)",
       );
       assert.ok(true);
     });

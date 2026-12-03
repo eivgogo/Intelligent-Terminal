@@ -1,7 +1,7 @@
 # Bundled EternalTerminal `et` client
 
 This directory holds the EternalTerminal **client** binary (`et`) bundled
-with the Netcatty installer. Netcatty launches this bundled `et` directly
+with the Intelligent Terminal installer. Intelligent Terminal launches this bundled `et` directly
 (see `electron/bridges/terminalBridge/etSession.cjs`); `et` performs its
 own SSH bootstrap and EternalTerminal protocol handshake against the remote
 `etserver` / `etterminal`.
@@ -44,7 +44,7 @@ single `et` (`et.exe` on Windows) binary.
 
    Local dev uses the same binary path: `npm run dev` runs
    `npm run fetch:et:dev` first, which downloads the host platform's bundled
-   `et` into this gitignored directory. Netcatty does not fall back to a
+   `et` into this gitignored directory. Intelligent Terminal does not fall back to a
    system-installed `et`; if the bundled binary is missing, ET startup fails
    loudly instead of using whatever happens to be installed on the developer
    machine.
@@ -55,7 +55,7 @@ The directory is otherwise empty (binaries are gitignored).
 
 - EternalTerminal is licensed under **Apache-2.0**
   (https://github.com/MisterTea/EternalTerminal).
-- Netcatty is **GPL-3.0**; Apache-2.0 is one-way compatible with GPL-3.0, so
+- Intelligent Terminal is **GPL-3.0**; Apache-2.0 is one-way compatible with GPL-3.0, so
   redistribution as part of the installer is permitted.
 - vcpkg-managed deps (boost Boost-License, libsodium ISC, protobuf
   BSD-3-Clause, gflags BSD-3-Clause) are compatible with GPL-3.0.

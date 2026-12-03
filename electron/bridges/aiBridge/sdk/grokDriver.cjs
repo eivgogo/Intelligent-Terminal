@@ -17,7 +17,7 @@ const path = require("node:path");
 const { prepareCommandForSpawn } = require("../../ai/shellUtils.cjs");
 const { mcpEnvPairsToObject } = require("./injectMcp.cjs");
 
-const NETCATTY_MCP_NAME = "netcatty-remote-hosts";
+const INTELLIGENT_TERMINAL_MCP_NAME = "intelligent-terminal-remote-hosts";
 const GROK_ABORT_GRACE_MS = 1_500;
 const MAX_GROK_STDERR_CHARS = 64 * 1024;
 const MAX_GROK_MODEL_STDOUT_CHARS = 1024 * 1024;
@@ -125,7 +125,7 @@ function formatTomlStringArray(values) {
  */
 function buildGrokMcpServerTomlSection(cfg) {
   if (!cfg || !cfg.name || !cfg.command) return "";
-  const name = String(cfg.name).replace(/[^a-zA-Z0-9_-]/g, "_") || NETCATTY_MCP_NAME;
+  const name = String(cfg.name).replace(/[^a-zA-Z0-9_-]/g, "_") || INTELLIGENT_TERMINAL_MCP_NAME;
   const env = mcpEnvPairsToObject(cfg.env);
   const lines = [
     `[mcp_servers.${name}]`,
@@ -142,7 +142,7 @@ function buildGrokMcpServerTomlSection(cfg) {
  * Remove prior `[mcp_servers.<name>]` (and nested tables under that prefix).
  */
 function stripGrokMcpServerSection(tomlText, serverName) {
-  const name = String(serverName || NETCATTY_MCP_NAME).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const name = String(serverName || INTELLIGENT_TERMINAL_MCP_NAME).replace(/[^a-zA-Z0-9_-]/g, "_");
   const lines = String(tomlText || "").split(/\r?\n/);
   const out = [];
   let skipping = false;
@@ -1061,7 +1061,7 @@ async function listGrokModels({
 }
 
 module.exports = {
-  NETCATTY_MCP_NAME,
+  INTELLIGENT_TERMINAL_MCP_NAME,
   MAX_GROK_LINE_BYTES,
   GROK_MCP_MODE_DISALLOWED_LOCAL_TOOLS,
   applyGrokReasoningFallback,

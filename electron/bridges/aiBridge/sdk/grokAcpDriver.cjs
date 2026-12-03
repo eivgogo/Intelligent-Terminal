@@ -199,7 +199,7 @@ function buildGrokAcpSessionNewParams({
   if (toolMode !== "skills") {
     params._meta.rules = [
       "Intelligent Terminal MCP mode is active. Do not use local shell, search_replace, or write tools for side effects.",
-      "Operate on remote terminal sessions only through the injected netcatty-remote-hosts MCP server.",
+      "Operate on remote terminal sessions only through the injected intelligent-terminal-remote-hosts MCP server.",
       `Disallowed local built-ins (policy): ${GROK_MCP_MODE_DISALLOWED_LOCAL_TOOLS.join(", ")}.`,
     ].join(" ");
   }
@@ -219,7 +219,7 @@ function buildGrokAcpInitializeParams() {
       terminal: false,
     },
     clientInfo: {
-      name: "netcatty",
+      name: "intelligent-terminal",
       version: "0.0.0",
     },
   };

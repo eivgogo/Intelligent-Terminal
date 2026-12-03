@@ -6,7 +6,7 @@
  * 2. electron-updater bridge (used by SettingsSystemTab for download/install)
  */
 
-import { netcattyBridge } from "./netcattyBridge";
+import { intelligentTerminalBridge } from "./intelligentTerminalBridge";
 
 // ================================
 // Part 1: GitHub API Version Check
@@ -173,7 +173,7 @@ export interface UpdateDownloadProgress {
 }
 
 export async function checkForUpdate(): Promise<ElectronUpdateCheckResult> {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (!bridge?.checkForUpdate) {
     return { available: false, supported: false, error: "Bridge unavailable" };
   }
@@ -186,7 +186,7 @@ export async function checkForUpdate(): Promise<ElectronUpdateCheckResult> {
 }
 
 export async function downloadUpdate(): Promise<{ success: boolean; error?: string }> {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (!bridge?.downloadUpdate) {
     return { success: false, error: "Bridge unavailable" };
   }
@@ -194,24 +194,24 @@ export async function downloadUpdate(): Promise<{ success: boolean; error?: stri
 }
 
 export function installUpdate(): void {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   bridge?.installUpdate?.();
 }
 
 export function onDownloadProgress(
   cb: (progress: UpdateDownloadProgress) => void,
 ): (() => void) | undefined {
-  return netcattyBridge.get()?.onUpdateDownloadProgress?.(cb);
+  return intelligentTerminalBridge.get()?.onUpdateDownloadProgress?.(cb);
 }
 
 export function onDownloaded(cb: () => void): (() => void) | undefined {
-  return netcattyBridge.get()?.onUpdateDownloaded?.(cb);
+  return intelligentTerminalBridge.get()?.onUpdateDownloaded?.(cb);
 }
 
 export function onError(
   cb: (payload: { error: string }) => void,
 ): (() => void) | undefined {
-  return netcattyBridge.get()?.onUpdateError?.(cb);
+  return intelligentTerminalBridge.get()?.onUpdateError?.(cb);
 }
 
 /** Returns the GitHub Releases page URL, optionally for a specific version tag. */

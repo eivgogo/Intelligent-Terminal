@@ -10,7 +10,7 @@ const {
 } = require("./jsonBoundary.cjs");
 
 test("main-process JSON boundary matches the public contract budgets", async () => {
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const hostLimits = require("./constants.cjs");
   assert.equal(PLUGIN_JSON_MAX_DEPTH, contract.PLUGIN_JSON_MAX_DEPTH);
   assert.equal(PLUGIN_JSON_MAX_NODES, contract.PLUGIN_JSON_MAX_NODES);

@@ -48,11 +48,11 @@ type ElectronSidecarApi = {
 
 function getSidecarApi(): ElectronSidecarApi | null {
   if (typeof window === 'undefined') return null;
-  // Preload exposes the production bridge as window.netcatty only.
+  // Preload exposes the production bridge as window.intelligentTerminal only.
   const bridge = (window as Window & {
-    netcatty?: ElectronSidecarApi;
+    intelligentTerminal?: ElectronSidecarApi;
     electron?: ElectronSidecarApi;
-  }).netcatty
+  }).intelligentTerminal
     ?? (window as Window & { electron?: ElectronSidecarApi }).electron;
   return bridge ?? null;
 }

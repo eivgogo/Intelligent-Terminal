@@ -18,7 +18,7 @@ const {
 const { RPC_ERRORS } = require("./rpcRouter.cjs");
 
 function createRoot(context) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-companion-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-companion-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
@@ -54,7 +54,7 @@ function runtimeContext(packageRoot, digest, overrides = {}) {
 
 test("companion requests accept only the public secret-lease reference shape", () => {
   const supervisor = new PluginCompanionSupervisor({
-    paths: { data: path.join(os.tmpdir(), "netcatty-plugin-companion-validation") },
+    paths: { data: path.join(os.tmpdir(), "intelligent-terminal-plugin-companion-validation") },
   });
   const params = {
     handleId: "companion-handle-0001",
@@ -172,7 +172,7 @@ class ManualChild extends EventEmitter {
 }
 
 test("companion RPC correlation keeps numeric and string IDs distinct", async () => {
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const child = new FakeChild(contract, (id) => String(id));
   const errors = [];
   const peer = new CompanionRpcPeer({
@@ -185,7 +185,7 @@ test("companion RPC correlation keeps numeric and string IDs distinct", async ()
 });
 
 test("companion RPC ignores one late timed-out response and never reuses its ID", async () => {
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const child = new ManualChild(contract);
   const errors = [];
   const peer = new CompanionRpcPeer({
@@ -238,7 +238,7 @@ test("companion runs shell-free with sanitized environment and bounded host-only
   const contents = Buffer.from("binary");
   await fsp.writeFile(executable, contents);
   const digest = createHash("sha256").update(contents).digest("hex");
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const spawns = [];
   const tracked = [];
   const supervisor = new PluginCompanionSupervisor({
@@ -297,7 +297,7 @@ test("companion cleanup reports the complete runtime identity and rejects contai
   const contents = Buffer.from("binary");
   await fsp.writeFile(executable, contents);
   const digest = createHash("sha256").update(contents).digest("hex");
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const failures = [];
   const supervisor = new PluginCompanionSupervisor({
     paths: { data: path.join(root, "data") },
@@ -399,7 +399,7 @@ test("concurrent companion starts reserve the per-runtime process quota", async 
   const contents = Buffer.from("binary");
   await fsp.writeFile(executable, contents);
   const digest = createHash("sha256").update(contents).digest("hex");
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   let spawns = 0;
   const supervisor = new PluginCompanionSupervisor({
     paths: { data: path.join(root, "data") },

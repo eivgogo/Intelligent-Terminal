@@ -351,7 +351,7 @@ function createZmodemSentry(opts) {
       console.warn(`[ZMODEM][${label}] Drag-drop upload did not start before timeout; cancelling pending upload`);
       interruptPendingDragDropCommand();
       clearDragDropUpload();
-      safeSend(getWebContents(), "netcatty:zmodem:error", {
+      safeSend(getWebContents(), "intelligent-terminal:zmodem:error", {
         sessionId,
         error: "ZMODEM drag-drop upload did not start",
       });
@@ -423,7 +423,7 @@ function createZmodemSentry(opts) {
 
       console.log(`[ZMODEM][${label}] Detected ${transferType} for session ${sessionId}`);
 
-      safeSend(getWebContents(), "netcatty:zmodem:detect", {
+      safeSend(getWebContents(), "intelligent-terminal:zmodem:detect", {
         sessionId,
         transferType,
       });
@@ -467,7 +467,7 @@ function createZmodemSentry(opts) {
           // Only act if this is still the active session (not replaced by a new one)
           if (currentZSession !== zsession) return;
           console.log(`[ZMODEM][${label}] Transfer completed for session ${sessionId}`);
-          safeSend(getWebContents(), "netcatty:zmodem:complete", { sessionId });
+          safeSend(getWebContents(), "intelligent-terminal:zmodem:complete", { sessionId });
         })
         .catch((err) => {
           if (currentZSession !== zsession) return;
@@ -475,7 +475,7 @@ function createZmodemSentry(opts) {
           if (isZmodemCancelledError(err)) return;
           console.error(`[ZMODEM][${label}] Transfer error:`, err.message || err);
           try { zsession.abort(); } catch { /* ignore */ }
-          safeSend(getWebContents(), "netcatty:zmodem:error", {
+          safeSend(getWebContents(), "intelligent-terminal:zmodem:error", {
             sessionId,
             error: String(err.message || err),
           });
@@ -559,7 +559,7 @@ function createZmodemSentry(opts) {
           }
           active = false;
           currentZSession = null;
-          safeSend(getWebContents(), "netcatty:zmodem:complete", { sessionId });
+          safeSend(getWebContents(), "intelligent-terminal:zmodem:complete", { sessionId });
           try { sentry.consume(data); } catch { /* ignore */ }
           return;
         }
@@ -588,7 +588,7 @@ function createZmodemSentry(opts) {
         cooldownUntil = Date.now() + COOLDOWN_MS;
 
         if (wasActive) {
-          safeSend(getWebContents(), "netcatty:zmodem:error", {
+          safeSend(getWebContents(), "intelligent-terminal:zmodem:error", {
             sessionId,
             error: errMsg,
           });
@@ -616,7 +616,7 @@ function createZmodemSentry(opts) {
         // descriptors and drag-drop temporary files release promptly.
         try { transferAbortController?.abort(); } catch { /* ignore */ }
         transferAbortController = null;
-        safeSend(getWebContents(), "netcatty:zmodem:error", {
+        safeSend(getWebContents(), "intelligent-terminal:zmodem:error", {
           sessionId,
           error: "Transfer cancelled",
         });
@@ -696,7 +696,7 @@ function withTimeout(promise, ms, message = "ZMODEM handshake timeout") {
     new Promise((_, reject) => {
       timer = setTimeout(() => {
         const err = new Error(message);
-        err.code = "NETCATTY_ZMODEM_TIMEOUT";
+        err.code = "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT";
         reject(err);
       }, ms);
     }),
@@ -704,16 +704,16 @@ function withTimeout(promise, ms, message = "ZMODEM handshake timeout") {
 }
 
 function isZmodemTimeoutError(err) {
-  return err && err.code === "NETCATTY_ZMODEM_TIMEOUT";
+  return err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT";
 }
 
 function isZmodemCancelledError(err) {
-  return err && err.code === "NETCATTY_ZMODEM_CANCELLED";
+  return err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_CANCELLED";
 }
 
 function createZmodemCancelledError() {
   const err = new Error("Transfer cancelled");
-  err.code = "NETCATTY_ZMODEM_CANCELLED";
+  err.code = "INTELLIGENT_TERMINAL_ZMODEM_CANCELLED";
   return err;
 }
 
@@ -729,7 +729,7 @@ function createZmodemCancelledError() {
  * scanning the file until a later handshake timeout). When timeoutMs is greater
  * than zero, rejects after that long without writableLength progress; slow SSH
  * links may take longer overall while a fully stalled peer stays bounded. When
- * `signal` aborts (user cancel), rejects with NETCATTY_ZMODEM_CANCELLED so a
+ * `signal` aborts (user cancel), rejects with INTELLIGENT_TERMINAL_ZMODEM_CANCELLED so a
  * blocked drain wait cannot retain the open upload file after cancel.
  *
  * @param {NodeJS.WritableStream | null | undefined} stream
@@ -771,7 +771,7 @@ function waitForWritableDrain(stream, opts = {}) {
         return;
       }
       const err = new Error("Transport closed during drain wait");
-      err.code = "NETCATTY_ZMODEM_TRANSPORT_CLOSED";
+      err.code = "INTELLIGENT_TERMINAL_ZMODEM_TRANSPORT_CLOSED";
       finish(err);
     };
     const finish = (err) => {
@@ -815,7 +815,7 @@ function waitForWritableDrain(stream, opts = {}) {
           return;
         }
         const err = new Error("Transport drain timeout");
-        err.code = "NETCATTY_ZMODEM_TIMEOUT";
+        err.code = "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT";
         finish(err);
       }, Math.max(1, Math.min(intervalMs, timeoutMs - idleMs)));
     };
@@ -831,10 +831,10 @@ function waitForWritableDrain(stream, opts = {}) {
  * When the transport provides waitForTransportDrain, pause until that
  * promise settles. Otherwise fall back to one event-loop yield.
  *
- * Transport-drain timeouts reject with NETCATTY_ZMODEM_TIMEOUT and never
+ * Transport-drain timeouts reject with INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT and never
  * pass through waitForUploadHandshake, so apply the same onUploadTimeout +
  * abortRemoteProcess recovery here before rethrowing (stuck rz after cancel).
- * Transfer cancellation rejects with NETCATTY_ZMODEM_CANCELLED and must not
+ * Transfer cancellation rejects with INTELLIGENT_TERMINAL_ZMODEM_CANCELLED and must not
  * run that timeout recovery (cancel already aborted the remote).
  *
  * @param {{
@@ -878,7 +878,7 @@ function createZmodemUploadDrainWaiter(opts) {
 }
 
 /**
- * Resolve when `promise` settles, or reject with NETCATTY_ZMODEM_CANCELLED
+ * Resolve when `promise` settles, or reject with INTELLIGENT_TERMINAL_ZMODEM_CANCELLED
  * if `signal` aborts first. Used so cancel unblocks upload drain waits even
  * when a transport helper ignores the AbortSignal.
  *
@@ -1054,7 +1054,7 @@ async function handleUpload(zsession, opts) {
     const { originalIndex, filePath, stat, name } = offers[i];
     opts.resetUploadBackpressure?.();
 
-    safeSend(getWebContents(), "netcatty:zmodem:progress", {
+    safeSend(getWebContents(), "intelligent-terminal:zmodem:progress", {
       sessionId,
       filename: name,
       transferred: 0,
@@ -1098,7 +1098,7 @@ async function handleUpload(zsession, opts) {
         xfer.send(new Uint8Array(buf.buffer, buf.byteOffset, bytesRead));
         sent += bytesRead;
 
-        safeSend(getWebContents(), "netcatty:zmodem:progress", {
+        safeSend(getWebContents(), "intelligent-terminal:zmodem:progress", {
           sessionId,
           filename: name,
           transferred: sent,
@@ -1116,7 +1116,7 @@ async function handleUpload(zsession, opts) {
       // All data written to Node.js buffer — but TCP may still be
       // flushing to the remote.  Show "finalizing" state while we
       // wait for the remote to acknowledge.
-      safeSend(getWebContents(), "netcatty:zmodem:progress", {
+      safeSend(getWebContents(), "intelligent-terminal:zmodem:progress", {
         sessionId,
         filename: name,
         transferred: stat.size,
@@ -1221,7 +1221,7 @@ async function handleDownload(zsession, opts) {
     const savePath = path.join(downloadDir, name);
     const currentIndex = fileIndex++;
 
-    safeSend(getWebContents(), "netcatty:zmodem:progress", {
+    safeSend(getWebContents(), "intelligent-terminal:zmodem:progress", {
       sessionId,
       filename: name,
       transferred: 0,
@@ -1269,7 +1269,7 @@ async function handleDownload(zsession, opts) {
         const now = Date.now();
         if (now - lastProgressTime >= 100) {
           lastProgressTime = now;
-          safeSend(getWebContents(), "netcatty:zmodem:progress", {
+          safeSend(getWebContents(), "intelligent-terminal:zmodem:progress", {
             sessionId,
             filename: name,
             transferred: received,

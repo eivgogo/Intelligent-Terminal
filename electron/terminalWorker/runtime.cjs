@@ -12,14 +12,14 @@ const DEFAULT_SESSION_LIFECYCLE_TOMBSTONE_TTL_MS = 60_000;
 const DEFAULT_MAX_SESSION_LIFECYCLE_TOMBSTONES = 2_048;
 
 const SESSION_START_CHANNELS = new Set([
-  "netcatty:start",
-  "netcatty:local:start",
-  "netcatty:telnet:start",
-  "netcatty:mosh:start",
-  "netcatty:et:start",
-  "netcatty:serial:start",
-  "netcatty:local:reconnect",
-  "netcatty:external:start",
+  "intelligent-terminal:start",
+  "intelligent-terminal:local:start",
+  "intelligent-terminal:telnet:start",
+  "intelligent-terminal:mosh:start",
+  "intelligent-terminal:et:start",
+  "intelligent-terminal:serial:start",
+  "intelligent-terminal:local:reconnect",
+  "intelligent-terminal:external:start",
 ]);
 
 function createIpcMainHarness() {
@@ -202,7 +202,7 @@ function createSender(
         Object.entries(payload).filter(([key]) => key !== "_terminalSessionGeneration"),
       ));
     const originRequestId = getOriginRequestId(payload?.sessionId);
-    if (channel === "netcatty:exit" && payload?.sessionId) {
+    if (channel === "intelligent-terminal:exit" && payload?.sessionId) {
       if ((sessionOutputGenerations.get(payload.sessionId) ?? 0) === sessionGeneration) {
         sessionOutputGenerations.set(payload.sessionId, sessionGeneration + 1);
         pendingOutputBySession.delete(payload.sessionId);
@@ -325,10 +325,10 @@ function createSender(
       return false;
     },
     send(channel, payload) {
-      if (channel === "netcatty:data") {
+      if (channel === "intelligent-terminal:data") {
         return deliverTerminalData(payload);
       }
-      if (channel === "netcatty:exit" && payload?.sessionId) {
+      if (channel === "intelligent-terminal:exit" && payload?.sessionId) {
         const pending = pendingOutputBySession.get(payload.sessionId);
         if (pending) {
           void pending.then(
@@ -452,7 +452,7 @@ function createTerminalWorkerRuntime(options = {}) {
       const data = chunk && typeof chunk === "object" && "data" in chunk ? chunk.data : chunk;
       const meta = chunk && typeof chunk === "object" ? chunk.meta : undefined;
       const pipelineProcessed = meta?.pluginPipelineProcessed === true;
-      sender.send("netcatty:data", {
+      sender.send("intelligent-terminal:data", {
         sessionId,
         data,
         meta,
@@ -558,7 +558,7 @@ function createTerminalWorkerRuntime(options = {}) {
       replacementRequestId: message.requestId,
     });
     invalidateSessionOutput(sessionId);
-    const closeHandler = ipcMain.handlers.get("netcatty:close:await");
+    const closeHandler = ipcMain.handlers.get("intelligent-terminal:close:await");
     if (closeHandler) {
       await closeHandler({
         sender: createSender(
@@ -601,7 +601,7 @@ function createTerminalWorkerRuntime(options = {}) {
     const sessionId = SESSION_START_CHANNELS.has(message.channel)
       ? message.payload?.sessionId
       : null;
-    if (message.channel === "netcatty:close:await" && message.payload?.sessionId) {
+    if (message.channel === "intelligent-terminal:close:await" && message.payload?.sessionId) {
       dispatchSessionClose(message, true);
       return;
     }
@@ -675,7 +675,7 @@ function createTerminalWorkerRuntime(options = {}) {
   function handleSend(message) {
     const listener = ipcMain.listeners.get(message.channel);
     if (!listener) return;
-    if (message.channel === "netcatty:interrupt") {
+    if (message.channel === "intelligent-terminal:interrupt") {
       terminalDataPipeline?.clearSensitiveInput?.(message.payload?.sessionId);
       const trace = normalizeTrace(message.payload);
       logTerminalInterruptDebug("worker-received-send", {
@@ -683,7 +683,7 @@ function createTerminalWorkerRuntime(options = {}) {
         webContentsId: message.webContentsId,
       }, trace);
     }
-    if (message.channel === "netcatty:close" && message.payload?.sessionId) {
+    if (message.channel === "intelligent-terminal:close" && message.payload?.sessionId) {
       invalidateSessionOutput(message.payload.sessionId);
     }
     listener({
@@ -704,7 +704,7 @@ function createTerminalWorkerRuntime(options = {}) {
   function handleUrgentInput(webContentsId, message) {
     if (message?.kind !== "interrupt" || !message.sessionId) return;
     handleSend({
-      channel: "netcatty:interrupt",
+      channel: "intelligent-terminal:interrupt",
       payload: {
         sessionId: message.sessionId,
         trace: message.trace,
@@ -784,7 +784,7 @@ function createTerminalWorkerRuntime(options = {}) {
       return;
     }
     if (message?.kind === "send") {
-      if (message.channel === "netcatty:close" && message.payload?.sessionId) {
+      if (message.channel === "intelligent-terminal:close" && message.payload?.sessionId) {
         dispatchSessionClose(message, false);
         return;
       }

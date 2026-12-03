@@ -11,7 +11,7 @@ function loadPreload(environment) {
   let exposed;
   const ipcRenderer = {
     invoke(channel) {
-      assert.equal(channel, "netcatty-plugin-view:get-environment");
+      assert.equal(channel, "intelligent-terminal-plugin-view:get-environment");
       return Promise.resolve(environment);
     },
     on(channel, listener) { listeners.set(channel, listener); },
@@ -19,7 +19,7 @@ function loadPreload(environment) {
   };
   const contextBridge = {
     exposeInMainWorld(name, value) {
-      assert.equal(name, "netcattyView");
+      assert.equal(name, "intelligentTerminalView");
       exposed = value;
     },
   };
@@ -36,7 +36,7 @@ function loadPreload(environment) {
   return {
     api: exposed,
     emitEnvironment(value) {
-      listeners.get("netcatty-plugin-view:environment")?.({}, value);
+      listeners.get("intelligent-terminal-plugin-view:environment")?.({}, value);
     },
   };
 }

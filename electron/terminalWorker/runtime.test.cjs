@@ -59,7 +59,7 @@ test("runtime invokes registered request handlers and posts responses", async ()
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:test", async (_event, payload) => ({ ok: true, payload }));
+      ipcMain.handle("intelligent-terminal:test", async (_event, payload) => ({ ok: true, payload }));
     },
   });
   runtime.start();
@@ -67,7 +67,7 @@ test("runtime invokes registered request handlers and posts responses", async ()
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:test",
+    channel: "intelligent-terminal:test",
     payload: { value: 1 },
     webContentsId: 7,
   });
@@ -91,14 +91,14 @@ test("runtime serializes overlapping same-id starts and closes the superseded se
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:reconnect", async (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:reconnect", async (_event, payload) => {
         order.push(`start:${payload.attempt}`);
         if (payload.attempt === "first") await firstGate;
         active = payload.attempt;
         order.push(`publish:${payload.attempt}`);
         return { sessionId: payload.sessionId };
       });
-      ipcMain.handle("netcatty:close:await", (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:close:await", (_event, payload) => {
         order.push(`close:${active}:${payload.sessionId}`);
         active = null;
       });
@@ -109,14 +109,14 @@ test("runtime serializes overlapping same-id starts and closes the superseded se
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1", attempt: "first" },
     webContentsId: 7,
   });
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-2",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1", attempt: "second" },
     webContentsId: 8,
   });
@@ -148,13 +148,13 @@ test("runtime closes a completed same-id start before a later request begins", a
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:reconnect", async (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:reconnect", async (_event, payload) => {
         order.push(`start:${payload.attempt}`);
         active = payload.attempt;
         order.push(`publish:${payload.attempt}`);
         return { sessionId: payload.sessionId };
       });
-      ipcMain.handle("netcatty:close:await", (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:close:await", (_event, payload) => {
         order.push(`close:${active}:${payload.sessionId}`);
         active = null;
       });
@@ -165,7 +165,7 @@ test("runtime closes a completed same-id start before a later request begins", a
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1", attempt: "first" },
     webContentsId: 7,
   });
@@ -175,7 +175,7 @@ test("runtime closes a completed same-id start before a later request begins", a
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-2",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1", attempt: "second" },
     webContentsId: 8,
   });
@@ -208,12 +208,12 @@ test("runtime records a generated session id so a later same-id start closes it 
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:start", async (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:start", async (_event, payload) => {
         order.push(`start:${payload.attempt}`);
         active = payload.attempt;
         return { sessionId: "generated-1" };
       });
-      ipcMain.handle("netcatty:close:await", (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:close:await", (_event, payload) => {
         order.push(`close:${active}:${payload.sessionId}`);
         active = null;
       });
@@ -224,7 +224,7 @@ test("runtime records a generated session id so a later same-id start closes it 
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:local:start",
+    channel: "intelligent-terminal:local:start",
     payload: { attempt: "first" },
     webContentsId: 7,
   });
@@ -234,7 +234,7 @@ test("runtime records a generated session id so a later same-id start closes it 
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-2",
-    channel: "netcatty:local:start",
+    channel: "intelligent-terminal:local:start",
     payload: { sessionId: "generated-1", attempt: "second" },
     webContentsId: 8,
   });
@@ -264,14 +264,14 @@ test("runtime close waits for a pending start and removes the session it publish
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:reconnect", async (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:reconnect", async (_event, payload) => {
         order.push("start");
         await startGate;
         active = payload.sessionId;
         order.push("publish");
         return { sessionId: payload.sessionId };
       });
-      ipcMain.on("netcatty:close", (_event, payload) => {
+      ipcMain.on("intelligent-terminal:close", (_event, payload) => {
         order.push(`close:${payload.sessionId}`);
         active = null;
       });
@@ -282,7 +282,7 @@ test("runtime close waits for a pending start and removes the session it publish
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1" },
     webContentsId: 7,
   });
@@ -290,7 +290,7 @@ test("runtime close waits for a pending start and removes the session it publish
   assert.deepEqual(order, ["start"]);
   parentPort.emitMessage({
     kind: "send",
-    channel: "netcatty:close",
+    channel: "intelligent-terminal:close",
     payload: { sessionId: "session-1" },
     webContentsId: 7,
   });
@@ -312,13 +312,13 @@ test("runtime close cancels every same-id start that was queued before it", asyn
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:reconnect", async (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:reconnect", async (_event, payload) => {
         starts.push(payload.attempt);
         if (payload.attempt === "first") await firstGate;
         active = payload.attempt;
         return { sessionId: payload.sessionId };
       });
-      ipcMain.on("netcatty:close", () => { active = null; });
+      ipcMain.on("intelligent-terminal:close", () => { active = null; });
     },
   });
   runtime.start();
@@ -326,7 +326,7 @@ test("runtime close cancels every same-id start that was queued before it", asyn
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1", attempt: "first" },
     webContentsId: 7,
   });
@@ -334,13 +334,13 @@ test("runtime close cancels every same-id start that was queued before it", asyn
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-2",
-    channel: "netcatty:local:reconnect",
+    channel: "intelligent-terminal:local:reconnect",
     payload: { sessionId: "session-1", attempt: "second" },
     webContentsId: 7,
   });
   parentPort.emitMessage({
     kind: "send",
-    channel: "netcatty:close",
+    channel: "intelligent-terminal:close",
     payload: { sessionId: "session-1" },
     webContentsId: 7,
   });
@@ -361,9 +361,9 @@ test("runtime tags a failing start exit so its queued replacement can distinguis
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:reconnect", async (event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:reconnect", async (event, payload) => {
         if (payload.attempt === "first") {
-          event.sender.send("netcatty:exit", {
+          event.sender.send("intelligent-terminal:exit", {
             sessionId: payload.sessionId,
             reason: "failed",
           });
@@ -371,7 +371,7 @@ test("runtime tags a failing start exit so its queued replacement can distinguis
         }
         return { sessionId: payload.sessionId };
       });
-      ipcMain.handle("netcatty:close:await", () => {});
+      ipcMain.handle("intelligent-terminal:close:await", () => {});
     },
   });
   runtime.start();
@@ -380,7 +380,7 @@ test("runtime tags a failing start exit so its queued replacement can distinguis
     parentPort.emitMessage({
       kind: "request",
       requestId,
-      channel: "netcatty:local:reconnect",
+      channel: "intelligent-terminal:local:reconnect",
       payload: { sessionId: "session-1", attempt },
       webContentsId: 7,
     });
@@ -402,9 +402,9 @@ test("runtime prunes sessions that naturally exit before their start response co
     sessionLifecycleTombstoneTtlMs: 60_000,
     maxSessionLifecycleTombstones: 1,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:start", async (event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:start", async (event, payload) => {
         const generation = event.sender.claimSessionGeneration(payload.sessionId);
-        event.sender.send("netcatty:exit", {
+        event.sender.send("intelligent-terminal:exit", {
           sessionId: payload.sessionId,
           reason: "exited-during-start",
           _terminalSessionGeneration: generation,
@@ -419,7 +419,7 @@ test("runtime prunes sessions that naturally exit before their start response co
     parentPort.emitMessage({
       kind: "request",
       requestId: `start-exit-${index}`,
-      channel: "netcatty:local:start",
+      channel: "intelligent-terminal:local:start",
       payload: { sessionId: `start-exit-${index}` },
       webContentsId: 7,
     });
@@ -468,18 +468,18 @@ test("fresh sender lookups preserve an explicitly bound backend session generati
   runtime.start();
 
   const oldGeneration = runtime.createSender(7).claimSessionGeneration("session-1");
-  runtime.createSender(7).send("netcatty:exit", {
+  runtime.createSender(7).send("intelligent-terminal:exit", {
     sessionId: "session-1",
     reason: "error",
     _terminalSessionGeneration: oldGeneration,
   });
   const newGeneration = runtime.createSender(8).claimSessionGeneration("session-1");
-  runtime.createSender(7).send("netcatty:exit", {
+  runtime.createSender(7).send("intelligent-terminal:exit", {
     sessionId: "session-1",
     reason: "close",
     _terminalSessionGeneration: oldGeneration,
   });
-  runtime.createSender(8).send("netcatty:exit", {
+  runtime.createSender(8).send("intelligent-terminal:exit", {
     sessionId: "session-1",
     reason: "exited",
     _terminalSessionGeneration: newGeneration,
@@ -519,7 +519,7 @@ test("stale backend output is rejected before taps, observation, or interception
 
   const oldSender = runtime.createSender(7);
   const oldGeneration = oldSender.claimSessionGeneration("session-1");
-  oldSender.send("netcatty:exit", {
+  oldSender.send("intelligent-terminal:exit", {
     sessionId: "session-1",
     reason: "error",
     _terminalSessionGeneration: oldGeneration,
@@ -528,7 +528,7 @@ test("stale backend output is rejected before taps, observation, or interception
   const newGeneration = newSender.claimSessionGeneration("session-1");
   parentPort.messages.length = 0;
 
-  runtime.createSender(7).send("netcatty:data", {
+  runtime.createSender(7).send("intelligent-terminal:data", {
     sessionId: "session-1",
     data: "old-secret",
     _terminalSessionGeneration: oldGeneration,
@@ -539,7 +539,7 @@ test("stale backend output is rejected before taps, observation, or interception
   assert.deepEqual(observed, []);
   assert.deepEqual(intercepted, []);
 
-  runtime.createSender(8).send("netcatty:data", {
+  runtime.createSender(8).send("intelligent-terminal:data", {
     sessionId: "session-1",
     data: "new-output",
     _terminalSessionGeneration: newGeneration,
@@ -559,7 +559,7 @@ test("runtime bounds closed lifecycle generations and safely reuses a recent ses
     sessionLifecycleTombstoneTtlMs: 100,
     maxSessionLifecycleTombstones: 8,
     registerBridges(ipcMain) {
-      ipcMain.on("netcatty:close", () => {});
+      ipcMain.on("intelligent-terminal:close", () => {});
     },
   });
   runtime.start();
@@ -574,7 +574,7 @@ test("runtime bounds closed lifecycle generations and safely reuses a recent ses
     });
     parentPort.emitMessage({
       kind: "send",
-      channel: "netcatty:close",
+      channel: "intelligent-terminal:close",
       payload: { sessionId },
       webContentsId: 7,
     });
@@ -591,7 +591,7 @@ test("runtime bounds closed lifecycle generations and safely reuses a recent ses
   const recent = recentSenders.get(sessionId);
   parentPort.messages.length = 0;
   now = 99;
-  recent.sender.send("netcatty:data", {
+  recent.sender.send("intelligent-terminal:data", {
     sessionId,
     data: "stale",
     _terminalSessionGeneration: recent.generation,
@@ -601,7 +601,7 @@ test("runtime bounds closed lifecycle generations and safely reuses a recent ses
 
   const replacement = runtime.createSender(8);
   const replacementGeneration = replacement.claimSessionGeneration(sessionId);
-  replacement.send("netcatty:data", {
+  replacement.send("intelligent-terminal:data", {
     sessionId,
     data: "fresh",
     _terminalSessionGeneration: replacementGeneration,
@@ -623,7 +623,7 @@ test("runtime bounds natural-exit lifecycle generations and allows same-id resta
     sessionLifecycleTombstoneTtlMs: 100,
     maxSessionLifecycleTombstones: 8,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:local:start", async (event, payload) => {
+      ipcMain.handle("intelligent-terminal:local:start", async (event, payload) => {
         starts += 1;
         senders.set(payload.sessionId, event.sender);
         generations.set(payload.sessionId, event.sender.claimSessionGeneration(payload.sessionId));
@@ -638,12 +638,12 @@ test("runtime bounds natural-exit lifecycle generations and allows same-id resta
     parentPort.emitMessage({
       kind: "request",
       requestId: `start-${index}`,
-      channel: "netcatty:local:start",
+      channel: "intelligent-terminal:local:start",
       payload: { sessionId },
       webContentsId: 7,
     });
     await new Promise((resolve) => setImmediate(resolve));
-    senders.get(sessionId).send("netcatty:exit", {
+    senders.get(sessionId).send("intelligent-terminal:exit", {
       sessionId,
       reason: "exited",
       _terminalSessionGeneration: generations.get(sessionId),
@@ -661,7 +661,7 @@ test("runtime bounds natural-exit lifecycle generations and allows same-id resta
   const exitedGeneration = generations.get(sessionId);
   parentPort.messages.length = 0;
   now = 99;
-  exitedSender.send("netcatty:data", {
+  exitedSender.send("intelligent-terminal:data", {
     sessionId,
     data: "late-output",
     _terminalSessionGeneration: exitedGeneration,
@@ -672,7 +672,7 @@ test("runtime bounds natural-exit lifecycle generations and allows same-id resta
   parentPort.emitMessage({
     kind: "request",
     requestId: "restart-natural-exit",
-    channel: "netcatty:local:start",
+    channel: "intelligent-terminal:local:start",
     payload: { sessionId },
     webContentsId: 8,
   });
@@ -683,7 +683,7 @@ test("runtime bounds natural-exit lifecycle generations and allows same-id resta
   assert.equal(starts, 25);
 
   parentPort.messages.length = 0;
-  replacementSender.send("netcatty:data", {
+  replacementSender.send("intelligent-terminal:data", {
     sessionId,
     data: "fresh-output",
     _terminalSessionGeneration: replacementGeneration,
@@ -698,14 +698,14 @@ test("runtime invokes fire-and-forget listeners", () => {
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.on("netcatty:write", (_event, payload) => calls.push(payload));
+      ipcMain.on("intelligent-terminal:write", (_event, payload) => calls.push(payload));
     },
   });
   runtime.start();
 
   parentPort.emitMessage({
     kind: "send",
-    channel: "netcatty:write",
+    channel: "intelligent-terminal:write",
     payload: { sessionId: "s1", data: "x" },
     webContentsId: 7,
   });
@@ -752,7 +752,7 @@ test("runtime routes urgent input port interrupts to the interrupt listener", ()
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.on("netcatty:interrupt", (event, payload) => {
+      ipcMain.on("intelligent-terminal:interrupt", (event, payload) => {
         calls.push({ senderId: event.sender.id, payload });
       });
     },
@@ -794,14 +794,14 @@ test("runtime clears host-sensitive input state before dispatching an interrupt"
       clearSensitiveInput(sessionId) { order.push(`clear:${sessionId}`); },
     },
     registerBridges(ipcMain) {
-      ipcMain.on("netcatty:interrupt", (_event, payload) => order.push(`write:${payload.sessionId}`));
+      ipcMain.on("intelligent-terminal:interrupt", (_event, payload) => order.push(`write:${payload.sessionId}`));
     },
   });
   runtime.start();
 
   parentPort.emitMessage({
     kind: "send",
-    channel: "netcatty:interrupt",
+    channel: "intelligent-terminal:interrupt",
     payload: { sessionId: "s1" },
     webContentsId: 7,
   });
@@ -814,8 +814,8 @@ test("runtime routes terminal data over output messages", async () => {
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:test", (event) => {
-        event.sender.send("netcatty:data", { sessionId: "s1", data: "hello" });
+      ipcMain.handle("intelligent-terminal:test", (event) => {
+        event.sender.send("intelligent-terminal:data", { sessionId: "s1", data: "hello" });
         return { done: true };
       });
     },
@@ -825,7 +825,7 @@ test("runtime routes terminal data over output messages", async () => {
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:test",
+    channel: "intelligent-terminal:test",
     payload: {},
     webContentsId: 7,
   });
@@ -856,8 +856,8 @@ test("runtime keeps the no-interceptor output path synchronous and allocation-fr
       async interceptOutput() { interceptCalls += 1; return "changed"; },
     },
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:test", (event) => {
-        event.sender.send("netcatty:data", { sessionId: "s1", data: "hello" });
+      ipcMain.handle("intelligent-terminal:test", (event) => {
+        event.sender.send("intelligent-terminal:data", { sessionId: "s1", data: "hello" });
         assert.equal(parentPort.messages[1]?.data, "hello");
         return null;
       });
@@ -867,7 +867,7 @@ test("runtime keeps the no-interceptor output path synchronous and allocation-fr
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-no-plugin",
-    channel: "netcatty:test",
+    channel: "intelligent-terminal:test",
     payload: {},
     webContentsId: 7,
   });
@@ -886,8 +886,8 @@ test("runtime sends transformed output to the renderer while host taps retain or
       async interceptOutput(_sessionId, data) { return String(data).toUpperCase(); },
     },
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:test", (event) => {
-        event.sender.send("netcatty:data", { sessionId: "s1", data: "hello" });
+      ipcMain.handle("intelligent-terminal:test", (event) => {
+        event.sender.send("intelligent-terminal:data", { sessionId: "s1", data: "hello" });
         return null;
       });
     },
@@ -896,7 +896,7 @@ test("runtime sends transformed output to the renderer while host taps retain or
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-plugin",
-    channel: "netcatty:test",
+    channel: "intelligent-terminal:test",
     payload: {},
     webContentsId: 7,
   });
@@ -936,7 +936,7 @@ test("runtime classifies original prompts when only an output interceptor is act
   });
   runtime.start();
 
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "Password: " });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "Password: " });
   await new Promise((resolve) => setImmediate(resolve));
 
   assert.deepEqual(observed, [{ sessionId: "s1", data: "Password: " }]);
@@ -967,7 +967,7 @@ test("runtime publishes an explicit sensitive-state clear from original output",
   });
   runtime.start();
 
-  runtime.createSender(7).send("netcatty:data", {
+  runtime.createSender(7).send("intelligent-terminal:data", {
     sessionId: "s1",
     data: "\r\nAccess denied\r\n$ ",
   });
@@ -996,8 +996,8 @@ test("runtime delivers pending intercepted output before closing the session", a
     registerBridges() {},
   });
   runtime.start();
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "final" });
-  runtime.createSender(7).send("netcatty:exit", { sessionId: "s1", reason: "closed" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "final" });
+  runtime.createSender(7).send("intelligent-terminal:exit", { sessionId: "s1", reason: "closed" });
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(parentPort.messages.map((message) => message.kind), ["output-tap"]);
 
@@ -1009,7 +1009,7 @@ test("runtime delivers pending intercepted output before closing the session", a
     "renderer-event",
   ]);
   assert.equal(parentPort.messages[1].data, "FINAL");
-  assert.equal(parentPort.messages[2].channel, "netcatty:exit");
+  assert.equal(parentPort.messages[2].channel, "intelligent-terminal:exit");
   assert.deepEqual(detached, [{ sessionId: "s1", direction: undefined, reason: "session-closed" }]);
 });
 
@@ -1031,8 +1031,8 @@ test("runtime keeps direct output ordered behind a pending chunk after intercept
   });
   runtime.start();
 
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "first" });
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "second" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "first" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "second" });
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(parentPort.messages.map((message) => message.kind), ["output-tap", "output-tap"]);
 
@@ -1067,7 +1067,7 @@ test("runtime drops a pending intercepted chunk after the session output route i
     data: { kind: "output-port", sessionId: "s1", bufferedOutput: [] },
     ports: [oldPort],
   });
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "old" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "old" });
   await new Promise((resolve) => setImmediate(resolve));
 
   parentPort.emitMessage({ kind: "close-output-port", sessionId: "s1" });
@@ -1105,8 +1105,8 @@ test("runtime submits queued output to the bounded pipeline before earlier trans
   });
   runtime.start();
 
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "first" });
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "second" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "first" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "second" });
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, ["first", "second"]);
 
@@ -1125,8 +1125,8 @@ test("runtime routes terminal data over a transferred output port", async () => 
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:test", (event) => {
-        event.sender.send("netcatty:data", { sessionId: "s1", data: "hello" });
+      ipcMain.handle("intelligent-terminal:test", (event) => {
+        event.sender.send("intelligent-terminal:data", { sessionId: "s1", data: "hello" });
         return { done: true };
       });
     },
@@ -1144,7 +1144,7 @@ test("runtime routes terminal data over a transferred output port", async () => 
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:test",
+    channel: "intelligent-terminal:test",
     payload: {},
     webContentsId: 7,
   });
@@ -1388,7 +1388,7 @@ test("runtime.createSender uses the transferred output port", () => {
     data: { kind: "output-port", sessionId: "s1" },
     ports: [outputPort],
   });
-  runtime.createSender(7).send("netcatty:data", { sessionId: "s1", data: "hello" });
+  runtime.createSender(7).send("intelligent-terminal:data", { sessionId: "s1", data: "hello" });
 
   assert.deepEqual(outputPort.messages, [{ sessionId: "s1", data: "hello" }]);
   assert.deepEqual(parentPort.messages.at(-1), {
@@ -1404,8 +1404,8 @@ test("runtime forwards non-output renderer events to the parent", async () => {
   const runtime = createTerminalWorkerRuntime({
     parentPort,
     registerBridges(ipcMain) {
-      ipcMain.handle("netcatty:test", (event) => {
-        event.sender.send("netcatty:exit", { sessionId: "s1", reason: "closed" });
+      ipcMain.handle("intelligent-terminal:test", (event) => {
+        event.sender.send("intelligent-terminal:exit", { sessionId: "s1", reason: "closed" });
         return { done: true };
       });
     },
@@ -1415,7 +1415,7 @@ test("runtime forwards non-output renderer events to the parent", async () => {
   parentPort.emitMessage({
     kind: "request",
     requestId: "req-1",
-    channel: "netcatty:test",
+    channel: "intelligent-terminal:test",
     payload: {},
     webContentsId: 7,
   });
@@ -1424,7 +1424,7 @@ test("runtime forwards non-output renderer events to the parent", async () => {
   assert.deepEqual(parentPort.messages[0], {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "s1", reason: "closed" },
     sessionGeneration: 0,
   });

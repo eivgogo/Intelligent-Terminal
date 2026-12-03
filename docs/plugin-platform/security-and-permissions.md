@@ -2,7 +2,7 @@
 
 Status: phase 3 internal preview (`0.1.0-internal`)
 
-This phase is available only with `NETCATTY_PLUGIN_DEV=1`. It is deliberately
+This phase is available only with `INTELLIGENT_TERMINAL_PLUGIN_DEV=1`. It is deliberately
 usable by later contribution and Provider phases, but it is not a public plugin
 release. There is no renderer permission UI yet. The first-party development
 bootstrap injects a native Electron confirmation dialog; embedders that do not
@@ -143,8 +143,8 @@ data and do not cascade when a package version is removed.
 Plugins can ask `PluginCredentialBroker` for a `SecretLeaseRef`. A lease is
 single-consumption, opaque, maximum 60 seconds, and bound to plugin, active
 runtime, operation ID, abort signal and secret ownership. Only a host capability
-broker can redeem it. A plugin-owned `SecretRef`, a Netcatty-owned opaque
-`CredentialRef`, or a lease ID alone is not authority. Netcatty credential
+broker can redeem it. A plugin-owned `SecretRef`, a Intelligent Terminal-owned opaque
+`CredentialRef`, or a lease ID alone is not authority. Intelligent Terminal credential
 references use an injected main-process resolver. Authorization treats both
 secret and credential IDs as opaque identifiers and does not reveal whether
 they exist; secret keys are already plugin-declared resources. Ownership,

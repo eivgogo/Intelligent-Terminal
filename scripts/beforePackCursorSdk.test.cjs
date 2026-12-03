@@ -20,7 +20,7 @@ function writeJson(filePath, value) {
 }
 
 test("ensureCursorSdkPlatformPackages installs both macOS Cursor runtime packages", (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-pack-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-pack-"));
   t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
   writeJson(path.join(tempDir, "node_modules", "@cursor", "sdk", "package.json"), { version: "1.0.18" });
   writeJson(path.join(tempDir, "node_modules", "@cursor", "sdk-darwin-arm64", "package.json"), { version: "1.0.18" });
@@ -47,7 +47,7 @@ test("ensureCursorSdkPlatformPackages installs both macOS Cursor runtime package
 });
 
 test("ensureCursorSdkPlatformPackages is a no-op when target packages exist", (t) => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cursor-pack-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cursor-pack-"));
   t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
   writeJson(path.join(tempDir, "node_modules", "@cursor", "sdk", "package.json"), { version: "1.0.18" });
   for (const packageName of CURSOR_PLATFORM_PACKAGES.linux) {
@@ -126,7 +126,7 @@ test("beforePackCursorSdk fails Windows packaging when Windows Hello helper buil
 test("Windows packaging rebuilds patched node-pty from source for the target architecture", () => {
   const calls = [];
   const rebuilt = rebuildPatchedNodePty({
-    projectDir: "/workspace/netcatty",
+    projectDir: "/workspace/intelligent-terminal",
     platform: "win32",
     arch: 3,
     run: (...args) => calls.push(args),
@@ -138,7 +138,7 @@ test("Windows packaging rebuilds patched node-pty from source for the target arc
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], process.execPath);
   assert.deepEqual(calls[0][1], [
-    path.join("/workspace/netcatty", "node_modules", "@electron", "rebuild", "lib", "cli.js"),
+    path.join("/workspace/intelligent-terminal", "node_modules", "@electron", "rebuild", "lib", "cli.js"),
     "--force",
     "--build-from-source",
     "--only",
@@ -146,18 +146,18 @@ test("Windows packaging rebuilds patched node-pty from source for the target arc
     "--arch",
     "arm64",
   ]);
-  assert.equal(calls[0][2].cwd, "/workspace/netcatty");
+  assert.equal(calls[0][2].cwd, "/workspace/intelligent-terminal");
   assert.equal(calls[1][0], process.execPath);
   assert.equal(
     calls[1][1][0],
-    path.join("/workspace/netcatty", "node_modules", "node-pty", "scripts", "post-install.js"),
+    path.join("/workspace/intelligent-terminal", "node_modules", "node-pty", "scripts", "post-install.js"),
   );
   assert.equal(calls[1][2].env.npm_config_arch, "arm64");
 });
 
 test("Windows packaging fails when rebuilt node-pty runtime files are incomplete", () => {
   assert.throws(() => rebuildPatchedNodePty({
-    projectDir: "/workspace/netcatty",
+    projectDir: "/workspace/intelligent-terminal",
     platform: "win32",
     arch: 1,
     run() {},
@@ -169,7 +169,7 @@ test("Windows packaging fails when rebuilt node-pty runtime files are incomplete
 test("non-Windows packaging keeps the prebuilt node-pty path", () => {
   const calls = [];
   const rebuilt = rebuildPatchedNodePty({
-    projectDir: "/workspace/netcatty",
+    projectDir: "/workspace/intelligent-terminal",
     platform: "linux",
     arch: 1,
     run: (...args) => calls.push(args),
@@ -184,7 +184,7 @@ test("Windows afterPack copies rebuilt ConPTY files over packaged prebuilds", ()
   const copied = [];
   const made = [];
   const destinations = copyPatchedNodePtyToPackagedApp({
-    projectDir: "/workspace/netcatty",
+    projectDir: "/workspace/intelligent-terminal",
     resourcesDir: "/workspace/release/resources",
     copy: (...args) => copied.push(args),
     mkdir: (...args) => made.push(args),
@@ -193,7 +193,7 @@ test("Windows afterPack copies rebuilt ConPTY files over packaged prebuilds", ()
   assert.equal(copied.length, 3);
   assert.equal(made.length, 3);
   assert.equal(copied[0][0], path.join(
-    "/workspace/netcatty", "node_modules", "node-pty", "build", "Release", "conpty.node",
+    "/workspace/intelligent-terminal", "node_modules", "node-pty", "build", "Release", "conpty.node",
   ));
   assert.equal(copied[0][1], path.join(
     "/workspace/release/resources", "app.asar.unpacked", "node_modules", "node-pty", "build", "Release", "conpty.node",

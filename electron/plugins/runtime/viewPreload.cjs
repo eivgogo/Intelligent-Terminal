@@ -9,7 +9,7 @@ function subscribe(channel, listener) {
   return Object.freeze({ dispose: () => ipcRenderer.removeListener(channel, handler) });
 }
 
-const ENVIRONMENT_CHANNEL = "netcatty-plugin-view:environment";
+const ENVIRONMENT_CHANNEL = "intelligent-terminal-plugin-view:environment";
 const environmentListeners = new Set();
 let latestEnvironment;
 let environmentGeneration = 0;
@@ -33,7 +33,7 @@ function subscribeEnvironment(listener) {
       if (environmentListeners.has(listener) && generation === environmentGeneration) listener(value);
     });
   } else if (!initialEnvironmentRequest) {
-    initialEnvironmentRequest = ipcRenderer.invoke("netcatty-plugin-view:get-environment")
+    initialEnvironmentRequest = ipcRenderer.invoke("intelligent-terminal-plugin-view:get-environment")
       .then((value) => {
         if (latestEnvironment === undefined) publishEnvironment(value);
       })
@@ -43,21 +43,21 @@ function subscribeEnvironment(listener) {
   return Object.freeze({ dispose: () => environmentListeners.delete(listener) });
 }
 
-contextBridge.exposeInMainWorld("netcattyView", Object.freeze({
+contextBridge.exposeInMainWorld("intelligentTerminalView", Object.freeze({
   postMessage(message) {
-    return ipcRenderer.invoke("netcatty-plugin-view:post-message", message);
+    return ipcRenderer.invoke("intelligent-terminal-plugin-view:post-message", message);
   },
   executeCommand(command, args) {
-    return ipcRenderer.invoke("netcatty-plugin-view:execute-command", { command, args });
+    return ipcRenderer.invoke("intelligent-terminal-plugin-view:execute-command", { command, args });
   },
   getState() {
-    return ipcRenderer.invoke("netcatty-plugin-view:get-state");
+    return ipcRenderer.invoke("intelligent-terminal-plugin-view:get-state");
   },
   setState(state) {
-    return ipcRenderer.invoke("netcatty-plugin-view:set-state", state);
+    return ipcRenderer.invoke("intelligent-terminal-plugin-view:set-state", state);
   },
   onDidReceiveMessage(listener) {
-    return subscribe("netcatty-plugin-view:message", listener);
+    return subscribe("intelligent-terminal-plugin-view:message", listener);
   },
   onDidChangeEnvironment(listener) {
     return subscribeEnvironment(listener);

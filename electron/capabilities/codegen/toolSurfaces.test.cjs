@@ -266,7 +266,7 @@ test("get_environment handler runs when MCP arguments are omitted (#3049)", asyn
   assert.ok(handler, "get_environment handler registered");
   const result = await handler();
   assert.equal(result.isError, undefined);
-  assert.equal(rpcMethod, "netcatty/getContext");
+  assert.equal(rpcMethod, "intelligent-terminal/getContext");
   assert.match(result.content?.[0]?.text || "", /sessions/);
 });
 

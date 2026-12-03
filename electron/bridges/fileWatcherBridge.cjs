@@ -331,7 +331,7 @@ async function syncFileChangeOnce(watchId, watchInfo) {
   if (watchInfo.stopped || activeWatchers.get(watchId) !== watchInfo) return;
   console.log(`[FileWatcher] Sync complete: ${remotePath}`);
   showSystemNotification("Intelligent Terminal", `File synced to remote: ${fileName}`);
-  notifyWatchOwners(watchInfo, "netcatty:filewatch:synced", {
+  notifyWatchOwners(watchInfo, "intelligent-terminal:filewatch:synced", {
     watchId,
     localPath,
     remotePath,
@@ -365,7 +365,7 @@ async function handleFileChange(watchId) {
           "Intelligent Terminal",
           `Failed to sync ${path.basename(watchInfo.remotePath)}: ${message}`,
         );
-        notifyWatchOwners(watchInfo, "netcatty:filewatch:error", {
+        notifyWatchOwners(watchInfo, "intelligent-terminal:filewatch:error", {
           watchId,
           localPath: watchInfo.localPath,
           remotePath: watchInfo.remotePath,
@@ -398,7 +398,7 @@ function stopWatching(event, {
   const ownerId = getOwnerId(event?.sender, webContentsId);
   let tempFileCleanupQueued = false;
   if (force) {
-    notifyWatchOwners(watchInfo, "netcatty:filewatch:stopped", {
+    notifyWatchOwners(watchInfo, "intelligent-terminal:filewatch:stopped", {
       watchId,
       localPath: watchInfo.localPath,
       remotePath: watchInfo.remotePath,
@@ -604,40 +604,40 @@ function registerHandlers(ipcMain, options = {}) {
       observedSenders.add(sender);
       sender.once?.("destroyed", () => {
         void terminalWorkerManager.request(
-          "netcatty:filewatch:releaseOwner",
+          "intelligent-terminal:filewatch:releaseOwner",
           { webContentsId: sender.id, cleanupTempFiles: true },
           { webContentsId: sender.id },
         ).catch(() => {});
       });
     };
     for (const channel of [
-      "netcatty:filewatch:start",
-      "netcatty:filewatch:registerTempFile",
-      "netcatty:filewatch:unregisterTempFile",
+      "intelligent-terminal:filewatch:start",
+      "intelligent-terminal:filewatch:registerTempFile",
+      "intelligent-terminal:filewatch:unregisterTempFile",
     ]) {
       ipcMain.handle(channel, (event, payload) => {
         observeSender(event?.sender);
         return terminalWorkerManager.request(channel, payload, { webContentsId: event?.sender?.id });
       });
     }
-    for (const channel of ["netcatty:filewatch:stop", "netcatty:filewatch:list"]) {
+    for (const channel of ["intelligent-terminal:filewatch:stop", "intelligent-terminal:filewatch:list"]) {
       registerWorkerHandle(ipcMain, terminalWorkerManager, channel);
     }
     return;
   }
-  ipcMain.handle("netcatty:filewatch:start", (event, args) => {
-    console.log("[FileWatcher] IPC netcatty:filewatch:start received", args);
+  ipcMain.handle("intelligent-terminal:filewatch:start", (event, args) => {
+    console.log("[FileWatcher] IPC intelligent-terminal:filewatch:start received", args);
     return startWatching(event, args);
   });
-  ipcMain.handle("netcatty:filewatch:stop", stopWatching);
-  ipcMain.handle("netcatty:filewatch:list", listWatchers);
-  ipcMain.handle("netcatty:filewatch:registerTempFile", (event, { sftpId, localPath }) => {
+  ipcMain.handle("intelligent-terminal:filewatch:stop", stopWatching);
+  ipcMain.handle("intelligent-terminal:filewatch:list", listWatchers);
+  ipcMain.handle("intelligent-terminal:filewatch:registerTempFile", (event, { sftpId, localPath }) => {
     observeOwnerSender(event?.sender);
     registerTempFile(sftpId, localPath, getOwnerId(event?.sender));
     return { success: true };
   });
-  ipcMain.handle("netcatty:filewatch:unregisterTempFile", unregisterTempFile);
-  ipcMain.handle("netcatty:filewatch:releaseOwner", (_event, payload = {}) => (
+  ipcMain.handle("intelligent-terminal:filewatch:unregisterTempFile", unregisterTempFile);
+  ipcMain.handle("intelligent-terminal:filewatch:releaseOwner", (_event, payload = {}) => (
     releaseOwnerResources(payload.webContentsId, payload.cleanupTempFiles !== false)
   ));
 }

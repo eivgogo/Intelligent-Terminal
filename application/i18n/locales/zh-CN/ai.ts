@@ -63,7 +63,7 @@ export const zhCNAiMessages: Messages = {
   'ai.codex.connectedCustomConfig': '使用 ~/.codex/config.toml 自定义 provider',
   'ai.codex.customConfigIncomplete': '检测到自定义配置（缺少环境变量）',
   'ai.codex.customConfigHint': '使用 ~/.codex/config.toml 中配置的自定义 provider "{provider}"，无需 ChatGPT 登录。',
-  'ai.codex.customConfigMissingEnvKey': '警告：环境变量 {envKey} 未在当前 shell 中设置。请 export 它（或从包含该变量的 shell 启动 netcatty），否则 Codex 无法鉴权。',
+  'ai.codex.customConfigMissingEnvKey': '警告：环境变量 {envKey} 未在当前 shell 中设置。请 export 它（或从包含该变量的 shell 启动 intelligent-terminal），否则 Codex 无法鉴权。',
   'ai.codex.notConnected': '未连接',
   'ai.codex.statusUnknown': '状态未知',
   'ai.codex.path': '路径：',
@@ -233,6 +233,18 @@ export const zhCNAiMessages: Messages = {
   'ai.grok.runtime.streamingJson.hint':
     '当前为 headless streaming-json（grok -p --output-format streaming-json）。MCP 通过项目 .grok/config.toml 注入。',
 
+  // AI Pi (pi coding agent)
+  'ai.pi.title': 'Pi',
+  'ai.pi.description': 'Pi 编程 Agent CLI（@earendil-works/pi-coding-agent）。先执行 `pi auth login <provider>` 登录，或导出对应 provider 的 API Key，即可作为外部 Agent 使用。',
+  'ai.pi.detecting': '检测中...',
+  'ai.pi.detected': '已检测到',
+  'ai.pi.notFound': '未找到',
+  'ai.pi.path': '路径：',
+  'ai.pi.notFoundHint': '在 PATH 中未找到 pi。可用 `npm install -g @earendil-works/pi-coding-agent` 安装，或在下方指定可执行文件路径。',
+  'ai.pi.customPathPlaceholder': '例如 ~/.local/bin/pi',
+  'ai.pi.check': '检查',
+  'ai.pi.resetPath': '重置',
+
   // AI Default Agent
   'ai.defaultAgent': '默认 Agent',
   'ai.defaultAgent.description': '创建新 AI 会话时使用的 Agent',
@@ -296,7 +308,7 @@ export const zhCNAiMessages: Messages = {
   'ai.externalMcp.installCodex': '请先单独安装 Codex，然后点击刷新。',
   'ai.externalMcp.installClaude': '请先单独安装 Claude Code，然后点击刷新。',
   'ai.externalMcp.installGrok': '请先单独安装 Grok CLI，然后点击刷新。',
-  'ai.externalMcp.conflict.description': '已存在指向其他位置的 netcatty-external 条目，请手动删除或修改。',
+  'ai.externalMcp.conflict.description': '已存在指向其他位置的 intelligent-terminal-external 条目，请手动删除或修改。',
   'ai.externalMcp.enableForLauncher': '请先启用对外 MCP，以获取可用的 launcher 路径。',
   'ai.externalMcp.cursor.title': 'Cursor / 其他客户端',
   'ai.externalMcp.cursor.description': '合并到 MCP 配置文件（例如 ~/.cursor/mcp.json）。若已有其他服务器，请勿整文件覆盖。',

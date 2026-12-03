@@ -64,7 +64,7 @@ function fixture(options = {}) {
     registerView() {
       return {
         token: "view-token",
-        url: "netcatty-plugin://view-token/package/view.html",
+        url: "intelligent-terminal-plugin://view-token/package/view.html",
         dispose() {
           disposals.push("view");
           if (options.disposeViewThrows) throw new Error("view cleanup failed");
@@ -180,7 +180,7 @@ test("custom views use an ephemeral sandbox and deny direct browser capabilities
     session: value.sessions[0],
     preload: "/runtime/viewPreload.cjs",
   });
-  assert.match(value.sessions[0].partition, /^netcatty-plugin-view-/u);
+  assert.match(value.sessions[0].partition, /^intelligent-terminal-plugin-view-/u);
   assert.deepEqual(value.sessions[0].options, { cache: false });
   assert.equal(value.sessions[0].permissions.check(), false);
   assert.equal(value.sessions[0].permissions.device(), false);
@@ -188,7 +188,7 @@ test("custom views use an ephemeral sandbox and deny direct browser capabilities
   value.sessions[0].permissions.request(null, "camera", (decision) => { permissionDecision = decision; });
   assert.equal(permissionDecision, false);
   let allowed;
-  value.sessions[0].beforeRequest({ url: "netcatty-plugin://view-token/package/view.js" }, (decision) => { allowed = decision; });
+  value.sessions[0].beforeRequest({ url: "intelligent-terminal-plugin://view-token/package/view.js" }, (decision) => { allowed = decision; });
   assert.deepEqual(allowed, { cancel: false });
   value.sessions[0].beforeRequest({ url: "https://example.com/track" }, (decision) => { allowed = decision; });
   assert.deepEqual(allowed, { cancel: true });
@@ -207,12 +207,12 @@ test("custom views use an ephemeral sandbox and deny direct browser capabilities
     themeTokens: { "--background": "220 10% 10%" },
   };
   value.host.setEnvironment(environment);
-  assert.deepEqual(await value.ipcHandlers.get("netcatty-plugin-view:get-environment")(
+  assert.deepEqual(await value.ipcHandlers.get("intelligent-terminal-plugin-view:get-environment")(
     { sender: contentsView.webContents },
   ), environment);
   value.host.setVisible("view-1", false, sender);
   assert.equal(contentsView.visible, false);
-  assert.deepEqual(await value.ipcHandlers.get("netcatty-plugin-view:execute-command")(
+  assert.deepEqual(await value.ipcHandlers.get("intelligent-terminal-plugin-view:execute-command")(
     { sender: contentsView.webContents },
     { command: "com.example.view.run", args: { selected: 1 } },
   ), {
@@ -221,7 +221,7 @@ test("custom views use an ephemeral sandbox and deny direct browser capabilities
     invocation: {
       source: "view",
       callerPluginId: "com.example.view",
-      context: { "netcatty.view": "com.example.view.panel" },
+      context: { "intelligent-terminal.view": "com.example.view.panel" },
     },
   });
 

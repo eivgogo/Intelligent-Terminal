@@ -1,5 +1,5 @@
 /**
- * Netcatty Electron Main Process
+ * Intelligent Terminal Electron Main Process
  * 
  * This is the main entry point for the Electron application.
  * All major functionality has been extracted into separate bridge modules:
@@ -208,14 +208,14 @@ const { queryDirtyEditors } = require("./bridges/dirtyEditorGuard.cjs");
 
 // GPU settings
 // NOTE: Do not disable Chromium sandbox by default.
-// If you need to debug with sandbox disabled, set NETCATTY_NO_SANDBOX=1.
-if (process.env.NETCATTY_NO_SANDBOX === "1") {
+// If you need to debug with sandbox disabled, set INTELLIGENT_TERMINAL_NO_SANDBOX=1.
+if (process.env.INTELLIGENT_TERMINAL_NO_SANDBOX === "1") {
   app.commandLine.appendSwitch("no-sandbox");
 }
 // Avoid Chromium spare renderers that inflate baseline memory for little gain.
 app.commandLine.appendSwitch("disable-features", "SpareRendererForSitePerProcess");
-// Aggressive GPU enablement can break some environments; opt out with NETCATTY_COMPAT_GPU=1.
-if (process.env.NETCATTY_COMPAT_GPU !== "1") {
+// Aggressive GPU enablement can break some environments; opt out with INTELLIGENT_TERMINAL_COMPAT_GPU=1.
+if (process.env.INTELLIGENT_TERMINAL_COMPAT_GPU !== "1") {
   // Force hardware acceleration even on blocklisted GPUs (macs sometimes fall back to software)
   app.commandLine.appendSwitch("ignore-gpu-blocklist");
   app.commandLine.appendSwitch("ignore-gpu-blacklist"); // Some Chromium builds use this alias; keep both for safety
@@ -463,10 +463,12 @@ function getAppLockReopenWindows() {
 // Shared state
 const sessions = new Map();
 const sftpClients = new Map();
-const keyRoot = path.join(os.homedir(), ".netcatty", "keys");
+// Move a pre-rename `~/.netcatty` folder before anything reads from it.
+require("./legacyStateMigration.cjs").migrateLegacyHomeStateDir();
+const keyRoot = path.join(os.homedir(), ".intelligent-terminal", "keys");
 const APP_LOCK_SETTINGS_FILE = "app-lock-settings.json";
 let cloudSyncSessionPassword = null;
-const CLOUD_SYNC_PASSWORD_FILE = "netcatty_cloud_sync_master_password_v1";
+const CLOUD_SYNC_PASSWORD_FILE = "intelligent_terminal_cloud_sync_master_password_v1";
 let appLockSettingsStore = null;
 const appLockRuntimeBridge = createAppLockRuntimeBridge();
 let appLockController = null;
@@ -733,7 +735,7 @@ function queueResolvedOpenTerminalPaths(paths) {
   }
 }
 
-ipcMain?.handle?.("netcatty:deepLink:ssh:setEnabled", async (_event, payload) => {
+ipcMain?.handle?.("intelligent-terminal:deepLink:ssh:setEnabled", async (_event, payload) => {
   const enabled = payload?.enabled !== false;
   const result = updateSshDeepLinkEnabledPreference({
     currentEnabled: sshDeepLinkEnabled,
@@ -750,7 +752,7 @@ ipcMain?.handle?.("netcatty:deepLink:ssh:setEnabled", async (_event, payload) =>
   return result;
 });
 
-ipcMain?.handle?.("netcatty:deepLink:ssh:getEnabled", async () => sshDeepLinkEnabled);
+ipcMain?.handle?.("intelligent-terminal:deepLink:ssh:getEnabled", async () => sshDeepLinkEnabled);
 
 function queueJmsDeepLink(rawUrl) {
   if (!jmsDeepLinkEnabled) return;
@@ -761,7 +763,7 @@ function queueJmsDeepLink(rawUrl) {
   }
 }
 
-ipcMain?.handle?.("netcatty:deepLink:jms:setEnabled", async (_event, payload) => {
+ipcMain?.handle?.("intelligent-terminal:deepLink:jms:setEnabled", async (_event, payload) => {
   const enabled = payload?.enabled !== false;
   const result = updateJmsDeepLinkEnabledPreference({
     currentEnabled: jmsDeepLinkEnabled,
@@ -777,9 +779,9 @@ ipcMain?.handle?.("netcatty:deepLink:jms:setEnabled", async (_event, payload) =>
   return result;
 });
 
-ipcMain?.handle?.("netcatty:deepLink:jms:getEnabled", async () => jmsDeepLinkEnabled);
+ipcMain?.handle?.("intelligent-terminal:deepLink:jms:getEnabled", async () => jmsDeepLinkEnabled);
 
-ipcMain?.handle?.("netcatty:explorerContextMenu:setEnabled", async (_event, payload) => {
+ipcMain?.handle?.("intelligent-terminal:explorerContextMenu:setEnabled", async (_event, payload) => {
   const enabled = payload?.enabled !== false;
   const launchSpec = resolveExplorerContextMenuLaunchSpec();
   const result = updateExplorerContextMenuEnabledPreference({
@@ -801,7 +803,7 @@ ipcMain?.handle?.("netcatty:explorerContextMenu:setEnabled", async (_event, payl
   return result;
 });
 
-ipcMain?.handle?.("netcatty:explorerContextMenu:getEnabled", async () => ({
+ipcMain?.handle?.("intelligent-terminal:explorerContextMenu:getEnabled", async () => ({
   enabled: explorerContextMenuEnabled,
   supported: process.platform === "win32",
 }));
@@ -1105,7 +1107,7 @@ async function drainColdStartLaunchIntents() {
 function notifyColdStartIntentsSettled(win) {
   try {
     if (!win || win.isDestroyed?.()) return;
-    win.webContents?.send?.("netcatty:startup:coldStartIntentsSettled");
+    win.webContents?.send?.("intelligent-terminal:startup:coldStartIntentsSettled");
   } catch (err) {
     console.warn("[Main] Failed to notify cold-start intents settled:", err);
   }
@@ -1294,7 +1296,7 @@ if (!gotLock) {
     });
     explorerContextMenuEnabled = initialExplorerContextMenuPreference.enabled === true;
 
-    // Spellcheck dictionaries/workers are unused in Netcatty and cost memory.
+    // Spellcheck dictionaries/workers are unused in Intelligent Terminal and cost memory.
     try {
       session?.defaultSession?.setSpellCheckerEnabled?.(false);
     } catch {
@@ -1312,8 +1314,8 @@ if (!gotLock) {
         // app:// is registered as a standard scheme in Chromium
         // (registerSchemesAsPrivileged above) but Node's WHATWG URL parser
         // doesn't include it in its special-scheme list, so
-        // `new URL('app://netcatty/...').origin` returns the string "null"
-        // — matching against an `app://netcatty` origin string would
+        // `new URL('app://intelligent-terminal/...').origin` returns the string "null"
+        // — matching against an `app://intelligent-terminal` origin string would
         // therefore fail in packaged builds. Match by protocol + host
         // instead, and only fall back to .origin for HTTP-family URLs
         // (the dev server).
@@ -1330,7 +1332,7 @@ if (!gotLock) {
           try {
             const parsed = new URL(String(rawUrl));
             if (parsed.protocol === "app:") {
-              return parsed.host === "netcatty";
+              return parsed.host === "intelligent-terminal";
             }
             return allowedHttpOrigins.has(parsed.origin);
           } catch {
@@ -1429,8 +1431,8 @@ if (!gotLock) {
       getAutoUpdateBridge().startAutoCheck(5000);
 
       // Settings prewarm is opt-in: a hidden BrowserWindow holds a full renderer.
-      // Enable with NETCATTY_PREWARM_SETTINGS=1 (delayed so first paint is undisturbed).
-      if (process.env.NETCATTY_PREWARM_SETTINGS === "1") {
+      // Enable with INTELLIGENT_TERMINAL_PREWARM_SETTINGS=1 (delayed so first paint is undisturbed).
+      if (process.env.INTELLIGENT_TERMINAL_PREWARM_SETTINGS === "1") {
         setTimeout(() => {
           getWindowManager().prewarmSettingsWindow(electronModule, {
             preload,

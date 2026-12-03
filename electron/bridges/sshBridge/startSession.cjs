@@ -32,7 +32,7 @@ const SSH_AUTH_READY_TIMEOUT_MS = 120000;
 const MAX_SSH_CONNECTION_TIMEOUT_MS = 3600000;
 
 /**
- * Fan out netcatty:exit to the primary contents plus any attach-home owner
+ * Fan out intelligent-terminal:exit to the primary contents plus any attach-home owner
  * (AI observe popup rebind) so neither side is left stale.
  */
 function safeSendSessionExit(ctx, primaryContents, sessionId, payload) {
@@ -42,7 +42,7 @@ function safeSendSessionExit(ctx, primaryContents, sessionId, payload) {
     if (!contents || typeof contents.id !== "number" || seen.has(contents.id)) return;
     seen.add(contents.id);
     try {
-      safeSend(contents, "netcatty:exit", payload);
+      safeSend(contents, "intelligent-terminal:exit", payload);
     } catch {
       // ignore destroyed renderers
     }
@@ -317,7 +317,7 @@ function createStartSessionApi(ctx) {
       const claim = claimSessionSlot(sessions, sessionId, session, options.bootEpoch);
       if (!claim.ok) {
         const supersededError = new Error("Connection superseded by a newer reconnect");
-        supersededError.code = "NETCATTY_BOOT_SUPERSEDED";
+        supersededError.code = "INTELLIGENT_TERMINAL_BOOT_SUPERSEDED";
         try { stream?.close?.(); } catch { /* ignore */ }
         try { if (!isReused) conn?.end?.(); } catch { /* ignore */ }
         throw supersededError;
@@ -461,7 +461,7 @@ function createStartSessionApi(ctx) {
               clearTimeout(timer);
               resolve({ action: payload.action, applyToRest: !!payload.applyToRest });
             });
-            safeSend(getCurrentSessionWebContents(), "netcatty:zmodem:overwrite-request", {
+            safeSend(getCurrentSessionWebContents(), "intelligent-terminal:zmodem:overwrite-request", {
               sessionId, requestId, filename,
             });
           });
@@ -688,7 +688,7 @@ function createStartSessionApi(ctx) {
 
       const sendProgress = (status, error) => {
         if (!sender.isDestroyed()) {
-          sender.send("netcatty:chain:progress", {
+          sender.send("intelligent-terminal:chain:progress", {
             sessionId, hop: 1, total: 1, label: options.hostname, status, error,
           });
         }
@@ -1072,11 +1072,11 @@ function createStartSessionApi(ctx) {
       const sessionId = options.sessionId || randomUUID();
       const sender = event.sender;
       const log = createSshDiagnosticLogger(
-        !!options.sshDebugLogEnabled || process.env.NETCATTY_SSH_DEBUG === "1",
+        !!options.sshDebugLogEnabled || process.env.INTELLIGENT_TERMINAL_SSH_DEBUG === "1",
       );
       const sendConnectionReuseFallback = () => {
         if (!sender.isDestroyed()) {
-          sender.send("netcatty:connection-reuse:fallback", {
+          sender.send("intelligent-terminal:connection-reuse:fallback", {
             sessionId,
             sourceSessionId: options.sourceSessionId,
           });
@@ -1236,7 +1236,7 @@ function createStartSessionApi(ctx) {
 
       const sendProgress = (hop, total, label, status, error) => {
         if (!sender.isDestroyed()) {
-          sender.send("netcatty:chain:progress", { sessionId, hop, total, label, status, error });
+          sender.send("intelligent-terminal:chain:progress", { sessionId, hop, total, label, status, error });
         }
       };
 
@@ -1392,7 +1392,7 @@ function createStartSessionApi(ctx) {
         }
 
         if (hasCertificate) {
-          authAgent = new NetcattyAgent({
+          authAgent = new IntelligentTerminalAgent({
             mode: "certificate",
             webContents: event.sender,
             meta: {
@@ -1806,7 +1806,7 @@ function createStartSessionApi(ctx) {
                       password: connectOpts.password,
                     });
                   } else if (matchingMethod.type === "agent") {
-                    const agentType = typeof matchingMethod.agent === "string" ? "path" : "NetcattyAgent";
+                    const agentType = typeof matchingMethod.agent === "string" ? "path" : "IntelligentTerminalAgent";
                     log("Trying agent auth (partial success)", { id: matchingMethod.id, agentType });
                     return matchingMethod.agent === connectOpts.agent
                       ? callback("agent")
@@ -1853,7 +1853,7 @@ function createStartSessionApi(ctx) {
 
                 if (method.type === "agent") {
                   // Only log safe identifier, not the full agent object which may contain private keys
-                  const agentType = typeof method.agent === "string" ? "path" : "NetcattyAgent";
+                  const agentType = typeof method.agent === "string" ? "path" : "IntelligentTerminalAgent";
                   log("Trying agent auth", { id: method.id, agentType });
                   sendProgress(totalHops, totalHops, options.hostname, 'auth-attempt', 'SSH agent');
                   return method.agent === connectOpts.agent
@@ -2172,7 +2172,7 @@ function createStartSessionApi(ctx) {
             // session was already established (resolved), we still need to notify
             // the renderer about transport errors so the session shows as failed
             // rather than silently closing.
-            // Don't send netcatty:exit here — the stream close handler will flush
+            // Don't send intelligent-terminal:exit here — the stream close handler will flush
             // any buffered data first and then send exit with this error info.
             if (settled) {
               console.warn(`${logPrefix} ${options.hostname} post-settle error:`, err.message);
@@ -2228,7 +2228,7 @@ function createStartSessionApi(ctx) {
                 code: err.code,
                 level: err.level,
               });
-              safeSend(contents, "netcatty:auth:failed", {
+              safeSend(contents, "intelligent-terminal:auth:failed", {
                 sessionId,
                 error: err.message,
                 hostname: options.hostname

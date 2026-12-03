@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  probeClaudeAuth, probeCopilotAuth, probeCodexAuth, probeCodebuddyAuth, probeCursorCliAuth, probeGrokAuth,
+  probeClaudeAuth, probeCopilotAuth, probeCodexAuth, probeCodebuddyAuth, probeCursorCliAuth, probeGrokAuth, probePiAuth,
   parseCursorStatusJson, resolveCursorCliSpawnSpec,
 } = require("./agentAuthProbes.cjs");
 const { prepareCommandForSpawn } = require("../ai/shellUtils.cjs");
@@ -241,6 +241,49 @@ test("probeGrokAuth: nothing -> not authenticated", () => {
     homeDir: "/home/user",
     fileExists: () => false,
   });
+  assert.equal(r.authenticated, false);
+  assert.equal(r.authSource, null);
+});
+
+// ── Pi ──
+test("probePiAuth: provider key in env -> authenticated env", () => {
+  const r = probePiAuth({
+    env: { OPENAI_API_KEY: "sk-test" },
+    fileExists: () => false,
+    homeDir: "/home/user",
+  });
+  assert.equal(r.authenticated, true);
+  assert.equal(r.authSource, "env");
+});
+
+test("probePiAuth: auth.json fallback -> authenticated auth-file", () => {
+  const path = require("node:path");
+  const homeDir = path.join("home", "user");
+  const authPath = path.join(homeDir, ".pi", "agent", "auth.json");
+  const r = probePiAuth({
+    env: {},
+    homeDir,
+    fileExists: (p) => p === authPath,
+  });
+  assert.equal(r.authenticated, true);
+  assert.equal(r.authSource, "auth-file");
+});
+
+test("probePiAuth: PI_CODING_AGENT_DIR moves the auth file lookup", () => {
+  const path = require("node:path");
+  const dir = path.join("/custom", "pi-agent");
+  const authPath = path.join(dir, "auth.json");
+  const r = probePiAuth({
+    env: { PI_CODING_AGENT_DIR: dir },
+    homeDir: "/home/user",
+    fileExists: (p) => p === authPath,
+  });
+  assert.equal(r.authenticated, true);
+  assert.equal(r.authSource, "auth-file");
+});
+
+test("probePiAuth: nothing -> not authenticated", () => {
+  const r = probePiAuth({ env: {}, homeDir: "/home/user", fileExists: () => false });
   assert.equal(r.authenticated, false);
   assert.equal(r.authSource, null);
 });

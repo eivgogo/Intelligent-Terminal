@@ -246,7 +246,7 @@ test("Pageant validation destroys a stream delivered after timeout", async () =>
 });
 
 test("Cygwin agent validation closes a stalled negotiation socket", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cygwin-agent-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cygwin-agent-"));
   const descriptorPath = path.join(dir, "agent.socket");
   const server = net.createServer();
   let acceptedSocket = null;
@@ -327,7 +327,7 @@ test("Cygwin validation converts POSIX-style descriptor paths", async () => {
 });
 
 test("Cygwin agent validation completes the two-stage handshake", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cygwin-agent-ok-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cygwin-agent-ok-"));
   const descriptorPath = path.join(dir, "agent.socket");
   const server = net.createServer();
   let connectionIndex = 0;
@@ -384,7 +384,7 @@ test("Cygwin agent validation completes the two-stage handshake", async (t) => {
 });
 
 test("Unix agent availability requires a working agent protocol response", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-agent-socket-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-agent-socket-"));
   const socketPath = path.join(dir, "agent.sock");
   const server = net.createServer();
   await new Promise((resolve, reject) => {
@@ -407,7 +407,7 @@ test("Unix agent availability requires a working agent protocol response", async
 });
 
 test("Unix agent protocol probe closes a connection that never responds", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-agent-hung-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-agent-hung-"));
   const socketPath = path.join(dir, "agent.sock");
   const server = net.createServer();
   let acceptedSocket = null;
@@ -444,7 +444,7 @@ test("Unix agent protocol probe closes a connection that never responds", async 
 });
 
 test("Unix agent identity probe reads the advertised identity count", async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-agent-identities-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-agent-identities-"));
   const socketPath = path.join(dir, "agent.sock");
   const server = net.createServer((socket) => {
     socket.once("data", () => {

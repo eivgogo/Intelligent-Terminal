@@ -40,10 +40,10 @@ test("buildCodebuddyQueryOptions wires SDK options in isolated mode", () => {
     abortController: ac,
     resume: "sess-1",
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "/abs/electron",
       args: ["/abs/server.cjs"],
-      env: [{ name: "NETCATTY_MCP_PORT", value: "1" }],
+      env: [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "1" }],
     }],
   });
 
@@ -60,11 +60,11 @@ test("buildCodebuddyQueryOptions wires SDK options in isolated mode", () => {
   assert.equal(opts.resume, "sess-1");
   assert.deepEqual(opts.tools, []);
   // allowedTools must stay unset in mcp mode: tools:[] disables built-ins, while
-  // allowedTools:[] would prevent injected Netcatty MCP tools from running.
+  // allowedTools:[] would prevent injected Intelligent Terminal MCP tools from running.
   assert.ok(!("allowedTools" in opts));
   assert.ok(opts.disallowedTools.includes("AskUserQuestion"));
-  assert.equal(opts.mcpServers["netcatty-remote-hosts"].type, "stdio");
-  assert.deepEqual(opts.mcpServers["netcatty-remote-hosts"].env, { NETCATTY_MCP_PORT: "1" });
+  assert.equal(opts.mcpServers["intelligent-terminal-remote-hosts"].type, "stdio");
+  assert.deepEqual(opts.mcpServers["intelligent-terminal-remote-hosts"].env, { INTELLIGENT_TERMINAL_MCP_PORT: "1" });
 });
 
 test("built-in tools are mode-aware", () => {
@@ -491,7 +491,7 @@ test("buildCodebuddyQueryOptions passes SDK 0.3.230 options", () => {
 test("buildCodebuddyQueryOptions does not set maxThinkingTokens (deprecated removed)", () => {
   const opts = buildCodebuddyQueryOptions({
     cwd: "/tmp",
-    env: { NETCATTY_CODEBUDDY_THINKING: "enabled:8000" },
+    env: { INTELLIGENT_TERMINAL_CODEBUDDY_THINKING: "enabled:8000" },
   });
   assert.deepEqual(opts.thinking, { type: "enabled", budgetTokens: 8000 });
   assert.ok(!("maxThinkingTokens" in opts));
@@ -583,12 +583,12 @@ test("buildCodebuddyHooks returns hook matchers that emit events", async () => {
   assert.equal(events[0].ev.toolName, "Bash");
 });
 
-test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", async () => {
+test("buildCodebuddyHooks blocks non-Intelligent Terminal Bash commands in skills mode", async () => {
   const { emitter } = collector();
   emitter.emitEvent = () => {};
   const hooks = buildCodebuddyHooks(emitter, {
     toolIntegrationMode: "skills",
-    allowedCliCommandPrefix: "netcatty-tool-cli",
+    allowedCliCommandPrefix: "intelligent-terminal-tool-cli",
   });
   const preHook = hooks.PreToolUse[0].hooks[0];
 
@@ -602,8 +602,8 @@ test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", asy
       continue: true,
       decision: "block",
       reason:
-        "Only Netcatty CLI commands are allowed in Skills mode. " +
-        "Use the netcatty-tool-cli command prefix provided by the host.",
+        "Only Intelligent Terminal CLI commands are allowed in Skills mode. " +
+        "Use the intelligent-terminal-tool-cli command prefix provided by the host.",
     },
   );
   assert.deepEqual(
@@ -611,7 +611,7 @@ test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", asy
       {
         tool_name: "Bash",
         tool_input: {
-          command: "netcatty-tool-cli session --session s1 --chat-session c1 --json",
+          command: "intelligent-terminal-tool-cli session --session s1 --chat-session c1 --json",
         },
         tool_use_id: "tu-cli",
       },
@@ -625,7 +625,7 @@ test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", asy
       {
         tool_name: "Bash",
         tool_input: {
-          command: "/tmp/netcatty-tool-cli status --json",
+          command: "/tmp/intelligent-terminal-tool-cli status --json",
         },
         tool_use_id: "tu-impostor",
       },
@@ -639,7 +639,7 @@ test("buildCodebuddyHooks blocks non-Netcatty Bash commands in skills mode", asy
       {
         tool_name: "Bash",
         tool_input: {
-          command: "netcatty-tool-cli status --json",
+          command: "intelligent-terminal-tool-cli status --json",
           run_in_background: true,
         },
         tool_use_id: "tu-background",

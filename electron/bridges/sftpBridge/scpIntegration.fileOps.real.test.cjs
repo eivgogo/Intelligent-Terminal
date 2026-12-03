@@ -2,7 +2,7 @@
  * Real-host integration through fileOps entry points (list/mkdir/write/rename/delete)
  * used by UI IPC — same scpBackend under the hood, different ship surface.
  *
- * Env: NETCATTY_SCP_IT_HOST / USER / PASSWORD (same as scpIntegration.real.test.cjs)
+ * Env: INTELLIGENT_TERMINAL_SCP_IT_HOST / USER / PASSWORD (same as scpIntegration.real.test.cjs)
  */
 
 "use strict";
@@ -17,12 +17,12 @@ const { Client: SSHClient } = require("ssh2");
 const { createScpBackend, createSshExecAdapters } = require("./scpBackend.cjs");
 const { createFileOpsApi } = require("./fileOps.cjs");
 
-const HOST = process.env.NETCATTY_SCP_IT_HOST || "";
-const USER = process.env.NETCATTY_SCP_IT_USER || "root";
-const PASSWORD = process.env.NETCATTY_SCP_IT_PASSWORD || "";
-const PORT = Number(process.env.NETCATTY_SCP_IT_PORT || 22);
-const ENABLED = process.env.NETCATTY_SCP_IT === "1" || (HOST && PASSWORD);
-const remotePrefix = `/tmp/netcatty-scp-fileops-it-${Date.now()}-${process.pid}`;
+const HOST = process.env.INTELLIGENT_TERMINAL_SCP_IT_HOST || "";
+const USER = process.env.INTELLIGENT_TERMINAL_SCP_IT_USER || "root";
+const PASSWORD = process.env.INTELLIGENT_TERMINAL_SCP_IT_PASSWORD || "";
+const PORT = Number(process.env.INTELLIGENT_TERMINAL_SCP_IT_PORT || 22);
+const ENABLED = process.env.INTELLIGENT_TERMINAL_SCP_IT === "1" || (HOST && PASSWORD);
+const remotePrefix = `/tmp/intelligent-terminal-scp-fileops-it-${Date.now()}-${process.pid}`;
 
 function connectSsh() {
   return new Promise((resolve, reject) => {
@@ -59,15 +59,15 @@ suite("real SCP via fileOps IPC surface", () => {
   const sftpId = "scp-it-fileops-1";
 
   before(async () => {
-    localTmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-scp-fileops-"));
+    localTmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-scp-fileops-"));
     ssh = await connectSsh();
     const backend = createScpBackend(createSshExecAdapters(ssh));
     sftpClients = new Map();
     sftpClients.set(sftpId, {
       client: ssh,
       sftp: null,
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
       async end() {},
     });
     api = createFileOpsApi({
@@ -158,6 +158,6 @@ suite("real SCP via fileOps IPC surface", () => {
 
 if (!ENABLED) {
   describe("real SCP fileOps (skipped)", () => {
-    it("needs NETCATTY_SCP_IT_* env", () => { assert.ok(true); });
+    it("needs INTELLIGENT_TERMINAL_SCP_IT_* env", () => { assert.ok(true); });
   });
 }

@@ -56,7 +56,7 @@ test("showSystemNotification focuses the sender window and session on click", ()
   assert.equal(win.restored, true);
   assert.equal(win.shown, true);
   assert.equal(win.focused, true);
-  assert.deepEqual(sent, [["netcatty:tray:focusSession", "session-1"]]);
+  assert.deepEqual(sent, [["intelligent-terminal:tray:focusSession", "session-1"]]);
 });
 
 test("showSystemNotification reports unsupported platforms", () => {
@@ -89,7 +89,7 @@ test("registerSystemNotificationHandlers exposes the IPC channel", async () => {
     BrowserWindow: { fromWebContents: () => null },
   });
 
-  const result = await handlers.get("netcatty:notification:show")(
+  const result = await handlers.get("intelligent-terminal:notification:show")(
     { sender: { isDestroyed: () => false, send() {} } },
     { title: "Codex", body: "Turn complete", sessionId: "s1" },
   );

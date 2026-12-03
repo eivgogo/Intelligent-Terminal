@@ -1,12 +1,12 @@
 import {
   type PluginManifest,
-} from "@netcatty/plugin-contract";
+} from "@intelligent-terminal/plugin-contract";
 import { satisfies, valid, validRange } from "semver";
 
 const DEFAULT_PLUGIN_API_VERSION = "0.1.0-internal";
 
 export interface PluginCompatibilityTarget {
-  readonly netcattyVersion: string;
+  readonly intelligentTerminalVersion: string;
   readonly apiVersion?: string;
   readonly features?: readonly string[];
 }
@@ -45,7 +45,7 @@ export function checkPluginCompatibility(
 ): PluginCompatibilityResult {
   const apiVersion = target.apiVersion ?? DEFAULT_PLUGIN_API_VERSION;
   const errors: string[] = [];
-  checkEngineVersion("Intelligent Terminal", target.netcattyVersion, manifest.engines.netcatty, errors);
+  checkEngineVersion("Intelligent Terminal", target.intelligentTerminalVersion, manifest.engines["intelligent-terminal"], errors);
   checkEngineVersion("plugin API", apiVersion, manifest.engines.api, errors);
 
   const supportedFeatures = new Set(target.features ?? []);

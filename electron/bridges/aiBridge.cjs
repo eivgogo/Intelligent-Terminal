@@ -27,7 +27,7 @@ const {
 const { registerProviderHandlers } = require("./aiBridge/providerHandlers.cjs"), { registerAiExecHandlers } = require("./aiBridge/aiExecHandlers.cjs"), { createAgentCliHelpers } = require("./aiBridge/agentCliHelpers.cjs");
 const { createVaultAgentBridge } = require("./aiBridge/vaultAgentBridge.cjs");
 const { registerAgentDiscoveryHandlers } = require("./aiBridge/agentDiscoveryHandlers.cjs"), { registerAgentProcessHandlers } = require("./aiBridge/agentProcessHandlers.cjs"), { registerSdkStreamHandlers } = require("./aiBridge/sdk/sdkStreamHandlers.cjs");
-const { probeClaudeAuth, probeCopilotAuth, probeCodexAuth, probeCodebuddyAuth, probeCursorCliAuth, probeGrokAuth } = require("./aiBridge/agentAuthProbes.cjs");
+const { probeClaudeAuth, probeCopilotAuth, probeCodexAuth, probeCodebuddyAuth, probeCursorCliAuth, probeGrokAuth, probePiAuth } = require("./aiBridge/agentAuthProbes.cjs");
 
 // ── Extracted modules ──
 const {
@@ -78,13 +78,13 @@ const {
   setCodexValidationCache,
 } = require("./ai/codexHelpers.cjs");
 
-const DEBUG_MCP = process.env.NETCATTY_MCP_DEBUG === "1";
-const NETCATTY_TOOL_SKILL_PATH = toUnpackedAsarPath(
-  path.resolve(__dirname, "../../skills/netcatty-tool-cli/SKILL.md"),
+const DEBUG_MCP = process.env.INTELLIGENT_TERMINAL_MCP_DEBUG === "1";
+const INTELLIGENT_TERMINAL_TOOL_SKILL_PATH = toUnpackedAsarPath(
+  path.resolve(__dirname, "../../skills/intelligent-terminal-tool-cli/SKILL.md"),
 );
-const NETCATTY_TOOL_LAUNCHER_PATH = getCliLauncherPath();
-const NETCATTY_TOOL_CLI_PATH = toUnpackedAsarPath(
-  path.resolve(__dirname, "../cli/netcatty-tool-cli.cjs"),
+const INTELLIGENT_TERMINAL_TOOL_LAUNCHER_PATH = getCliLauncherPath();
+const INTELLIGENT_TERMINAL_TOOL_CLI_PATH = toUnpackedAsarPath(
+  path.resolve(__dirname, "../cli/intelligent-terminal-tool-cli.cjs"),
 );
 
 function debugMcpLog(...args) {
@@ -108,22 +108,22 @@ async function ensureSkillsCliHost() {
 }
 
 function getSkillsCliInvocation() {
-  if (existsSync(NETCATTY_TOOL_LAUNCHER_PATH)) {
+  if (existsSync(INTELLIGENT_TERMINAL_TOOL_LAUNCHER_PATH)) {
     return {
-      commandPrefix: `"${NETCATTY_TOOL_LAUNCHER_PATH}"`,
-      launcherPath: NETCATTY_TOOL_LAUNCHER_PATH,
+      commandPrefix: `"${INTELLIGENT_TERMINAL_TOOL_LAUNCHER_PATH}"`,
+      launcherPath: INTELLIGENT_TERMINAL_TOOL_LAUNCHER_PATH,
       usesLauncher: true,
     };
   }
-  if (existsSync(NETCATTY_TOOL_CLI_PATH)) {
+  if (existsSync(INTELLIGENT_TERMINAL_TOOL_CLI_PATH)) {
     return {
-      commandPrefix: `node "${NETCATTY_TOOL_CLI_PATH}"`,
+      commandPrefix: `node "${INTELLIGENT_TERMINAL_TOOL_CLI_PATH}"`,
       launcherPath: null,
       usesLauncher: false,
     };
   }
   return {
-    commandPrefix: "netcatty-tool-cli",
+    commandPrefix: "intelligent-terminal-tool-cli",
     launcherPath: null,
     usesLauncher: false,
   };
@@ -133,8 +133,8 @@ function buildExternalAgentSystemContext({ mode, chatSessionId, defaultTargetSes
   const userSkillsPreamble = userSkillsContext ? `${userSkillsContext}\n\n` : "";
   if (mode === "skills") {
     const { commandPrefix: cliCommandPrefix, launcherPath, usesLauncher } = getSkillsCliInvocation();
-    const skillHint = existsSync(NETCATTY_TOOL_SKILL_PATH)
-      ? `The local Intelligent Terminal skill file is "${NETCATTY_TOOL_SKILL_PATH}". You do not need to read it for routine read-only requests if the host instructions here are sufficient. Only open it when the task is unusual, multi-step, or you are unsure about the workflow. `
+    const skillHint = existsSync(INTELLIGENT_TERMINAL_TOOL_SKILL_PATH)
+      ? `The local Intelligent Terminal skill file is "${INTELLIGENT_TERMINAL_TOOL_SKILL_PATH}". You do not need to read it for routine read-only requests if the host instructions here are sufficient. Only open it when the task is unusual, multi-step, or you are unsure about the workflow. `
       : "";
     const cliHint = usesLauncher
       ? (
@@ -144,7 +144,7 @@ function buildExternalAgentSystemContext({ mode, chatSessionId, defaultTargetSes
           ? `If your execution surface supports argv-style execution, use that launcher path as the executable and pass subcommands/flags as separate arguments. If you need a literal shell command line, invoke it as \`${cliCommandPrefix}\`. `
           : `The literal shell command prefix is \`${cliCommandPrefix}\`. `)
       )
-      : existsSync(NETCATTY_TOOL_CLI_PATH)
+      : existsSync(INTELLIGENT_TERMINAL_TOOL_CLI_PATH)
         ? `For this chat session, the exact Intelligent Terminal CLI command prefix is \`${cliCommandPrefix}\`.`
         : "Use the exact Intelligent Terminal CLI command prefix provided by the host application for this chat session. ";
     const scopeHint = chatSessionId
@@ -174,7 +174,7 @@ function buildExternalAgentSystemContext({ mode, chatSessionId, defaultTargetSes
       `${cliHint}` +
       `${scopeHint}` +
       `${defaultTargetHint}` +
-      `Use Skills + CLI instead of the "netcatty-remote-hosts" MCP server for Intelligent Terminal session access. ` +
+      `Use Skills + CLI instead of the "intelligent-terminal-remote-hosts" MCP server for Intelligent Terminal session access. ` +
       `Use the local shell only to invoke Intelligent Terminal CLI commands. Do not use local shell or filesystem tools for unrelated local-machine work. ` +
       `For files explicitly attached by the user, call \`${cliCommandPrefix} attachment list --json${chatSessionId ? ` --chat-session ${chatSessionId}` : ""}\`, then read the selected file with \`${cliCommandPrefix} attachment read --filename <filename> --json${chatSessionId ? ` --chat-session ${chatSessionId}` : ""}\`. ` +
       `First classify the task: remote command execution tasks go through \`exec\`, while remote file or directory tasks go through \`sftp\`. If the user explicitly says to avoid shell or \`exec\`, do not use \`exec\`. Treat \`exec\` as the short-command path only: use it only for commands expected to finish within about 60 seconds. For builds, scans, watch mode, tail-following, ping, or anything likely to exceed that budget or stream output for an extended period, do not use plain \`exec\`; use the long-running job commands instead. ` +
@@ -201,7 +201,7 @@ function buildExternalAgentSystemContext({ mode, chatSessionId, defaultTargetSes
   return appendVaultAgentGuidance(
     `${userSkillsPreamble}` +
     `[Context: You are inside Intelligent Terminal, a multi-session terminal manager. ` +
-    `Use the "netcatty-remote-hosts" MCP tools to operate only on the terminal sessions exposed by Intelligent Terminal. ` +
+    `Use the "intelligent-terminal-remote-hosts" MCP tools to operate only on the terminal sessions exposed by Intelligent Terminal. ` +
     `For local files explicitly attached by the user, use the list_attachments and read_attachment tools. Do not use local shell or local filesystem tools for unrelated local-machine work. ` +
     `Those sessions may be remote hosts, a local terminal, or Mosh-backed shells. ` +
     `Call get_environment first to discover available sessions and their IDs. ` +
@@ -651,7 +651,7 @@ async function streamRequest(url, options, event, requestId, skipTLS) {
       reject(error);
     };
     const sendStreamError = (error) => {
-      safeSend(event.sender, "netcatty:ai:stream:error", {
+      safeSend(event.sender, "intelligent-terminal:ai:stream:error", {
         requestId,
         error: error?.message || String(error),
       });
@@ -734,7 +734,7 @@ async function streamRequest(url, options, event, requestId, skipTLS) {
             } catch {
               if (errorBody.trim()) errorDetail = errorBody.slice(0, 500);
             }
-            safeSend(event.sender, "netcatty:ai:stream:error", {
+            safeSend(event.sender, "intelligent-terminal:ai:stream:error", {
               requestId,
               error: `HTTP ${statusCode}: ${errorDetail}`,
             });
@@ -771,7 +771,7 @@ async function streamRequest(url, options, event, requestId, skipTLS) {
             searchFrom = consumedUntil;
             const payload = extractSseDataPayload(line);
             if (payload != null) {
-              safeSend(event.sender, "netcatty:ai:stream:data", {
+              safeSend(event.sender, "intelligent-terminal:ai:stream:data", {
                 requestId,
                 data: payload,
               });
@@ -785,12 +785,12 @@ async function streamRequest(url, options, event, requestId, skipTLS) {
           // Flush any remaining buffer
           const trailingPayload = extractSseDataPayload(buffer);
           if (trailingPayload != null) {
-            safeSend(event.sender, "netcatty:ai:stream:data", {
+            safeSend(event.sender, "intelligent-terminal:ai:stream:data", {
               requestId,
               data: trailingPayload,
             });
           }
-          safeSend(event.sender, "netcatty:ai:stream:end", { requestId });
+          safeSend(event.sender, "intelligent-terminal:ai:stream:end", { requestId });
           streamFinished = true;
           finishLifecycle();
           controller.signal.removeEventListener("abort", onAbort);
@@ -861,6 +861,7 @@ function createHandlerContext(ipcMain) {
     probeCodebuddyAuth,
     probeCursorCliAuth,
     probeGrokAuth,
+    probePiAuth,
     isPlausibleCliVersionOutput,
     getShellEnv,
     getFreshIdlePrompt,
@@ -889,9 +890,9 @@ function createHandlerContext(ipcMain) {
     getCodexValidationCache,
     setCodexValidationCache,
     DEBUG_MCP,
-    NETCATTY_TOOL_SKILL_PATH,
-    NETCATTY_TOOL_LAUNCHER_PATH,
-    NETCATTY_TOOL_CLI_PATH,
+    INTELLIGENT_TERMINAL_TOOL_SKILL_PATH,
+    INTELLIGENT_TERMINAL_TOOL_LAUNCHER_PATH,
+    INTELLIGENT_TERMINAL_TOOL_CLI_PATH,
     debugMcpLog,
     normalizeToolIntegrationMode,
     setToolIntegrationMode,

@@ -30,7 +30,7 @@ test('matchCodingCliProviderFromTitle detects Claude Code and Codex titles', () 
     'codex',
   );
   assert.equal(
-    matchCodingCliProviderFromTitle('⠋ Working · netcatty')?.id,
+    matchCodingCliProviderFromTitle('⠋ Working · intelligent-terminal')?.id,
     'codex',
   );
   assert.equal(
@@ -83,7 +83,7 @@ test('resolveSessionCodingCliProvider keeps sticky provider when title is only a
   assert.equal(
     resolveSessionCodingCliProvider({
       codingCliProviderId: 'codex',
-      dynamicTitle: 'netcatty',
+      dynamicTitle: 'intelligent-terminal',
     })?.id,
     'codex',
   );

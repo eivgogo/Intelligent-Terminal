@@ -70,8 +70,8 @@ class PluginProtocol {
     this.moduleResources = options.moduleResources
       ? normalizePluginModuleResources(options.moduleResources)
       : normalizePluginModuleResources([
-          { specifier: "@netcatty/plugin-sdk", directory: options.sdkDirectory },
-          { specifier: "@netcatty/plugin-contract", directory: options.contractDirectory },
+          { specifier: "@intelligent-terminal/plugin-sdk", directory: options.sdkDirectory },
+          { specifier: "@intelligent-terminal/plugin-contract", directory: options.contractDirectory },
         ]);
     this.moduleResourcesByRoute = new Map(this.moduleResources.map((resource) => [resource.route, resource]));
     this.registrations = new Map();

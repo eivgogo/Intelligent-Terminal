@@ -42,8 +42,8 @@ const PAUSE_STREAM_DRAIN_MS = 80;
  * Background settle (scheduleDeferredSparseTruncateSettle) usually clears the
  * flag before the user clicks Resume; this is the safety wait on that click.
  */
-const RESUME_RANGE_SETTLE_MS = Number(process.env.NETCATTY_RESUME_RANGE_SETTLE_MS) > 0
-  ? Number(process.env.NETCATTY_RESUME_RANGE_SETTLE_MS)
+const RESUME_RANGE_SETTLE_MS = Number(process.env.INTELLIGENT_TERMINAL_RESUME_RANGE_SETTLE_MS) > 0
+  ? Number(process.env.INTELLIGENT_TERMINAL_RESUME_RANGE_SETTLE_MS)
   : 60_000;
 /** Poll interval while waiting for in-flight concurrent ranges to finish. */
 const RANGE_SETTLE_POLL_MS = 20;
@@ -176,7 +176,7 @@ function broadcastGlobalTransferEvent(payload) {
         if (win?.isDestroyed?.()) continue;
         const wc = win.webContents;
         if (!wc || wc.isDestroyed?.()) continue;
-        wc.send("netcatty:sftp:global-transfer", payload);
+        wc.send("intelligent-terminal:sftp:global-transfer", payload);
       } catch {
         // best-effort per window
       }
@@ -269,25 +269,25 @@ function buildRemoteTransferStagePath(targetPath, transferId) {
   const dir = path.posix.dirname(targetPath);
   const base = path.posix.basename(targetPath);
   const safeId = String(transferId).replace(/[^A-Za-z0-9_-]/g, "_");
-  return path.posix.join(dir, `.${base}.netcatty-${safeId}.part`);
+  return path.posix.join(dir, `.${base}.intelligent-terminal-${safeId}.part`);
 }
 
 /**
  * True when `filePath` is a deterministic resumable stage that same-id retries
- * reuse (`.${base}.netcatty-${transferId}.part`). Non-resumable uploads use a
- * fresh `.netcatty-upload-...` path per attempt and must not match.
+ * reuse (`.${base}.intelligent-terminal-${transferId}.part`). Non-resumable uploads use a
+ * fresh `.intelligent-terminal-upload-...` path per attempt and must not match.
  */
 function isReusableRemoteTransferStagePath(filePath, transferId) {
   if (transferId == null || transferId === "") return false;
   const safeId = String(transferId).replace(/[^A-Za-z0-9_-]/g, "_");
   if (!safeId) return false;
   const base = path.posix.basename(String(filePath || ""));
-  // buildRemoteTransferStagePath → `.${name}.netcatty-${safeId}.part`
-  // non-resumable stages → `.netcatty-upload-${uuid}-....part`
+  // buildRemoteTransferStagePath → `.${name}.intelligent-terminal-${safeId}.part`
+  // non-resumable stages → `.intelligent-terminal-upload-${uuid}-....part`
   return (
     base.startsWith(".")
-    && base.endsWith(`.netcatty-${safeId}.part`)
-    && !base.startsWith(".netcatty-upload-")
+    && base.endsWith(`.intelligent-terminal-${safeId}.part`)
+    && !base.startsWith(".intelligent-terminal-upload-")
   );
 }
 
@@ -334,7 +334,7 @@ function remoteOpenPathMatchesStaged(openPath, stagedRemote) {
  * Serialize truncating shared-write OPENs on the same remote path.
  *
  * A drain force-complete can let attempt N return while its OPEN "w" is still
- * in flight. Same-id retries reuse deterministic `.netcatty-<id>.part` stages;
+ * in flight. Same-id retries reuse deterministic `.intelligent-terminal-<id>.part` stages;
  * if the stale OPEN lands after the retry has begun writing, the server
  * truncates the retry stage and a later size check can promote sparse data
  * (Codex P1 on 42a27ef7). Wait for any prior OPEN on the path to settle before
@@ -692,7 +692,7 @@ async function hashRemotePrefixViaSshCommand(client, remotePath, bytes, options 
   // Sudo SFTP elevates the subsystem, but exec() still runs as the login user.
   // For a root-only source, head can fail while sha256sum/openssl still emit the
   // empty-input digest and exit 0 — skip the command path and use elevated SFTP.
-  if (client?.__netcattySudoMode) return null;
+  if (client?.__intelligentTerminalSudoMode) return null;
   const sshClient = client?.client;
   if (!sshClient || typeof sshClient.exec !== "function") return null;
 
@@ -885,8 +885,8 @@ async function promoteLocalTransfer(stagedPath, targetPath, options = {}) {
   const token = crypto.randomUUID().replace(/-/g, "");
   const targetDir = path.dirname(targetPath);
   const targetBase = path.basename(targetPath);
-  const readyPath = path.join(targetDir, `.${targetBase}.netcatty-${token}.ready`);
-  const backupPath = path.join(targetDir, `.${targetBase}.netcatty-${token}.backup`);
+  const readyPath = path.join(targetDir, `.${targetBase}.intelligent-terminal-${token}.ready`);
+  const backupPath = path.join(targetDir, `.${targetBase}.intelligent-terminal-${token}.backup`);
   let preparedPath = stagedPath;
   let backedUp = false;
   let published = false;
@@ -1307,9 +1307,9 @@ const ISOLATED_DOWNLOAD_IDLE_TTL_MS = 5000;
 const SPEED_WINDOW_MS = 3000;             // Keep 3s of samples
 const SPEED_MIN_ELAPSED_MS = 50;          // Minimum elapsed time to avoid divide-by-near-zero spikes
 
-// Throughput diagnostics (main process console). Disable with NETCATTY_TRANSFER_DIAG=0.
+// Throughput diagnostics (main process console). Disable with INTELLIGENT_TERMINAL_TRANSFER_DIAG=0.
 // Compare wall avg MB/s vs UI window speed to tell "slow network" from "UI lie".
-const TRANSFER_DIAG_ENABLED = process.env.NETCATTY_TRANSFER_DIAG !== "0";
+const TRANSFER_DIAG_ENABLED = process.env.INTELLIGENT_TERMINAL_TRANSFER_DIAG !== "0";
 const TRANSFER_DIAG_INTERVAL_MS = 5000;
 
 function formatDiagBytes(n) {
@@ -2295,7 +2295,7 @@ async function uploadFile(
 
   // Prefer an isolated SFTP channel so cancellation cannot kill the browse session.
   let isolated = null;
-  if (!client.__netcattySudoMode) {
+  if (!client.__intelligentTerminalSudoMode) {
     try {
       isolated = await openIsolatedSftpChannel(client, transfer?.signal);
     } catch (err) {
@@ -2361,7 +2361,7 @@ async function uploadFile(
     }
   }
 
-  if (!isolated && !client.__netcattySudoMode) {
+  if (!isolated && !client.__intelligentTerminalSudoMode) {
     try {
       isolated = await openIsolatedSftpChannel(client, transfer?.signal);
     } catch (err) {
@@ -3864,10 +3864,10 @@ function createVerifiedUploadReadStream(
 async function withDigestSlotLock(digestHandle, chunkIndex, fn) {
   // Per-chunk locks keep pipelined uploads concurrent across ranges while still
   // serializing r+ ops on the same 32-byte digest slot.
-  if (!digestHandle.__netcattySlotLocks) {
-    digestHandle.__netcattySlotLocks = new Map();
+  if (!digestHandle.__intelligentTerminalSlotLocks) {
+    digestHandle.__intelligentTerminalSlotLocks = new Map();
   }
-  const locks = digestHandle.__netcattySlotLocks;
+  const locks = digestHandle.__intelligentTerminalSlotLocks;
   const previous = locks.get(chunkIndex) || Promise.resolve();
   let release;
   const gate = new Promise((resolve) => {
@@ -4871,7 +4871,7 @@ async function downloadFile(
     holdSessionSlot = true;
 
     // Prefer an isolated SFTP channel so cancellation cannot kill the browse session.
-    if (!client.__netcattySudoMode) {
+    if (!client.__intelligentTerminalSudoMode) {
       const fastSftp = await acquireIsolatedDownloadChannel(client, transfer);
       if (transfer.cancelled) {
         if (fastSftp) {
@@ -5056,13 +5056,13 @@ async function startTransferNow(event, payload, onProgress) {
 
   // Cancel may have won the race during open/reconnect before we register.
   if (takePendingCancel(transferId)) {
-    sender.send?.("netcatty:transfer:cancelled", { transferId });
+    sender.send?.("intelligent-terminal:transfer:cancelled", { transferId });
     broadcastGlobalTransferEvent({ type: "cancelled", transferId, endedAt: Date.now() });
     return { transferId, error: "Transfer cancelled", cancelled: true };
   }
 
   const startedEvent = buildTransferLifecycleEvent("started", payload);
-  sender.send?.("netcatty:transfer:started", startedEvent);
+  sender.send?.("intelligent-terminal:transfer:started", startedEvent);
   broadcastGlobalTransferEvent(startedEvent);
 
   const transfer = {
@@ -5259,7 +5259,7 @@ async function startTransferNow(event, payload, onProgress) {
           ? undefined
           : transfer.pauseUnavailableReason,
       };
-      sender.send("netcatty:transfer:progress", progressPayload);
+      sender.send("intelligent-terminal:transfer:progress", progressPayload);
       broadcastGlobalTransferEvent({
         type: "progress",
         transferId,
@@ -5630,7 +5630,7 @@ async function startTransferNow(event, payload, onProgress) {
   };
 
   const sendComplete = () => {
-    sender.send("netcatty:transfer:complete", { transferId });
+    sender.send("intelligent-terminal:transfer:complete", { transferId });
     broadcastGlobalTransferEvent({
       type: "completed",
       transferId,
@@ -5668,7 +5668,7 @@ async function startTransferNow(event, payload, onProgress) {
     cleanupTransfer();
     const cancelled = /cancel/i.test(message);
     if (cancelled) {
-      sender.send("netcatty:transfer:cancelled", { transferId, error: message });
+      sender.send("intelligent-terminal:transfer:cancelled", { transferId, error: message });
       broadcastGlobalTransferEvent({
         type: "cancelled",
         transferId,
@@ -5680,7 +5680,7 @@ async function startTransferNow(event, payload, onProgress) {
       });
       return;
     }
-    sender.send("netcatty:transfer:error", { transferId, error: message });
+    sender.send("intelligent-terminal:transfer:error", { transferId, error: message });
     broadcastGlobalTransferEvent({
       type: "failed",
       transferId,
@@ -6358,7 +6358,7 @@ async function startTransferNow(event, payload, onProgress) {
         } catch { }
       }
       cleanupTransfer();
-      sender.send("netcatty:transfer:cancelled", { transferId });
+      sender.send("intelligent-terminal:transfer:cancelled", { transferId });
       broadcastGlobalTransferEvent({ type: "cancelled", transferId, endedAt: Date.now() });
     } else {
       if (transfer.stagedLocalPath && !transfer.resumable) {
@@ -6428,7 +6428,7 @@ function pauseQueuedTransfer(transferId) {
   const resumeStage = queued.job.payload?.resumeStage || "direct";
   const lifecycleEpoch = Math.max(0, Number(queued.job.payload?.lifecycleEpoch) || 0) + 1;
   queued.job.payload.lifecycleEpoch = lifecycleEpoch;
-  queued.job.event?.sender?.send?.("netcatty:transfer:paused", {
+  queued.job.event?.sender?.send?.("intelligent-terminal:transfer:paused", {
     transferId,
     checkpointBytes,
     resumeStage,
@@ -6462,7 +6462,7 @@ function cancelQueuedTransfer(transferId) {
   if (!job) return false;
   if (queued) admittedTransferQueue.splice(queued.index, 1);
   pausedAdmittedTransfers.delete(transferId);
-  job.event?.sender?.send?.("netcatty:transfer:cancelled", { transferId });
+  job.event?.sender?.send?.("intelligent-terminal:transfer:cancelled", { transferId });
   broadcastGlobalTransferEvent({ type: "cancelled", transferId, endedAt: Date.now() });
   job.resolve({ transferId, error: "Transfer cancelled", cancelled: true });
   return true;
@@ -6477,7 +6477,7 @@ function resumeQueuedTransfer(transferId) {
   admittedTransferQueue.push(job);
   const queuedEvent = buildTransferLifecycleEvent("queued", job.payload);
   queuedEvent.lifecycleEpoch = lifecycleEpoch;
-  job.event?.sender?.send?.("netcatty:transfer:queued", queuedEvent);
+  job.event?.sender?.send?.("intelligent-terminal:transfer:queued", queuedEvent);
   broadcastGlobalTransferEvent(queuedEvent);
   pumpAdmittedTransfers();
   // Soft-resume must stamp this epoch; synthesizing another one freezes progress.
@@ -6508,7 +6508,7 @@ function runAdmittedTransfer(event, payload, onProgress, runner) {
       run: runner ?? (() => startTransferNow(event, payload, onProgress)),
     });
     const queuedEvent = buildTransferLifecycleEvent("queued", payload);
-    event?.sender?.send?.("netcatty:transfer:queued", queuedEvent);
+    event?.sender?.send?.("intelligent-terminal:transfer:queued", queuedEvent);
     broadcastGlobalTransferEvent(queuedEvent);
     pumpAdmittedTransfers();
   });
@@ -6979,7 +6979,7 @@ async function sameHostCopyDirectory(event, payload) {
   try {
     if (transferId && takePendingCancel(transferId)) {
       const cancelledEvent = { type: "cancelled", transferId, endedAt: Date.now() };
-      event?.sender?.send?.("netcatty:transfer:cancelled", cancelledEvent);
+      event?.sender?.send?.("intelligent-terminal:transfer:cancelled", cancelledEvent);
       broadcastGlobalTransferEvent(cancelledEvent);
       return { success: false, cancelled: true };
     }
@@ -7013,7 +7013,7 @@ async function sameHostCopyDirectory(event, payload) {
       resumable: false,
     };
     const startedEvent = buildTransferLifecycleEvent("started", lifecyclePayload);
-    event?.sender?.send?.("netcatty:transfer:started", startedEvent);
+    event?.sender?.send?.("intelligent-terminal:transfer:started", startedEvent);
     broadcastGlobalTransferEvent(startedEvent);
 
     // Ensure target directory itself exists (not just its parent),
@@ -7050,13 +7050,13 @@ async function sameHostCopyDirectory(event, payload) {
     }
 
     const completedEvent = { type: "completed", transferId, endedAt: Date.now() };
-    event?.sender?.send?.("netcatty:transfer:complete", completedEvent);
+    event?.sender?.send?.("intelligent-terminal:transfer:complete", completedEvent);
     broadcastGlobalTransferEvent(completedEvent);
     return { success: true };
   } catch (error) {
     if (transfer.cancelled || /cancel/i.test(error?.message || "")) {
       const cancelledEvent = { type: "cancelled", transferId, endedAt: Date.now() };
-      event?.sender?.send?.("netcatty:transfer:cancelled", cancelledEvent);
+      event?.sender?.send?.("intelligent-terminal:transfer:cancelled", cancelledEvent);
       broadcastGlobalTransferEvent(cancelledEvent);
     }
     throw error;
@@ -7094,7 +7094,7 @@ function registerHandlers(ipcMain, options = {}) {
     const workerRequest = (event, channel, payload) => terminalWorkerManager.request(channel, payload, {
       webContentsId: event?.sender?.id,
     });
-    ipcMain.handle("netcatty:transfer:start", (event, payload) => {
+    ipcMain.handle("intelligent-terminal:transfer:start", (event, payload) => {
       let lifecycleEntry = null;
       if (payload?.transferId) {
         lifecycleEntry = {
@@ -7114,12 +7114,12 @@ function registerHandlers(ipcMain, options = {}) {
       // dedicated pool leases are not pinned while waiting on main admission.
       try {
         const operation = payload?.skipAdmission === true
-          ? workerRequest(event, "netcatty:transfer:start", payload)
+          ? workerRequest(event, "intelligent-terminal:transfer:start", payload)
           : runAdmittedTransfer(
               event,
               payload,
               undefined,
-              () => workerRequest(event, "netcatty:transfer:start", {
+              () => workerRequest(event, "intelligent-terminal:transfer:start", {
                 ...payload,
                 skipAdmission: true,
               }),
@@ -7130,12 +7130,12 @@ function registerHandlers(ipcMain, options = {}) {
         throw error;
       }
     });
-    ipcMain.handle("netcatty:transfer:cancel", (event, payload) => (
+    ipcMain.handle("intelligent-terminal:transfer:cancel", (event, payload) => (
       cancelQueuedTransfer(payload?.transferId)
         ? { success: true }
-        : workerRequest(event, "netcatty:transfer:cancel", payload)
+        : workerRequest(event, "intelligent-terminal:transfer:cancel", payload)
     ));
-    ipcMain.handle("netcatty:transfer:pause", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:transfer:pause", async (event, payload) => {
       const queued = pauseQueuedTransfer(payload?.transferId);
       if (queued) return queued;
       const lifecycleEpoch = nextWorkerLifecycleEpoch(payload?.transferId);
@@ -7146,7 +7146,7 @@ function registerHandlers(ipcMain, options = {}) {
         lifecycleState: "pausing",
       });
       try {
-        const result = await workerRequest(event, "netcatty:transfer:pause", payload);
+        const result = await workerRequest(event, "intelligent-terminal:transfer:pause", payload);
         if (!result?.success) {
           const rollbackEpoch = nextWorkerLifecycleEpoch(payload?.transferId);
           broadcastGlobalTransferEvent({
@@ -7180,10 +7180,10 @@ function registerHandlers(ipcMain, options = {}) {
         throw error;
       }
     });
-    ipcMain.handle("netcatty:transfer:resume", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:transfer:resume", async (event, payload) => {
       const queuedResume = resumeQueuedTransfer(payload?.transferId);
       if (queuedResume) return queuedResume;
-      const result = await workerRequest(event, "netcatty:transfer:resume", payload);
+      const result = await workerRequest(event, "intelligent-terminal:transfer:resume", payload);
       if (result?.success) {
         // Normalize into main-process epoch space (may advance past worker-local).
         // Soft-resume UI must stamp THIS epoch or later worker progress is stale.
@@ -7198,54 +7198,54 @@ function registerHandlers(ipcMain, options = {}) {
       }
       return result;
     });
-    ipcMain.handle("netcatty:transfer:prioritize", (event, payload) => (
+    ipcMain.handle("intelligent-terminal:transfer:prioritize", (event, payload) => (
       prioritizeQueuedTransfer(payload?.transferId)
         ? { success: true }
-        : workerRequest(event, "netcatty:transfer:prioritize", payload)
+        : workerRequest(event, "intelligent-terminal:transfer:prioritize", payload)
     ));
     [
-      "netcatty:transfer:cleanup",
-      "netcatty:transfer:same-host-copy-dir",
+      "intelligent-terminal:transfer:cleanup",
+      "intelligent-terminal:transfer:same-host-copy-dir",
     ].forEach((channel) => registerWorkerHandle(ipcMain, terminalWorkerManager, channel));
-    ipcMain.handle("netcatty:transfer:set-concurrency", async (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:transfer:set-concurrency", async (_event, payload) => {
       const limit = setGlobalTransferConcurrency(payload?.limit);
-      await terminalWorkerManager.request("netcatty:transfer:set-concurrency", { limit }).catch(() => {});
+      await terminalWorkerManager.request("intelligent-terminal:transfer:set-concurrency", { limit }).catch(() => {});
       return { success: true, limit };
     });
     // With skipAdmission, cancel latches pendingCancel inside the worker process.
     // Clear must reach the same process that owns startTransferNow.
-    ipcMain.handle("netcatty:transfer:clear-pending-cancel", (event, payload) => (
-      workerRequest(event, "netcatty:transfer:clear-pending-cancel", payload)
+    ipcMain.handle("intelligent-terminal:transfer:clear-pending-cancel", (event, payload) => (
+      workerRequest(event, "intelligent-terminal:transfer:clear-pending-cancel", payload)
         .catch(() => {
           clearPendingCancel(payload?.transferId);
           return { success: true };
         })
     ));
-    ipcMain.handle("netcatty:transfer:retain-sftp-session", (event, payload) => (
-      workerRequest(event, "netcatty:transfer:retain-sftp-session", payload)
+    ipcMain.handle("intelligent-terminal:transfer:retain-sftp-session", (event, payload) => (
+      workerRequest(event, "intelligent-terminal:transfer:retain-sftp-session", payload)
     ));
-    ipcMain.handle("netcatty:transfer:release-sftp-session", (event, payload) => (
-      workerRequest(event, "netcatty:transfer:release-sftp-session", payload)
+    ipcMain.handle("intelligent-terminal:transfer:release-sftp-session", (event, payload) => (
+      workerRequest(event, "intelligent-terminal:transfer:release-sftp-session", payload)
     ));
     return;
   }
-  ipcMain.handle("netcatty:transfer:start", startTransfer);
-  ipcMain.handle("netcatty:transfer:cancel", cancelTransfer);
-  ipcMain.handle("netcatty:transfer:pause", pauseTransfer);
-  ipcMain.handle("netcatty:transfer:resume", resumeTransfer);
-  ipcMain.handle("netcatty:transfer:prioritize", prioritizeTransfer);
-  ipcMain.handle("netcatty:transfer:set-concurrency", (_event, payload) => ({
+  ipcMain.handle("intelligent-terminal:transfer:start", startTransfer);
+  ipcMain.handle("intelligent-terminal:transfer:cancel", cancelTransfer);
+  ipcMain.handle("intelligent-terminal:transfer:pause", pauseTransfer);
+  ipcMain.handle("intelligent-terminal:transfer:resume", resumeTransfer);
+  ipcMain.handle("intelligent-terminal:transfer:prioritize", prioritizeTransfer);
+  ipcMain.handle("intelligent-terminal:transfer:set-concurrency", (_event, payload) => ({
     success: true,
     limit: setGlobalTransferConcurrency(payload?.limit),
   }));
-  ipcMain.handle("netcatty:transfer:cleanup", cleanupTransferArtifacts);
-  ipcMain.handle("netcatty:transfer:same-host-copy-dir", sameHostCopyDirectory);
-  ipcMain.handle("netcatty:transfer:clear-pending-cancel", (_event, payload) => {
+  ipcMain.handle("intelligent-terminal:transfer:cleanup", cleanupTransferArtifacts);
+  ipcMain.handle("intelligent-terminal:transfer:same-host-copy-dir", sameHostCopyDirectory);
+  ipcMain.handle("intelligent-terminal:transfer:clear-pending-cancel", (_event, payload) => {
     clearPendingCancel(payload?.transferId);
     return { success: true };
   });
-  ipcMain.handle("netcatty:transfer:retain-sftp-session", retainSftpTransferSession);
-  ipcMain.handle("netcatty:transfer:release-sftp-session", releaseSftpTransferSession);
+  ipcMain.handle("intelligent-terminal:transfer:retain-sftp-session", retainSftpTransferSession);
+  ipcMain.handle("intelligent-terminal:transfer:release-sftp-session", releaseSftpTransferSession);
 }
 
 module.exports = {

@@ -25,8 +25,8 @@ test('app live session sync stays mounted and is independent of External MCP ena
 });
 
 test('live session sync has a complete renderer to main-process IPC path', () => {
-  assert.match(preloadSource, /netcatty:ai:mcp:update-live-sessions/);
-  assert.match(handlerSource, /netcatty:ai:mcp:update-live-sessions/);
+  assert.match(preloadSource, /intelligent-terminal:ai:mcp:update-live-sessions/);
+  assert.match(handlerSource, /intelligent-terminal:ai:mcp:update-live-sessions/);
   assert.match(handlerSource, /mcpServerBridge\.updateLiveSessionMetadata/);
 });
 

@@ -240,7 +240,7 @@ describe("scpBackend upload/download with fake scp streams", () => {
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-scp-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-scp-"));
   });
 
   afterEach(() => {

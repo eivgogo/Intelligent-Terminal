@@ -136,14 +136,14 @@ function createFakeSpawnChild({ stdout = "", code = 0, error = null, delayMs = 5
 // Config
 // ---------------------------------------------------------------------------
 
-test("buildOpenCodeV2Config mirrors 1.x tool isolation and injects Netcatty MCP", () => {
+test("buildOpenCodeV2Config mirrors 1.x tool isolation and injects Intelligent Terminal MCP", () => {
   const config = buildOpenCodeV2Config({
     model: "openai/gpt-5.1",
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "/abs/electron",
       args: ["/abs/server.cjs"],
-      env: [{ name: "NETCATTY_MCP_PORT", value: "1" }],
+      env: [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "1" }],
     }],
   });
 
@@ -157,21 +157,21 @@ test("buildOpenCodeV2Config mirrors 1.x tool isolation and injects Netcatty MCP"
   assert.equal(config.permission.skill, "allow");
   assert.equal(config.permission.external_directory["*"], "deny");
   assert.equal(config.permission.external_directory["*.opencode/skills/**"], "allow");
-  assert.deepEqual(config.mcp.servers["netcatty-remote-hosts"], {
+  assert.deepEqual(config.mcp.servers["intelligent-terminal-remote-hosts"], {
     type: "local",
     command: ["/abs/electron", "/abs/server.cjs"],
-    environment: { NETCATTY_MCP_PORT: "1" },
+    environment: { INTELLIGENT_TERMINAL_MCP_PORT: "1" },
     enabled: true,
   });
   assert.equal(config.agents, undefined);
 });
 
-test("buildOpenCodeV2Config allowlists Netcatty CLI paths in skills mode", () => {
+test("buildOpenCodeV2Config allowlists Intelligent Terminal CLI paths in skills mode", () => {
   const config = buildOpenCodeV2Config({
     toolIntegrationMode: "skills",
     skillsPathAllowlist: [
-      "/Applications/Netcatty.app/Contents/MacOS/**",
-      "/Users/me/Library/Application Support/netcatty/netcatty-tool-cli/**",
+      "/Applications/Intelligent Terminal.app/Contents/MacOS/**",
+      "/Users/me/Library/Application Support/intelligent-terminal/intelligent-terminal-tool-cli/**",
     ],
   });
 
@@ -179,14 +179,14 @@ test("buildOpenCodeV2Config allowlists Netcatty CLI paths in skills mode", () =>
   assert.equal(config.permission.list, "deny");
   assert.equal(config.permission.external_directory["*"], "deny");
   assert.equal(
-    config.permission.external_directory["/Applications/Netcatty.app/Contents/MacOS/**"],
+    config.permission.external_directory["/Applications/Intelligent Terminal.app/Contents/MacOS/**"],
     "allow",
   );
 });
 
 test("buildOpenCodeV2Config routes the system prompt onto the build agent", () => {
-  const config = buildOpenCodeV2Config({ systemPrompt: "You are Netcatty." });
-  assert.deepEqual(config.agents, { build: { system: "You are Netcatty." } });
+  const config = buildOpenCodeV2Config({ systemPrompt: "You are Intelligent Terminal." });
+  assert.deepEqual(config.agents, { build: { system: "You are Intelligent Terminal." } });
 });
 
 test("buildOpenCodeV2PromptBody forwards images as file URIs only", () => {
@@ -480,7 +480,7 @@ test("runOpenCodeV2Turn creates a session, streams the reply, and tears the serv
 
   const result = await runOpenCodeV2Turn({
     prompt: "hello",
-    systemPrompt: "You are Netcatty.",
+    systemPrompt: "You are Intelligent Terminal.",
     attachments: [],
     cwd: "/tmp/project",
     model: "opencode/nemotron-3.5-lightning-free",
@@ -504,7 +504,7 @@ test("runOpenCodeV2Turn creates a session, streams the reply, and tears the serv
 
   const createCall = calls.find((call) => call.route === "POST /api/session");
   assert.deepEqual(createCall.body, {
-    title: "Netcatty OpenCode",
+    title: "Intelligent Terminal OpenCode",
     agent: "build",
     location: { directory: "/tmp/project" },
     model: { id: "nemotron-3.5-lightning-free", providerID: "opencode" },
@@ -514,7 +514,7 @@ test("runOpenCodeV2Turn creates a session, streams the reply, and tears the serv
 
   const config = servers[0].options.config;
   assert.equal(config.permission.edit, "deny");
-  assert.deepEqual(config.agents, { build: { system: "You are Netcatty." } });
+  assert.deepEqual(config.agents, { build: { system: "You are Intelligent Terminal." } });
   assert.equal(servers[0].stopped, true);
 });
 
@@ -678,7 +678,7 @@ test("runOpenCodeV2Turn declines unexpected permission prompts so the turn canno
   const replyCall = calls.find((call) => call.route.endsWith("/permission/per_1/reply"));
   assert.equal(replyCall.body.decision, "reject");
   assert.equal(
-    events.some((event) => event.k === "warning" && /Netcatty declined it/.test(event.m)),
+    events.some((event) => event.k === "warning" && /Intelligent Terminal declined it/.test(event.m)),
     true,
   );
   assert.equal(events.at(-1).k, "done");

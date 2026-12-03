@@ -78,7 +78,7 @@ describe('WebDAV EncryptedObjectStorage production path', () => {
   });
 
   it('createAdapter(webdav) preserves constructor resourceId and refreshes from backing adapter after initializeSync', async () => {
-    const persistedPath = '/netcatty-vault.json';
+    const persistedPath = '/intelligent-terminal-vault.json';
     const adapter = await createAdapter(
       'webdav',
       undefined,
@@ -98,7 +98,7 @@ describe('WebDAV EncryptedObjectStorage production path', () => {
 
     // Without network, initializeSync fails; still prove resourceId is not
     // overwritten to the bare DEFAULT key before connect runs.
-    assert.notEqual(adapter.resourceId, 'netcatty-vault.json');
+    assert.notEqual(adapter.resourceId, 'intelligent-terminal-vault.json');
   });
 
   it('WebDAV-style adapters round-trip encrypted SyncedFile bytes through EncryptedObjectStorage', async () => {

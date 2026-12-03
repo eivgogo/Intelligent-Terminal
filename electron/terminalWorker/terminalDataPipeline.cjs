@@ -183,7 +183,7 @@ function createTerminalDataPipeline(options = {}) {
         return;
       }
       const message = envelope.frame;
-      if (message.type !== "netcatty:terminal-interceptor:result") {
+      if (message.type !== "intelligent-terminal:terminal-interceptor:result") {
         disable(binding, "protocol", "Terminal interceptor returned an invalid response and was disabled");
         return;
       }
@@ -208,7 +208,7 @@ function createTerminalDataPipeline(options = {}) {
     });
     port.on?.("close", () => disable(binding, "closed", "Terminal interceptor stopped and was disabled"));
     port.postMessage(createTerminalInterceptorEnvelope({
-      type: "netcatty:terminal-interceptor:ready",
+      type: "intelligent-terminal:terminal-interceptor:ready",
       sessionId,
       direction,
       windowBytes: direction === "output" ? outputWindowBytes : MAX_CHUNK_BYTES,
@@ -258,7 +258,7 @@ function createTerminalDataPipeline(options = {}) {
       });
       try {
         const envelope = createTerminalInterceptorEnvelope({
-          type: "netcatty:terminal-interceptor:chunk",
+          type: "intelligent-terminal:terminal-interceptor:chunk",
           sequence,
           direction: binding.direction,
           creditBytes: binding.direction === "output"

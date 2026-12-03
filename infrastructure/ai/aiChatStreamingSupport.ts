@@ -1,4 +1,4 @@
-import type { NetcattyBridge } from './bridgeTypes';
+import type { IntelligentTerminalBridge } from './bridgeTypes';
 import type {
   OpenAIChatAssistantFields,
   ProviderContinuationOptions,
@@ -143,8 +143,8 @@ export type StreamChunk =
   | RawChunk
   | { type: 'reasoning-end' | 'text-start' | 'text-end' | 'start' | 'finish' | 'start-step' | 'finish-step' | 'tool-approval-request'; approvalId?: string; toolCallId?: string; toolName?: string; approved?: boolean; toolCall?: StreamChunkToolCallRef; input?: unknown; args?: unknown };
 
-/** Shape of the netcatty bridge exposed on `window` (panel-specific subset). */
-export interface PanelBridge extends NetcattyBridge {
+/** Shape of the intelligent-terminal bridge exposed on `window` (panel-specific subset). */
+export interface PanelBridge extends IntelligentTerminalBridge {
   credentialsDecrypt?: (value: string) => Promise<string>;
   aiSyncWebSearch?: (apiHost: string | null, apiKey: string | null) => Promise<{ ok: boolean }>;
   aiMcpUpdateSessions?: (sessions: TerminalSessionInfo[], chatSessionId?: string) => Promise<unknown>;
@@ -234,10 +234,10 @@ export function toAssistantModelContent(parts: AssistantContentPart[]): string |
   return parts;
 }
 
-/** Typed accessor for the netcatty bridge on the window object. */
-export function getNetcattyBridge(): PanelBridge | undefined {
+/** Typed accessor for the intelligent-terminal bridge on the window object. */
+export function getIntelligentTerminalBridge(): PanelBridge | undefined {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (window as any).netcatty as PanelBridge | undefined;
+  return (window as any).intelligentTerminal as PanelBridge | undefined;
 }
 
 // ApprovalInfo and PendingApprovalContext removed — approval is now handled

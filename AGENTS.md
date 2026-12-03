@@ -86,9 +86,9 @@ Placement rules (`resolveAgentKinds` in `toolSurfaces.cjs`):
 | Surface | Codegen / consumer | Notes |
 |---------|-------------------|--------|
 | Global agent tools | `npm run generate:capability-tools` → `infrastructure/ai/harness/generated/globalAgentToolSpecs.json` | Prepared for future global agent runtime; shared RPC tools only today. |
-| MCP stdio | `electron/capabilities/codegen/mcpToolRegistry.cjs` → `electron/mcp/netcatty-mcp-server.cjs` | Registry-driven; external agents. Harness tools are **not** on MCP. |
-| CLI | `electron/cli/netcatty-tool-cli.cjs` + `electron/capabilities/adapters/cliAdapter.cjs` | **30** catalog commands; exec/sftp/session remain special-case; vault/portforward/snippets use catalog fallback dispatch |
-| RPC dispatch | `electron/bridges/mcpServerBridge.cjs` + `capabilityRpcDispatch.cjs` | `netcatty/*` builtin handlers via `buildBuiltinRpcHandlerRegistry` (catalog-aligned); `public/*`, `vault/*`, `portforward/*` → services |
+| MCP stdio | `electron/capabilities/codegen/mcpToolRegistry.cjs` → `electron/mcp/intelligent-terminal-mcp-server.cjs` | Registry-driven; external agents. Harness tools are **not** on MCP. |
+| CLI | `electron/cli/intelligent-terminal-tool-cli.cjs` + `electron/capabilities/adapters/cliAdapter.cjs` | **30** catalog commands; exec/sftp/session remain special-case; vault/portforward/snippets use catalog fallback dispatch |
+| RPC dispatch | `electron/bridges/mcpServerBridge.cjs` + `capabilityRpcDispatch.cjs` | `intelligent-terminal/*` builtin handlers via `buildBuiltinRpcHandlerRegistry` (catalog-aligned); `public/*`, `vault/*`, `portforward/*` → services |
 | Vault bridge | `electron/bridges/aiBridge/vaultAgentBridge.cjs` + `infrastructure/ai/vaultAgentBridgeClient.ts` | Renderer vault state; **never** returns password/privateKey |
 | AI context | `buildAITerminalSessionInfo` + `useTerminalAiContexts` | Per-session `hostChain` + `activePortForwards`; mirrored in `getContext` |
 
@@ -99,7 +99,7 @@ Placement rules (`resolveAgentKinds` in `toolSurfaces.cjs`):
 ## Plugin host runtime (internal preview)
 
 The phase-2 plugin host lives under `electron/plugins/` and is disabled unless
-`NETCATTY_PLUGIN_DEV=1` is present at application launch. Public wire and package
+`INTELLIGENT_TERMINAL_PLUGIN_DEV=1` is present at application launch. Public wire and package
 types still come only from `packages/plugin-contract/schema/`; do not add a
 second private RPC shape when extending the host.
 
@@ -108,7 +108,7 @@ second private RPC shape when extending the host.
 - `PluginManager` serializes install, enable/disable, restart and uninstall
   mutations. Do not bypass it from renderer IPC.
 - Ordinary plugins run in a sandboxed, offline `BrowserWindow` session and can
-  reach only their runtime-scoped `netcatty-plugin://` authority.
+  reach only their runtime-scoped `intelligent-terminal-plugin://` authority.
 - Node-only plugins run in a dedicated `utilityProcess`; they remain an advanced
   development-only path until permission and distribution phases land.
 - `PluginRpcRouter` owns correlation, cancellation, deadlines, stream credit and
@@ -130,7 +130,7 @@ smoke coverage. Packaged-resource changes must also pass `npm run pack:dir`.
 ## Data & Storage
 - Persisted keys: see `storageKeys.ts`. Use `localStorageAdapter` for all reads/writes.
 - Seed data: `config/defaultData.ts`; terminal themes: `config/terminalThemes.ts`.
-- **Temporary files**: All temporary files (e.g., SFTP downloaded files for external editing) must be written to Netcatty's dedicated temp directory via `tempDirBridge.getTempFilePath(fileName)`. Do not write directly to `os.tmpdir()`. This ensures proper cleanup and user visibility in Settings > System.
+- **Temporary files**: All temporary files (e.g., SFTP downloaded files for external editing) must be written to Intelligent Terminal's dedicated temp directory via `tempDirBridge.getTempFilePath(fileName)`. Do not write directly to `os.tmpdir()`. This ensures proper cleanup and user visibility in Settings > System.
 
 ## Terminal Side Panel Splits
 
@@ -162,9 +162,9 @@ Issues opened without the required format are **auto-closed** by the issue-forma
 Full contributor guidance (setup, commits, PR process): [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Review Boundaries
-- Treat `electron/cli/*`, `netcatty-tool-cli`, the CLI discovery file, and the local TCP bridge as internal Intelligent Terminal integration surfaces unless a task explicitly says otherwise.
+- Treat `electron/cli/*`, `intelligent-terminal-tool-cli`, the CLI discovery file, and the local TCP bridge as internal Intelligent Terminal integration surfaces unless a task explicitly says otherwise.
 - Do not review those surfaces as public APIs by default, and do not assume they must support third-party callers, manual launches, or non-Intelligent Terminal agents.
-- On supported first-party paths, assume Intelligent Terminal's own launcher provides required integration environment such as `NETCATTY_TOOL_CLI_DISCOVERY_FILE`.
+- On supported first-party paths, assume Intelligent Terminal's own launcher provides required integration environment such as `INTELLIGENT_TERMINAL_TOOL_CLI_DISCOVERY_FILE`.
 - If a review concern depends on external exposure, third-party compatibility, or public API stability, call it out as out of scope unless the task explicitly includes that contract.
 
 ---

@@ -7,7 +7,7 @@
  * Proves:
  * 1) mergeWorkspaceMcpJson fails when cwd is "/" (typical Dock/Finder launch)
  * 2) mergeWorkspaceMcpJson succeeds in a writable directory (dev / terminal launch)
- * 3) Packaged Netcatty process cwd differs: launch from "/" vs writable dir
+ * 3) Packaged Intelligent Terminal process cwd differs: launch from "/" vs writable dir
  * 4) Packaged MCP server script path exists under app.asar.unpacked
  *
  * Usage:
@@ -26,19 +26,19 @@ const {
 } = require("../electron/bridges/aiBridge/sdk/cursorCliDriver.cjs");
 
 const SKIP_APP = process.argv.includes("--skip-app-launch");
-const APP_BIN = "/Applications/Netcatty.app/Contents/MacOS/Netcatty";
-const APP_MCP = "/Applications/Netcatty.app/Contents/Resources/app.asar.unpacked/electron/mcp/netcatty-mcp-server.cjs";
-const TEST_DIR = path.join(os.homedir(), "netcatty-cli-cwd-test");
+const APP_BIN = "/Applications/Intelligent Terminal.app/Contents/MacOS/Intelligent Terminal";
+const APP_MCP = "/Applications/Intelligent Terminal.app/Contents/Resources/app.asar.unpacked/electron/mcp/intelligent-terminal-mcp-server.cjs";
+const TEST_DIR = path.join(os.homedir(), "intelligent-terminal-cli-cwd-test");
 const FAKE_MCP = [{
-  name: "netcatty-remote-hosts",
+  name: "intelligent-terminal-remote-hosts",
   type: "stdio",
   command: APP_BIN,
   args: [APP_MCP],
   env: [
     { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-    { name: "NETCATTY_MCP_PORT", value: "1" },
-    { name: "NETCATTY_MCP_TOKEN", value: "verify-token" },
-    { name: "NETCATTY_MCP_CHAT_SESSION_ID", value: "verify-chat" },
+    { name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "1" },
+    { name: "INTELLIGENT_TERMINAL_MCP_TOKEN", value: "verify-token" },
+    { name: "INTELLIGENT_TERMINAL_MCP_CHAT_SESSION_ID", value: "verify-chat" },
   ],
 }];
 
@@ -150,9 +150,9 @@ function testMergeWritableSucceeds() {
     return;
   }
 
-  const entry = doc?.mcpServers?.["netcatty-remote-hosts"];
+  const entry = doc?.mcpServers?.["intelligent-terminal-remote-hosts"];
   if (!entry?.command) {
-    fail("merge in writable cwd", "netcatty-remote-hosts missing from mcp.json");
+    fail("merge in writable cwd", "intelligent-terminal-remote-hosts missing from mcp.json");
   } else {
     pass(
       "merge in writable cwd",
@@ -187,11 +187,11 @@ function testMergeFailureIsLoud() {
     binPath: "/bin/agent",
     cwd: "/",
     chatSessionId: "loud-fail",
-    getTempDir: () => path.join(os.tmpdir(), "netcatty-cli-loud-ok"),
+    getTempDir: () => path.join(os.tmpdir(), "intelligent-terminal-cli-loud-ok"),
     model: "auto",
     env: {},
     permissionMode: "confirm",
-    injectedMcpServers: [{ name: "netcatty-remote-hosts", command: "node", args: ["x"] }],
+    injectedMcpServers: [{ name: "intelligent-terminal-remote-hosts", command: "node", args: ["x"] }],
     emitter,
     spawnImpl: () => {
       throw new Error("spawn should not run after MCP merge failure");
@@ -200,7 +200,7 @@ function testMergeFailureIsLoud() {
       throw new Error("forced merge failure");
     },
   }).then(() => {
-    if (calls.length === 1 && /Failed to prepare Netcatty MCP for Cursor CLI/i.test(calls[0])) {
+    if (calls.length === 1 && /Failed to prepare Intelligent Terminal MCP for Cursor CLI/i.test(calls[0])) {
       pass("merge failure is user-visible", calls[0]);
     } else {
       fail("merge failure is user-visible", JSON.stringify(calls));
@@ -227,14 +227,14 @@ function testPackagedMcpPath() {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: "1",
-        // Intentionally omit NETCATTY_MCP_PORT so server exits quickly with a known message.
+        // Intentionally omit INTELLIGENT_TERMINAL_MCP_PORT so server exits quickly with a known message.
       },
       encoding: "utf8",
       timeout: 5000,
     },
   );
   const errText = `${smoke.stderr || ""}${smoke.stdout || ""}`;
-  if (/NETCATTY_MCP_PORT not set/i.test(errText)) {
+  if (/INTELLIGENT_TERMINAL_MCP_PORT not set/i.test(errText)) {
     pass("packaged MCP spawn smoke", "Electron+ELECTRON_RUN_AS_NODE runs mcp server bootstrap");
   } else {
     fail(
@@ -251,7 +251,7 @@ async function testAppLaunchCwds() {
   }
 
   // Ensure no leftover instance steals single-instance lock from a previous Dock launch.
-  spawnSync("pkill", ["-x", "Netcatty"], { encoding: "utf8" });
+  spawnSync("pkill", ["-x", "Intelligent Terminal"], { encoding: "utf8" });
   await sleep(800);
 
   const fromRoot = await launchAndReadCwd("/", "from /");
@@ -264,7 +264,7 @@ async function testAppLaunchCwds() {
     fail("packaged cwd when launched from /", `expected / , got ${fromRoot}`);
   }
 
-  spawnSync("pkill", ["-x", "Netcatty"], { encoding: "utf8" });
+  spawnSync("pkill", ["-x", "Intelligent Terminal"], { encoding: "utf8" });
   await sleep(800);
 
   fs.mkdirSync(TEST_DIR, { recursive: true });
@@ -280,11 +280,11 @@ async function testAppLaunchCwds() {
     );
   }
 
-  spawnSync("pkill", ["-x", "Netcatty"], { encoding: "utf8" });
+  spawnSync("pkill", ["-x", "Intelligent Terminal"], { encoding: "utf8" });
 }
 
 function testResolveUsesTempOverRoot() {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-cli-fix-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-cli-fix-"));
   try {
     const resolved = resolveCursorCliWorkspaceCwd({
       preferredCwd: "/",
@@ -333,7 +333,7 @@ async function main() {
 
   console.log("\nConclusion:");
   console.log("- Finder/Dock cwd=/ cannot host .cursor/mcp.json.");
-  console.log("- Fix: Cursor CLI turns use Netcatty temp cursor-cli-mcp/<chatId> workspace.");
+  console.log("- Fix: Cursor CLI turns use Intelligent Terminal temp cursor-cli-mcp/<chatId> workspace.");
   console.log("- Merge failures now error out instead of silently dropping MCP.");
 }
 

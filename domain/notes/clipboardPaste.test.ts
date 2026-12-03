@@ -39,12 +39,12 @@ const CATTY_PASTE = `---
 test("centered README hero blocks wrap in div align=center", () => {
   const html = `
     <p align="center">
-      <img src="https://example.com/icon.png" alt="Netcatty" width="128" height="128">
+      <img src="https://example.com/icon.png" alt="Intelligent Terminal" width="128" height="128">
     </p>
-    <h1 align="center">Netcatty</h1>
+    <h1 align="center">Intelligent Terminal</h1>
     <p align="center">
       <strong>🔥 AI-Powered SSH Client</strong><br/>
-      <a href="https://netcatty.app">netcatty.app</a>
+      <a href="https://intelligent-terminal.app">intelligent-terminal.app</a>
     </p>
   `;
   const md = convertClipboardHtmlToMarkdown(html);
@@ -52,30 +52,30 @@ test("centered README hero blocks wrap in div align=center", () => {
   assert.match(md, /<\/div>/);
   assert.match(md, /width="128"/);
   assert.match(md, /height="128"/);
-  assert.match(md, /# Netcatty/);
-  assert.match(md, /netcatty\.app/);
+  assert.match(md, /# Intelligent Terminal/);
+  assert.match(md, /intelligent-terminal\.app/);
   const centerIdx = md.indexOf('<div align="center">');
-  const logoIdx = md.search(/icon\.png|# Netcatty/);
+  const logoIdx = md.search(/icon\.png|# Intelligent Terminal/);
   assert.ok(centerIdx >= 0 && logoIdx >= 0 && centerIdx < logoIdx);
 });
 
 test("island conversion keeps center on p align=center with image", () => {
   const plain = `
 <p align="center">
-  <img src="https://example.com/icon.png" alt="Netcatty" width="128" height="128">
+  <img src="https://example.com/icon.png" alt="Intelligent Terminal" width="128" height="128">
 </p>
 
-<h1 align="center">Netcatty</h1>
+<h1 align="center">Intelligent Terminal</h1>
 `;
   const md = convertHtmlIslandsInMarkdown(plain);
   assert.match(md, /<div align="center">/);
   assert.match(md, /width="128"/);
-  assert.match(md, /Netcatty/);
+  assert.match(md, /Intelligent Terminal/);
 });
 
 test("relative public/ image paths map to Vite site root (not dropped)", () => {
   const md = convertHtmlIslandsInMarkdown(
-    '<p align="center"><img src="public/icon.png" alt="Netcatty" width="128" height="128"></p>',
+    '<p align="center"><img src="public/icon.png" alt="Intelligent Terminal" width="128" height="128"></p>',
   );
   // Vite serves public/ at / — store /icon.png so the browser does not request /public/...
   assert.match(md, /src="\/icon\.png"/);
@@ -500,15 +500,15 @@ test("maskCodeRegions does not hide nested list tasks as indented code", () => {
 
 test("maskCodeRegions sentinels do not collide with user-authored tokens", () => {
   const source = [
-    "keep @@NETCATTY_MD_CODE_0@@ literal",
+    "keep @@INTELLIGENT_TERMINAL_MD_CODE_0@@ literal",
     "",
     "```",
     "code body",
     "```",
   ].join("\n");
   const mask = maskCodeRegions(source);
-  assert.match(mask.text, /keep @@NETCATTY_MD_CODE_0@@ literal/);
-  assert.notEqual(mask.sentinel, "@@NETCATTY_MD_CODE_");
+  assert.match(mask.text, /keep @@INTELLIGENT_TERMINAL_MD_CODE_0@@ literal/);
+  assert.notEqual(mask.sentinel, "@@INTELLIGENT_TERMINAL_MD_CODE_");
   const restored = unmaskCodeRegions(mask.text, mask.slots, mask.sentinel);
   assert.equal(restored, source);
 });

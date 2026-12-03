@@ -7,11 +7,11 @@ const { assertJsonValue } = require("./contributionService.cjs");
 const { PLUGIN_PROTOCOL_SCHEME } = require("./constants.cjs");
 
 const VIEW_CHANNELS = Object.freeze({
-  postMessage: "netcatty-plugin-view:post-message",
-  executeCommand: "netcatty-plugin-view:execute-command",
-  getState: "netcatty-plugin-view:get-state",
-  getEnvironment: "netcatty-plugin-view:get-environment",
-  setState: "netcatty-plugin-view:set-state",
+  postMessage: "intelligent-terminal-plugin-view:post-message",
+  executeCommand: "intelligent-terminal-plugin-view:execute-command",
+  getState: "intelligent-terminal-plugin-view:get-state",
+  getEnvironment: "intelligent-terminal-plugin-view:get-environment",
+  setState: "intelligent-terminal-plugin-view:set-state",
 });
 
 function normalizeBounds(bounds) {
@@ -44,7 +44,7 @@ class PluginViewHost {
     this.subscriptions.push(this.contributionService.onDidPostViewMessage((event) => {
       for (const instance of this.instances.values()) {
         if (instance.pluginId === event.pluginId && instance.viewId === event.viewId) {
-          instance.contents.send("netcatty-plugin-view:message", event.message);
+          instance.contents.send("intelligent-terminal-plugin-view:message", event.message);
         }
       }
     }));
@@ -84,7 +84,7 @@ class PluginViewHost {
       return this.contributionService.executeCommand(payload?.command, payload?.args, {
         source: "view",
         callerPluginId: instance.pluginId,
-        context: { "netcatty.view": instance.viewId },
+        context: { "intelligent-terminal.view": instance.viewId },
       });
     });
     ipcMain.handle(VIEW_CHANNELS.getState, (event) => {
@@ -136,7 +136,7 @@ class PluginViewHost {
     if (this.instances.has(instanceId)) throw new Error(`Plugin view already exists: ${instanceId}`);
     const packageRoot = await this.packageStore.preparePackageRoot(plugin);
     this.contributionService.assertViewActivationCurrent(activation, { context: payload.context });
-    const partition = `netcatty-plugin-view-${randomUUID()}`;
+    const partition = `intelligent-terminal-plugin-view-${randomUUID()}`;
     const pluginSession = this.electron.session.fromPartition(partition, { cache: false });
     let registration;
     let sessionRegistration;
@@ -212,7 +212,7 @@ class PluginViewHost {
       instance.attached = true;
       contentsView.setBounds(normalizeBounds(payload.bounds));
       instance.state = "open";
-      contents.send("netcatty-plugin-view:environment", this.environment);
+      contents.send("intelligent-terminal-plugin-view:environment", this.environment);
       return { instanceId };
     } catch (error) {
       if (this.instances.has(instanceId)) await this.close(instanceId, undefined, "open-failed");
@@ -238,14 +238,14 @@ class PluginViewHost {
   async postMessage(instanceId, message, sender) {
     const instance = this.#ownedInstance(instanceId, sender);
     assertJsonValue(message, "view message");
-    instance.contents.send("netcatty-plugin-view:message", message);
+    instance.contents.send("intelligent-terminal-plugin-view:message", message);
   }
 
   setEnvironment(environment) {
     assertJsonValue(environment, "environment");
     this.environment = { ...environment };
     for (const instance of this.instances.values()) {
-      instance.contents.send("netcatty-plugin-view:environment", this.environment);
+      instance.contents.send("intelligent-terminal-plugin-view:environment", this.environment);
     }
   }
 

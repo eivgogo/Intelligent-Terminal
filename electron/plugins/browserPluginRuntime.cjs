@@ -78,7 +78,7 @@ class BrowserPluginRuntime {
     if (!BrowserWindow || !MessageChannelMain || !session?.fromPartition) {
       throw new Error("Electron browser plugin runtime is unavailable");
     }
-    const partition = `netcatty-plugin-${randomUUID()}`;
+    const partition = `intelligent-terminal-plugin-${randomUUID()}`;
     const pluginSession = session.fromPartition(partition, { cache: false });
     const config = { ...runtimeConfig };
     this.registration = this.protocol.registerRuntime({
@@ -198,11 +198,11 @@ class BrowserPluginRuntime {
     let resolveRuntimeConnected;
     const runtimeConnected = new Promise((resolve) => { resolveRuntimeConnected = resolve; });
     const onPreloadMessage = (_event, channel) => {
-      if (channel === "netcatty-plugin:preload-ready") {
+      if (channel === "intelligent-terminal-plugin:preload-ready") {
         void this.logger.write("debug", "Plugin browser preload ready");
         resolvePreloadReady();
       }
-      if (channel === "netcatty-plugin:runtime-connected") {
+      if (channel === "intelligent-terminal-plugin:runtime-connected") {
         void this.logger.write("debug", "Plugin browser message port connected");
         resolveRuntimeConnected();
       }
@@ -226,7 +226,7 @@ class BrowserPluginRuntime {
       clearTimeout(preloadTimer);
     }
     this.#assertStarting(signal);
-    contents.postMessage("netcatty-plugin:connect", null, [port2]);
+    contents.postMessage("intelligent-terminal-plugin:connect", null, [port2]);
     let connectionTimer;
     const connectionDeadline = new Promise((_, reject) => {
       connectionTimer = setTimeout(
@@ -245,7 +245,7 @@ class BrowserPluginRuntime {
     }
     this.#assertStarting(signal);
     const initialized = await this.router.request("plugin.initialize", {
-      netcattyVersion: config.netcattyVersion,
+      intelligentTerminalVersion: config.intelligentTerminalVersion,
       apiVersion: config.apiVersion,
       supportedFeatures: config.supportedFeatures,
     }, { timeoutMs: PLUGIN_ACTIVATION_TIMEOUT_MS });

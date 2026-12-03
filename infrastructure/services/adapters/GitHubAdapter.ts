@@ -18,7 +18,7 @@ import {
   type SyncedFile,
   type GitHubDeviceCodeResponse,
 } from '../../../domain/sync';
-import { netcattyBridge } from '../netcattyBridge';
+import { intelligentTerminalBridge } from '../intelligentTerminalBridge';
 
 // ============================================================================
 // Types
@@ -120,7 +120,7 @@ export const startDeviceFlow = async (): Promise<DeviceFlowState> => {
   console.log('[GitHub] Starting device flow...');
   console.log('[GitHub] Client ID:', SYNC_CONSTANTS.GITHUB_CLIENT_ID);
 
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (bridge?.githubStartDeviceFlow) {
     return bridge.githubStartDeviceFlow({
       clientId: SYNC_CONSTANTS.GITHUB_CLIENT_ID,
@@ -177,7 +177,7 @@ export const pollForToken = async (
   signal?: AbortSignal
 ): Promise<OAuthTokens | null> => {
   const pollInterval = Math.max(interval, 5) * 1000; // Minimum 5 seconds
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
 
   while (Date.now() < expiresAt) {
     await delayWithSignal(pollInterval, signal);
@@ -324,7 +324,7 @@ export const validateToken = async (accessToken: string): Promise<boolean> => {
 // ============================================================================
 
 /**
- * Find existing Netcatty sync gist
+ * Find existing Intelligent Terminal sync gist
  */
 export const findSyncGist = async (
   accessToken: string,
@@ -424,7 +424,7 @@ const fetchGistRawContent = async (
   accessToken: string,
   rawUrl: string,
 ): Promise<string> => {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (bridge?.githubDownloadGistRawContent) {
     return bridge.githubDownloadGistRawContent({ accessToken, rawUrl });
   }

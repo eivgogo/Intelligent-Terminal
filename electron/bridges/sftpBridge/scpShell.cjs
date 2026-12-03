@@ -408,7 +408,7 @@ function normalizeFileProtocol(value) {
 }
 
 function isScpModeClient(client) {
-  return !!(client && client.__netcattyFileProtocol === "scp");
+  return !!(client && client.__intelligentTerminalFileProtocol === "scp");
 }
 
 module.exports = {

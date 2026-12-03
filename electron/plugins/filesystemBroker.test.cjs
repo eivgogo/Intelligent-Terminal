@@ -11,7 +11,7 @@ const { PluginFilesystemBroker, MAX_FILESYSTEM_BYTES } = require("./filesystemBr
 const { RPC_ERRORS } = require("./rpcRouter.cjs");
 
 function createRoot(context) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-filesystem-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-filesystem-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return fs.realpathSync(root);
 }

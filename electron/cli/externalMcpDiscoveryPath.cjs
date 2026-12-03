@@ -5,9 +5,15 @@ const path = require("node:path");
 const fs = require("node:fs");
 
 const EXTERNAL_MCP_STATE_DIR_NAME = "external-mcp";
-const EXTERNAL_MCP_DISCOVERY_ENV_VAR = "NETCATTY_EXTERNAL_MCP_DISCOVERY_FILE";
+const EXTERNAL_MCP_DISCOVERY_ENV_VAR = "INTELLIGENT_TERMINAL_EXTERNAL_MCP_DISCOVERY_FILE";
 const EXTERNAL_MCP_CHAT_SESSION_ID = "__external_mcp__";
-const FALLBACK_APP_DATA_DIR_NAME = "Netcatty";
+const FALLBACK_APP_DATA_DIR_NAME = "Intelligent Terminal";
+// The packaged app uses the lowercase package name while dev builds append
+// "Dev"; probe both so the launcher finds the discovery file either way.
+const LEGACY_APP_DATA_DIR_NAMES = [
+  "intelligent-terminal",
+  "Intelligent Terminal Dev",
+];
 
 function toUnpackedAsarPath(filePath) {
   return filePath.replace(/app\.asar([\\/])/, "app.asar.unpacked$1");
@@ -22,19 +28,24 @@ function getDefaultAppDataDirName(options = {}) {
       path.join(process.cwd(), "package.json"),
     ].filter(Boolean);
 
+  let packageName = null;
   for (const packageJsonPath of packageJsonPaths) {
     try {
       const packageJson = require(packageJsonPath);
       if (typeof packageJson?.productName === "string" && packageJson.productName) {
         return packageJson.productName;
       }
+      if (!packageName && typeof packageJson?.name === "string" && packageJson.name) {
+        packageName = packageJson.name;
+      }
     } catch {
       // Try next candidate.
     }
   }
 
-  // Prefer Electron productName casing over package.json "name" (netcatty).
-  return FALLBACK_APP_DATA_DIR_NAME;
+  // Mirror Electron: productName wins, otherwise package.json "name" decides
+  // the userData folder, so the CLI looks where the app actually writes.
+  return packageName || FALLBACK_APP_DATA_DIR_NAME;
 }
 
 function getPlatformUserDataRoot(appDataDirName) {
@@ -55,14 +66,12 @@ function getDefaultUserDataDir() {
 
 /**
  * Candidate userData roots the launcher may need when env is missing.
- * Includes packaged (Netcatty), lowercase package name, and Electron Dev (/dev).
+ * Includes the packaged name, the pre-rename names, and Electron Dev (/dev).
  */
 function listCandidateUserDataDirs(options = {}) {
   const names = Array.from(new Set([
     getDefaultAppDataDirName(options),
-    "Netcatty",
-    "netcatty",
-    "Netcatty Dev",
+    ...LEGACY_APP_DATA_DIR_NAMES,
   ].filter(Boolean)));
   const roots = [];
   for (const name of names) {
@@ -126,8 +135,8 @@ function resolveExistingExternalMcpDiscoveryFilePath(options = {}) {
 
 function getExternalMcpLauncherPath() {
   const fileName = process.platform === "win32"
-    ? "netcatty-external-mcp.cmd"
-    : "netcatty-external-mcp";
+    ? "intelligent-terminal-external-mcp.cmd"
+    : "intelligent-terminal-external-mcp";
   return toUnpackedAsarPath(path.join(__dirname, fileName));
 }
 

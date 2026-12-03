@@ -195,6 +195,7 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
     codebuddy: string;
     opencode: string;
     grok: string;
+    pi: string;
   } | null>(null);
   if (!initialManagedPathsRef.current) {
     initialManagedPathsRef.current = getInitialManagedAgentPaths(externalAgents);
@@ -267,6 +268,12 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
   const [grokCustomPath, setGrokCustomPath] = useState(() => initialManagedPathsRef.current?.grok ?? "");
   const [isResolvingGrok, setIsResolvingGrok] = useState(false);
 
+  const [piPathInfo, setPiPathInfo] = useState<AgentPathInfo | null>(
+    () => getSavedManagedAgentPathInfo(externalAgents, "pi"),
+  );
+  const [piCustomPath, setPiCustomPath] = useState(() => initialManagedPathsRef.current?.pi ?? "");
+  const [isResolvingPi, setIsResolvingPi] = useState(false);
+
   const codebuddyManagedAgent = useMemo(
     () => externalAgents.find((a) => a.id === "discovered_codebuddy"),
     [externalAgents],
@@ -320,7 +327,7 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
   useEffect(() => () => {
     mountedRef.current = false;
     codexRequestIdRef.current += 1;
-    for (const key of ["codex", "claude", "copilot", "cursor", "codebuddy", "opencode", "grok"] as ManagedAgentKey[]) {
+    for (const key of ["codex", "claude", "copilot", "cursor", "codebuddy", "opencode", "grok", "pi"] as ManagedAgentKey[]) {
       agentPathRequestIdRef.current[key] = (agentPathRequestIdRef.current[key] ?? 0) + 1;
     }
   }, []);
@@ -342,7 +349,9 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
               ? setCodebuddyPathInfo
               : agentKey === "opencode"
                 ? setOpencodePathInfo
-                : setGrokPathInfo;
+                : agentKey === "grok"
+                  ? setGrokPathInfo
+                  : setPiPathInfo;
 
     setInfo(result);
 
@@ -385,7 +394,9 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
               ? setIsResolvingCodebuddy
               : agentKey === "opencode"
                 ? setIsResolvingOpencode
-                : setIsResolvingGrok;
+                : agentKey === "grok"
+                  ? setIsResolvingGrok
+                  : setIsResolvingPi;
 
     setResolving(true);
     const requestId = (agentPathRequestIdRef.current[agentKey] ?? 0) + 1;
@@ -426,7 +437,9 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
                   ? setCodebuddyPathInfo
                   : agentKey === "opencode"
                     ? setOpencodePathInfo
-                    : setGrokPathInfo;
+                    : agentKey === "grok"
+                      ? setGrokPathInfo
+                      : setPiPathInfo;
         setInfo(result);
         return result;
       }
@@ -465,6 +478,7 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
       { key: "codebuddy", delayMs: 1280, path: initialPaths?.codebuddy ?? "" },
       { key: "opencode", delayMs: 1560, path: initialPaths?.opencode ?? "" },
       { key: "grok", delayMs: 1840, path: initialPaths?.grok ?? "" },
+      { key: "pi", delayMs: 2120, path: initialPaths?.pi ?? "" },
     ];
     const cancelTasks = tasks
       .filter((task) => !autoResolvedAgentStateRef.current[task.key])
@@ -682,7 +696,9 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
               ? opencodeCustomPath
               : agentKey === "grok"
                 ? grokCustomPath
-                : "";
+                : agentKey === "pi"
+                  ? piCustomPath
+                  : "";
     const result = await resolveAgentPath(agentKey, customPath, {
       refreshShellEnv: true,
       commandSource: customPath.trim() ? "manual" : "auto",
@@ -694,7 +710,7 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
         codexPath: result?.path || customPath.trim() || undefined,
       });
     }
-  }, [claudeCustomPath, codexCustomPath, copilotCustomPath, codebuddyCustomPath, opencodeCustomPath, grokCustomPath, resolveAgentPath, refreshCodexIntegration]);
+  }, [claudeCustomPath, codexCustomPath, copilotCustomPath, codebuddyCustomPath, opencodeCustomPath, grokCustomPath, piCustomPath, resolveAgentPath, refreshCodexIntegration]);
 
   const handleResetCustomPath = useCallback(async (agentKey: ManagedAgentKey) => {
     if (agentKey === "codex") {
@@ -709,6 +725,8 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
       setOpencodeCustomPath("");
     } else if (agentKey === "grok") {
       setGrokCustomPath("");
+    } else if (agentKey === "pi") {
+      setPiCustomPath("");
     }
 
     const result = await resolveAgentPath(agentKey, "", {
@@ -1069,6 +1087,21 @@ const SettingsAITab: React.FC<SettingsAITabProps> = ({
                   : "acp"
               }
               onGrokRuntimeChange={handleGrokRuntimeChange}
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            title={t('ai.pi.title')}
+            leading={<AgentIconBadge agent={{ id: "pi", icon: "pi", name: "Pi" }} variant="plain" className="h-5 w-5 text-muted-foreground/90" />}
+          >
+            <CopilotCliCard
+              pathInfo={piPathInfo}
+              isResolvingPath={isResolvingPi}
+              customPath={piCustomPath}
+              onCustomPathChange={setPiCustomPath}
+              onRecheckPath={() => void handleCheckCustomPath("pi")}
+              onResetPath={() => void handleResetCustomPath("pi")}
+              i18nPrefix="ai.pi"
             />
           </SettingsSection>
 

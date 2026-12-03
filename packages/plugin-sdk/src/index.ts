@@ -43,9 +43,9 @@ import type {
   SyncWriteObjectPayload,
   SyncWriteObjectResult,
   TerminalSessionSnapshot,
-} from "@netcatty/plugin-contract";
+} from "@intelligent-terminal/plugin-contract";
 
-export type * from "@netcatty/plugin-contract";
+export type * from "@intelligent-terminal/plugin-contract";
 
 export interface Disposable {
   dispose(): void;
@@ -727,7 +727,7 @@ export interface PluginStreams {
 
 export interface PluginContext {
   readonly pluginId: PluginId;
-  readonly netcattyVersion: SemanticVersion;
+  readonly intelligentTerminalVersion: SemanticVersion;
   readonly apiVersion: SemanticVersion;
   readonly enabledFeatures: ReadonlySet<FeatureId>;
   readonly subscriptions: DisposableStore;
@@ -748,7 +748,7 @@ export interface PluginContext {
   readonly logger: PluginLogger;
 }
 
-export interface NetcattyPlugin {
+export interface IntelligentTerminalPlugin {
   activate(context: PluginContext): void | Disposable | Promise<void | Disposable>;
   deactivate?(): void | Promise<void>;
 }
@@ -915,7 +915,7 @@ export class CancellationTokenSource implements Disposable {
   }
 }
 
-export function definePlugin<T extends NetcattyPlugin>(plugin: T): T {
+export function definePlugin<T extends IntelligentTerminalPlugin>(plugin: T): T {
   return plugin;
 }
 

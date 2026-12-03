@@ -121,7 +121,7 @@ function emitTerminalSessionData(contents, sessionId, data, options = {}) {
   }
   if (outputChannel?.send?.(sessionId, data, meta)) return true;
   const generation = options.session?._terminalSessionGeneration;
-  contents?.send("netcatty:data", {
+  contents?.send("intelligent-terminal:data", {
     sessionId,
     data,
     ...(meta ? { meta } : {}),

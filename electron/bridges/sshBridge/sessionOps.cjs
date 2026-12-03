@@ -572,14 +572,14 @@ function createSessionOpsApi(ctx) {
       if [ -n "$_rc_cwd" ]; then printf '%s\\n' "$_rc_cwd"; return 0; fi
       if command -v lsof >/dev/null 2>&1; then
         _rc_cwd=$(LC_ALL=C lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -n1)
-        if [ -n "$_rc_cwd" ]; then printf 'NETCATTY_LSOF_CWD=%s\\n' "$_rc_cwd"; return 0; fi
+        if [ -n "$_rc_cwd" ]; then printf 'INTELLIGENT_TERMINAL_LSOF_CWD=%s\\n' "$_rc_cwd"; return 0; fi
       fi
       return 1
     }
     login="$TARGET_LOGIN"
     [ -n "$login" ] || login=$(find_login_shell "$PPID")
     if [ -n "$login" ]; then
-      printf 'NETCATTY_LOGIN_PID=%s\\n' "$login" >&2
+      printf 'INTELLIGENT_TERMINAL_LOGIN_PID=%s\\n' "$login" >&2
       pid=$(find_active_shell "$login")
       [ -n "$pid" ] || pid="$login"
       cwd=$(read_shell_cwd "$pid")
@@ -630,11 +630,11 @@ function createSessionOpsApi(ctx) {
                 return;
               }
               const rawPath = stdout.replace(/\r?\n$/, '');
-              const lsofPrefix = 'NETCATTY_LSOF_CWD=';
+              const lsofPrefix = 'INTELLIGENT_TERMINAL_LSOF_CWD=';
               const path = rawPath.startsWith(lsofPrefix)
                 ? decodeLsofFileName(rawPath.slice(lsofPrefix.length))
                 : rawPath;
-              const loginPidMatch = stderr.match(/(?:^|\n)NETCATTY_LOGIN_PID=(\d+)(?:\n|$)/);
+              const loginPidMatch = stderr.match(/(?:^|\n)INTELLIGENT_TERMINAL_LOGIN_PID=(\d+)(?:\n|$)/);
               if (loginPidMatch && !isTargetedRecovery) {
                 session.shellPid = loginPidMatch[1];
               }
@@ -1008,7 +1008,7 @@ function createSessionOpsApi(ctx) {
         `procs=$(ps -A -o pid=,%mem=,comm= 2>/dev/null | sort -k2 -rn | head -10 | awk '{gsub(/;/,"_",$3);printf "%s;%.1f;%s,",$1,$2,$3}' | sed 's/,$//')`,
         // Disk: -P keeps a stable six-column POSIX layout on macOS.
         `mounts=$(mount 2>/dev/null || true)`,
-        `disks=$({ printf "%s\n" "$mounts"; printf "__NETCATTY_DF__\n"; df -kP 2>/dev/null; } | awk '$0=="__NETCATTY_DF__"{in_df=1;next} !in_df{if($1~/^\/dev\/disk/&&(index($0,"(apfs,")||index($0,"(apfs)"))){key=$1;sub(/s[0-9].*$/,"",key);capacity[$1]="apfs:" key}next} $1=="Filesystem"{next} index($1,"/dev/")==1{m=$6;if(m=="/"||index(m,"/Volumes/")==1){t=$2/1048576;key=(($1 in capacity)?capacity[$1]:$1);if(key~/^apfs:/){u=($2-$4)/1048576;p=(t>0?int(u*100/t+0.5):0)}else{u=$3/1048576;p=$5;gsub(/%/,"",p)}printf "%s:%.6f:%.6f:%s:%s,",m,u,t,p,key}}' | sed 's/,$//')`,
+        `disks=$({ printf "%s\n" "$mounts"; printf "__INTELLIGENT_TERMINAL_DF__\n"; df -kP 2>/dev/null; } | awk '$0=="__INTELLIGENT_TERMINAL_DF__"{in_df=1;next} !in_df{if($1~/^\/dev\/disk/&&(index($0,"(apfs,")||index($0,"(apfs)"))){key=$1;sub(/s[0-9].*$/,"",key);capacity[$1]="apfs:" key}next} $1=="Filesystem"{next} index($1,"/dev/")==1{m=$6;if(m=="/"||index(m,"/Volumes/")==1){t=$2/1048576;key=(($1 in capacity)?capacity[$1]:$1);if(key~/^apfs:/){u=($2-$4)/1048576;p=(t>0?int(u*100/t+0.5):0)}else{u=$3/1048576;p=$5;gsub(/%/,"",p)}printf "%s:%.6f:%.6f:%s:%s,",m,u,t,p,key}}' | sed 's/,$//')`,
         // Network: Link# lines only, exclude loopback, detect column shift (no MAC addr → cols shift left)
         `net=$(netstat -ibn 2>/dev/null | awk 'NR==1{for(i=1;i<=NF;i++){if($i=="Ibytes")ib=i;if($i=="Obytes")ob=i}next} ib&&ob&&$1~/^[[:alpha:]]/&&$1!~/^lo/&&$0~/<Link#/{name=$1;gsub(/[*]/,"",name);rx=$(ib)+0;tx=$(ob)+0;if(rx>0||tx>0){seen[name]=rx ":" tx}} END{for(name in seen)printf "%s:%s,",name,seen[name]}' | sed 's/,$//')`,
         `hostname_value=$(hostname 2>/dev/null || uname -n 2>/dev/null || echo "")`,
@@ -1025,7 +1025,7 @@ function createSessionOpsApi(ctx) {
       // even when their source name looks like an ordinary remote path.
       // Fall back to the old layout for BusyBox builds without df -T.
       const linuxDiskAwk = String.raw`awk '
-        $0 == "__NETCATTY_DF__" { in_df = 1; next }
+        $0 == "__INTELLIGENT_TERMINAL_DF__" { in_df = 1; next }
         !in_df {
           on_marker = index($0, " on ");
           if (on_marker > 1) {
@@ -1086,8 +1086,8 @@ function createSessionOpsApi(ctx) {
           printf "%s:%.6f:%.6f:%s:%s,", mount_point, used, total, percent, metadata;
         }
       '`;
-      const linuxDiskTable = `{ LC_ALL=C mount 2>/dev/null; printf "%s\\n" "__NETCATTY_DF__"; LC_ALL=C df -kPT 2>/dev/null || LC_ALL=C df -kP 2>/dev/null; }`;
-      const linuxDiskRoot = `{ LC_ALL=C mount 2>/dev/null; printf "%s\\n" "__NETCATTY_DF__"; LC_ALL=C df -kPT / 2>/dev/null || LC_ALL=C df -kP / 2>/dev/null; }`;
+      const linuxDiskTable = `{ LC_ALL=C mount 2>/dev/null; printf "%s\\n" "__INTELLIGENT_TERMINAL_DF__"; LC_ALL=C df -kPT 2>/dev/null || LC_ALL=C df -kP 2>/dev/null; }`;
+      const linuxDiskRoot = `{ LC_ALL=C mount 2>/dev/null; printf "%s\\n" "__INTELLIGENT_TERMINAL_DF__"; LC_ALL=C df -kPT / 2>/dev/null || LC_ALL=C df -kP / 2>/dev/null; }`;
     
       // Command to get CPU (overall + per-core), Memory, and Network stats
       // This command is designed to work across most Linux distributions

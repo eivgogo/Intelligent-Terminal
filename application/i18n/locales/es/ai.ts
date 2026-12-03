@@ -63,7 +63,7 @@ export const esAiMessages: Messages = {
   'ai.codex.connectedCustomConfig': 'Conectado mediante ~/.codex/config.toml',
   'ai.codex.customConfigIncomplete': 'Configuración personalizada detectada (falta la variable de entorno)',
   'ai.codex.customConfigHint': 'Usando el proveedor personalizado "{provider}" configurado en ~/.codex/config.toml: no se necesita inicio de sesión con ChatGPT.',
-  'ai.codex.customConfigMissingEnvKey': 'Advertencia: {envKey} no está definida en tu entorno de shell. Expórtala (o inicia netcatty desde un shell que la tenga) para que Codex pueda autenticarse.',
+  'ai.codex.customConfigMissingEnvKey': 'Advertencia: {envKey} no está definida en tu entorno de shell. Expórtala (o inicia intelligent-terminal desde un shell que la tenga) para que Codex pueda autenticarse.',
   'ai.codex.notConnected': 'No conectado',
   'ai.codex.statusUnknown': 'Estado desconocido',
   'ai.codex.path': 'Ruta:',
@@ -233,6 +233,18 @@ export const esAiMessages: Messages = {
   'ai.grok.runtime.streamingJson.hint':
     'Usando streaming-json headless (grok -p --output-format streaming-json). El archivo .grok/config.toml del proyecto se usa para la inyección de MCP.',
 
+  // AI Pi (pi coding agent)
+  'ai.pi.title': 'Pi',
+  'ai.pi.description': 'CLI del agente de programación Pi (@earendil-works/pi-coding-agent). Inicia sesión con `pi auth login <provider>` o exporta la clave API del proveedor y luego selecciónalo como agente externo.',
+  'ai.pi.detecting': 'Detectando...',
+  'ai.pi.detected': 'Detectado',
+  'ai.pi.notFound': 'No encontrado',
+  'ai.pi.path': 'Ruta:',
+  'ai.pi.notFoundHint': 'No se encontró pi en el PATH. Instálalo con `npm install -g @earendil-works/pi-coding-agent` o indica la ruta del ejecutable a continuación.',
+  'ai.pi.customPathPlaceholder': 'p. ej. ~/.local/bin/pi',
+  'ai.pi.check': 'Verificar',
+  'ai.pi.resetPath': 'Restablecer',
+
   // AI Default Agent
   'ai.defaultAgent': 'Agente predeterminado',
   'ai.defaultAgent.description': 'Agente que se usará al iniciar una nueva sesión de IA',
@@ -296,7 +308,7 @@ export const esAiMessages: Messages = {
   'ai.externalMcp.installCodex': 'Instala Codex por separado y luego haz clic en Actualizar.',
   'ai.externalMcp.installClaude': 'Instala Claude Code por separado y luego haz clic en Actualizar.',
   'ai.externalMcp.installGrok': 'Instala la CLI de Grok por separado y luego haz clic en Actualizar.',
-  'ai.externalMcp.conflict.description': 'Ya existe una entrada netcatty-external que apunta a otro lugar. Quítala o edítala manualmente.',
+  'ai.externalMcp.conflict.description': 'Ya existe una entrada intelligent-terminal-external que apunta a otro lugar. Quítala o edítala manualmente.',
   'ai.externalMcp.enableForLauncher': 'Habilita el MCP externo para obtener una ruta de launcher utilizable.',
   'ai.externalMcp.cursor.title': 'Cursor / otros clientes',
   'ai.externalMcp.cursor.description': 'Combina esto en tu configuración de MCP (por ejemplo, ~/.cursor/mcp.json). No reemplaces todo el archivo si ya tienes otros servidores.',

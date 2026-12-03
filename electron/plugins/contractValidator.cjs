@@ -94,7 +94,7 @@ function assertStreamFrameSchema(value) {
 }
 
 function resolveContractRuntimePath(...segments) {
-  return path.join(__dirname, "..", "..", "node_modules", "@netcatty", "plugin-contract", "dist", ...segments);
+  return path.join(__dirname, "..", "..", "node_modules", "@intelligent-terminal", "plugin-contract", "dist", ...segments);
 }
 
 module.exports = {

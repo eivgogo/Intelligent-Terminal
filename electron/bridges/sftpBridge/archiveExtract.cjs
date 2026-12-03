@@ -133,7 +133,7 @@ function buildSingleFileExtractCommand(decoder, qArchive, outputPath, encoding) 
     "n=0",
     "stage=",
     "while [ \"$n\" -lt 32 ]; do",
-    "  candidate=\"$out.netcatty-extract.$$.$n\"",
+    "  candidate=\"$out.intelligent-terminal-extract.$$.$n\"",
     "  if (umask 077; set -C; : > \"$candidate\") 2>/dev/null; then",
     "    stage=\"$candidate\"",
     "    break",
@@ -195,7 +195,7 @@ function isMissingBinaryError(error) {
 
 async function allocateLocalStagingFile(destFile) {
   for (let i = 0; i < 32; i += 1) {
-    const stagingFile = `${destFile}.netcatty-extract.${crypto.randomBytes(6).toString("hex")}`;
+    const stagingFile = `${destFile}.intelligent-terminal-extract.${crypto.randomBytes(6).toString("hex")}`;
     try {
       const handle = await fs.promises.open(stagingFile, "wx");
       await handle.close();
@@ -220,7 +220,7 @@ async function replaceLocalFile(stagingFile, destFile) {
     await fs.promises.rename(stagingFile, destFile);
   } catch (error) {
     if (error?.code === "EEXIST" || error?.code === "EPERM") {
-      const backupFile = `${destFile}.netcatty-backup.${crypto.randomBytes(6).toString("hex")}`;
+      const backupFile = `${destFile}.intelligent-terminal-backup.${crypto.randomBytes(6).toString("hex")}`;
       await fs.promises.rename(destFile, backupFile);
       try {
         await fs.promises.rename(stagingFile, destFile);

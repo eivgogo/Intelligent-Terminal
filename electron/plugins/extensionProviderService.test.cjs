@@ -960,7 +960,7 @@ test("sync providers require provider.sync and only exchange encrypted object by
         };
       }
       if (params.operation === "readObject") {
-        assert.equal(params.payload.key, "netcatty-vault.json");
+        assert.equal(params.payload.key, "intelligent-terminal-vault.json");
         assert.equal(typeof params.payload.outputStreamId, "string");
         return {
           requestId: params.requestId,
@@ -976,7 +976,7 @@ test("sync providers require provider.sync and only exchange encrypted object by
       }
       if (params.operation === "writeObject") {
         writePayload = params.payload;
-        assert.equal(params.payload.key, "netcatty-vault.json");
+        assert.equal(params.payload.key, "intelligent-terminal-vault.json");
         assert.equal(params.payload.encoding, "base64");
         assert.equal(Buffer.from(params.payload.data, "base64").equals(cipher), true);
         return {
@@ -1013,7 +1013,7 @@ test("sync providers require provider.sync and only exchange encrypted object by
 
   const read = await h.service.readSyncObject({
     providerId: "com.example.transport.sync",
-    key: "netcatty-vault.json",
+    key: "intelligent-terminal-vault.json",
   });
   assert.equal(read.found, true);
   assert.equal(Buffer.from(read.bytes).equals(cipher), true);
@@ -1021,7 +1021,7 @@ test("sync providers require provider.sync and only exchange encrypted object by
 
   const written = await h.service.writeSyncObject({
     providerId: "com.example.transport.sync",
-    key: "netcatty-vault.json",
+    key: "intelligent-terminal-vault.json",
     bytes: cipher,
   });
   assert.equal(written.created, true);
@@ -1030,7 +1030,7 @@ test("sync providers require provider.sync and only exchange encrypted object by
 
   const deleted = await h.service.deleteSyncObject({
     providerId: "com.example.transport.sync",
-    key: "netcatty-vault.json",
+    key: "intelligent-terminal-vault.json",
   });
   assert.equal(deleted.deleted, true);
 
@@ -1075,7 +1075,7 @@ test("sync writeObject streams large encrypted objects outside the JSON budget",
   });
   const result = await h.service.writeSyncObject({
     providerId: "com.example.transport.sync",
-    key: "netcatty-vault.json",
+    key: "intelligent-terminal-vault.json",
     bytes: large,
   });
   assert.equal(sawStream, true);

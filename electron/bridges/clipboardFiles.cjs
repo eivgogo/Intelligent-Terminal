@@ -167,7 +167,7 @@ function formatClipboardImageTimestamp(date = new Date()) {
 }
 
 function createClipboardImageFileName(date = new Date()) {
-  return `netcatty-paste-${formatClipboardImageTimestamp(date)}.png`;
+  return `intelligent-terminal-paste-${formatClipboardImageTimestamp(date)}.png`;
 }
 
 async function readClipboardImage({

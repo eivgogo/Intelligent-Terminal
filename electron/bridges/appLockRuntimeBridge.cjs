@@ -308,7 +308,7 @@ function createAppLockController({
       timeoutMinutes: settings.timeoutMinutes,
       canLock: () => canLockFromSettings(getSettings()),
       onIdleLock: (nextState) => {
-        broadcast("netcatty:appLock:runtimeStateChanged", nextState);
+        broadcast("intelligent-terminal:appLock:runtimeStateChanged", nextState);
       },
     });
   }
@@ -534,7 +534,7 @@ function createAppLockController({
     const saved = await settingsStore.save(nextSettings);
     syncIdleTimer();
     const publicSaved = getPublicSettings();
-    broadcast("netcatty:appLock:settingsChanged", publicSaved);
+    broadcast("intelligent-terminal:appLock:settingsChanged", publicSaved);
     return publicSaved;
   }
 
@@ -594,7 +594,7 @@ function createAppLockController({
     if (fail) return fail;
     const runtimeState = runtimeBridge.unlock();
     syncIdleTimer();
-    broadcast("netcatty:appLock:runtimeStateChanged", runtimeState);
+    broadcast("intelligent-terminal:appLock:runtimeStateChanged", runtimeState);
     return saved;
   }
 
@@ -617,7 +617,7 @@ function createAppLockController({
     if (fail) return fail;
     const runtimeState = runtimeBridge.unlock();
     syncIdleTimer();
-    broadcast("netcatty:appLock:runtimeStateChanged", runtimeState);
+    broadcast("intelligent-terminal:appLock:runtimeStateChanged", runtimeState);
     return saved;
   }
 
@@ -666,7 +666,7 @@ function createAppLockController({
     });
     if (fail) return fail;
     // While lock was disabled the renderer never reported activity. Re-arming
-    // the idle timer on enable would schedule an immediate lock if Netcatty
+    // the idle timer on enable would schedule an immediate lock if Intelligent Terminal
     // has been open longer than the timeout. Record fresh activity first
     // (Codex P2 on dbe1a746).
     if (enablingFromNoVerifier) {
@@ -767,7 +767,7 @@ function createAppLockController({
     }
     const nextState = runtimeBridge.lock(reason);
     syncIdleTimer();
-    broadcast("netcatty:appLock:runtimeStateChanged", nextState);
+    broadcast("intelligent-terminal:appLock:runtimeStateChanged", nextState);
     return nextState;
   }
 
@@ -796,7 +796,7 @@ function createAppLockController({
       passwordUnlockFailureCount = 0;
       const nextState = runtimeBridge.unlock();
       syncIdleTimer();
-      broadcast("netcatty:appLock:runtimeStateChanged", nextState);
+      broadcast("intelligent-terminal:appLock:runtimeStateChanged", nextState);
       return { ok: true };
     }
     if (!password) {
@@ -833,7 +833,7 @@ function createAppLockController({
     passwordUnlockFailureCount = 0;
     const nextState = runtimeBridge.unlock();
     syncIdleTimer();
-    broadcast("netcatty:appLock:runtimeStateChanged", nextState);
+    broadcast("intelligent-terminal:appLock:runtimeStateChanged", nextState);
     return { ok: true };
   }
 
@@ -914,7 +914,7 @@ function createAppLockController({
 
       const nextState = runtimeBridge.unlock();
       syncIdleTimer();
-      broadcast("netcatty:appLock:runtimeStateChanged", nextState);
+      broadcast("intelligent-terminal:appLock:runtimeStateChanged", nextState);
       return { ok: true };
     })();
     try {
@@ -931,39 +931,39 @@ function createAppLockController({
   }
 
   function registerHandlers(ipcMain) {
-    ipcMain.handle("netcatty:appLock:getRuntimeState", () => getRuntimeState());
-    ipcMain.handle("netcatty:appLock:getSettings", () => getPublicSettings());
+    ipcMain.handle("intelligent-terminal:appLock:getRuntimeState", () => getRuntimeState());
+    ipcMain.handle("intelligent-terminal:appLock:getSettings", () => getPublicSettings());
     ipcMain.handle(
-      "netcatty:appLock:setTimeoutMinutes",
+      "intelligent-terminal:appLock:setTimeoutMinutes",
       (_event, timeoutMinutes) => setTimeoutMinutes(timeoutMinutes),
     );
-    ipcMain.handle("netcatty:appLock:requestEnable", () => requestEnable());
+    ipcMain.handle("intelligent-terminal:appLock:requestEnable", () => requestEnable());
     ipcMain.handle(
-      "netcatty:appLock:requestDisable",
+      "intelligent-terminal:appLock:requestDisable",
       (_event, currentPassword) => requestDisable(currentPassword),
     );
-    ipcMain.handle("netcatty:appLock:requestReset", (_event, currentPassword) =>
+    ipcMain.handle("intelligent-terminal:appLock:requestReset", (_event, currentPassword) =>
       requestReset(currentPassword),
     );
-    ipcMain.handle("netcatty:appLock:requestPasswordChange", (_event, input) =>
+    ipcMain.handle("intelligent-terminal:appLock:requestPasswordChange", (_event, input) =>
       requestPasswordChange(input),
     );
-    ipcMain.handle("netcatty:appLock:setLocked", (_event, reason) =>
+    ipcMain.handle("intelligent-terminal:appLock:setLocked", (_event, reason) =>
       setLocked(reason),
     );
-    ipcMain.handle("netcatty:appLock:requestUnlock", (_event, password) =>
+    ipcMain.handle("intelligent-terminal:appLock:requestUnlock", (_event, password) =>
       requestUnlock(password),
     );
-    ipcMain.handle("netcatty:appLock:getSystemUnlockStatus", () =>
+    ipcMain.handle("intelligent-terminal:appLock:getSystemUnlockStatus", () =>
       getSystemUnlockStatus(),
     );
-    ipcMain.handle("netcatty:appLock:setSystemUnlockEnabled", (_event, input) =>
+    ipcMain.handle("intelligent-terminal:appLock:setSystemUnlockEnabled", (_event, input) =>
       setSystemUnlockEnabled(input),
     );
-    ipcMain.handle("netcatty:appLock:requestSystemUnlock", () =>
+    ipcMain.handle("intelligent-terminal:appLock:requestSystemUnlock", () =>
       requestSystemUnlock(),
     );
-    ipcMain.handle("netcatty:appLock:reportActivity", () => reportActivity());
+    ipcMain.handle("intelligent-terminal:appLock:reportActivity", () => reportActivity());
   }
 
   return {

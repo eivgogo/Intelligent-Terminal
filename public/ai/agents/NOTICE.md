@@ -1,6 +1,6 @@
 # Agent icons
 
-## Originally authored for netcatty
+## Originally authored for intelligent-terminal
 
 - `terminal.svg`, `plus.svg`, and other generic UI glyphs.
 

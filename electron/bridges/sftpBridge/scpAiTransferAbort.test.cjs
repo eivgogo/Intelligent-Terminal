@@ -39,7 +39,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
   let sftpClients;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-scp-ai-abort-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-scp-ai-abort-"));
     sftpClients = new Map();
     sftpBridge.init({
       electronModule: {},
@@ -75,8 +75,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     const client = {
       client: { exec: () => {} },
       sftp: null,
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
       async end() {},
     };
     sftpClients.set(id, client);
@@ -117,8 +117,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     });
     backend.stat = async () => ({ type: "file", isDirectory: false, size: 256 });
     sftpClients.set("scp-transition-abort", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
 
     const localPath = path.join(tmpDir, "transition-abort.bin");
@@ -152,8 +152,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     });
     backend.stat = async () => ({ type: "file", isDirectory: false, size: 256 });
     sftpClients.set("scp-transition-close", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
 
     const localPath = path.join(tmpDir, "transition-close.bin");
@@ -186,8 +186,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     });
     sftpClients.set("scp-read-signal", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
 
     const read = sftpBridge.readSftpBinary(null, {
@@ -219,8 +219,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-late-abort", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "late-abort.bin");
     const original = Buffer.from("existing-local-content");
@@ -250,8 +250,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-symlink-download", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "symlink-download.bin");
 
@@ -279,8 +279,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-local-symlink", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const referentPath = path.join(tmpDir, "symlink-target.bin");
     const localPath = path.join(tmpDir, "download-link.bin");
@@ -313,8 +313,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-broken-link-chain", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const finalPath = path.join(tmpDir, "missing-final.bin");
     const intermediatePath = path.join(tmpDir, "intermediate-link.bin");
@@ -348,8 +348,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-directory-link", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const directoryPath = path.join(tmpDir, "preserved-directory");
     const preservedPath = path.join(directoryPath, "keep.txt");
@@ -383,8 +383,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-direct-directory", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const directoryPath = path.join(tmpDir, "direct-preserved-directory");
     const preservedPath = path.join(directoryPath, "keep.txt");
@@ -417,8 +417,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-link-loop", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const firstLink = path.join(tmpDir, "first-loop-link");
     const secondLink = path.join(tmpDir, "second-loop-link");
@@ -451,8 +451,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-repeated-link", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const nestedDir = path.join(tmpDir, "repeated-link-dir");
     const upLink = path.join(nestedDir, "up");
@@ -485,8 +485,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-local-mode", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "private-download.bin");
     await fs.promises.writeFile(localPath, Buffer.from("private-old-content"), { mode: 0o600 });
@@ -517,8 +517,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-parent-link-change", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const firstDir = path.join(tmpDir, "first-parent");
     const secondDir = path.join(tmpDir, "second-parent");
@@ -556,7 +556,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     assert.deepEqual(await fs.promises.readFile(path.join(firstDir, "target.bin")), firstOriginal);
     assert.deepEqual(await fs.promises.readFile(path.join(secondDir, "target.bin")), secondOriginal);
     const leftovers = (await fs.promises.readdir(secondDir))
-      .filter((name) => name.includes(".netcatty-") || name.includes(".backup"));
+      .filter((name) => name.includes(".intelligent-terminal-") || name.includes(".backup"));
     assert.deepEqual(leftovers, []);
   });
 
@@ -574,8 +574,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-mode-setup-failure", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "mode-setup-failure.bin");
     const original = Buffer.from("private-original");
@@ -584,7 +584,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
 
     const originalChmod = fs.promises.chmod;
     fs.promises.chmod = async (filePath, mode) => {
-      if (String(filePath).includes(".netcatty-") && String(filePath).endsWith(".ready")) {
+      if (String(filePath).includes(".intelligent-terminal-") && String(filePath).endsWith(".ready")) {
         const error = new Error("injected chmod failure");
         error.code = "EPERM";
         throw error;
@@ -604,7 +604,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     assert.deepEqual(await fs.promises.readFile(localPath), original);
     assert.equal((await fs.promises.stat(localPath)).mode & 0o777, 0o600);
     const leftovers = (await fs.promises.readdir(tmpDir))
-      .filter((name) => name.includes("mode-setup-failure.bin.netcatty-"));
+      .filter((name) => name.includes("mode-setup-failure.bin.intelligent-terminal-"));
     assert.deepEqual(leftovers, []);
   });
 
@@ -622,8 +622,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-late-directory", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "late-directory-target");
     const savedOriginalPath = path.join(tmpDir, "saved-late-original.bin");
@@ -635,7 +635,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     let markChmodStarted;
     const chmodStarted = new Promise((resolve) => { markChmodStarted = resolve; });
     fs.promises.chmod = async (filePath, mode) => {
-      if (String(filePath).includes(".netcatty-") && String(filePath).endsWith(".ready")) {
+      if (String(filePath).includes(".intelligent-terminal-") && String(filePath).endsWith(".ready")) {
         markChmodStarted();
         await new Promise((resolve) => { releaseChmod = resolve; });
       }
@@ -657,7 +657,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     assert.equal((await fs.promises.stat(localPath)).isDirectory(), true);
     assert.deepEqual(await fs.promises.readFile(savedOriginalPath), original);
     const leftovers = (await fs.promises.readdir(tmpDir))
-      .filter((name) => name.includes("late-directory-target.netcatty-"));
+      .filter((name) => name.includes("late-directory-target.intelligent-terminal-"));
     assert.deepEqual(leftovers, []);
   });
 
@@ -675,8 +675,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-same-mode-replacement", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "same-mode-replacement.bin");
     const savedOriginalPath = path.join(tmpDir, "saved-same-mode-original.bin");
@@ -690,7 +690,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     let markChmodStarted;
     const chmodStarted = new Promise((resolve) => { markChmodStarted = resolve; });
     fs.promises.chmod = async (filePath, mode) => {
-      if (String(filePath).includes(".netcatty-") && String(filePath).endsWith(".ready")) {
+      if (String(filePath).includes(".intelligent-terminal-") && String(filePath).endsWith(".ready")) {
         markChmodStarted();
         await new Promise((resolve) => { releaseChmod = resolve; });
       }
@@ -714,7 +714,7 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
     assert.deepEqual(await fs.promises.readFile(savedOriginalPath), original);
     assert.equal((await fs.promises.stat(localPath)).mode & 0o777, 0o600);
     const leftovers = (await fs.promises.readdir(tmpDir))
-      .filter((name) => name.includes("same-mode-replacement.bin.netcatty-"));
+      .filter((name) => name.includes("same-mode-replacement.bin.intelligent-terminal-"));
     assert.deepEqual(leftovers, []);
   });
 
@@ -730,8 +730,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-promotion-abort", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "promotion-abort.bin");
     const original = Buffer.from("existing-local-content");
@@ -771,8 +771,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-final-rename-abort", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "final-rename-abort.bin");
     const original = Buffer.from("existing-local-content");
@@ -812,8 +812,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-rollback-failure", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "rollback-failure.bin");
     const original = Buffer.from("existing-local-content");
@@ -865,8 +865,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-pre-publish-rollback-failure", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "pre-publish-rollback-failure.bin");
     fs.writeFileSync(localPath, Buffer.from("existing-local-content"));
@@ -946,8 +946,8 @@ describe("AI/MCP SCP transfer abort on shipped download/upload entry points", ()
       },
     };
     sftpClients.set("scp-setup-abort", {
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
     });
     const localPath = path.join(tmpDir, "setup.bin");
     fs.writeFileSync(localPath, Buffer.alloc(16, 1));

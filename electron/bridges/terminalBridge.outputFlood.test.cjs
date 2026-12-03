@@ -247,7 +247,7 @@ test("closing a local terminal discards buffered output instead of flushing it",
   bridge.closeSession({ sender: {} }, { sessionId: "local-flood-close" });
 
   assert.deepEqual(sent, [{
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "local-flood-close", exitCode: 0, reason: "closed" },
   }]);
 });
@@ -309,7 +309,7 @@ test("local terminal exit waits for paced buffered output drain", async () => {
   spawns[0].emitData(Buffer.from(output));
   spawns[0].emitExit({ exitCode: 0, signal: 0 });
 
-  assert.equal(sent.some((item) => item.channel === "netcatty:exit"), false);
+  assert.equal(sent.some((item) => item.channel === "intelligent-terminal:exit"), false);
 
   bridge.ackSessionFlow(
     { sender: {} },
@@ -319,11 +319,11 @@ test("local terminal exit waits for paced buffered output drain", async () => {
   await new Promise((resolve) => setTimeout(resolve, 20));
 
   const data = sent
-    .filter((item) => item.channel === "netcatty:data")
+    .filter((item) => item.channel === "intelligent-terminal:data")
     .map((item) => item.payload.data)
     .join("");
   assert.equal(data, output);
-  assert.equal(sent.some((item) => item.channel === "netcatty:exit"), true);
+  assert.equal(sent.some((item) => item.channel === "intelligent-terminal:exit"), true);
   assert.equal(sessions.has("local-flood-exit"), false);
 });
 
@@ -357,7 +357,7 @@ test("local terminal exit completes while renderer flow is paused", () => {
   spawns[0].emitData(Buffer.from("pending output"));
   spawns[0].emitExit({ exitCode: 0, signal: 0 });
 
-  assert.equal(sent.some((item) => item.channel === "netcatty:data"), false);
-  assert.equal(sent.some((item) => item.channel === "netcatty:exit"), true);
+  assert.equal(sent.some((item) => item.channel === "intelligent-terminal:data"), false);
+  assert.equal(sent.some((item) => item.channel === "intelligent-terminal:exit"), true);
   assert.equal(sessions.has("local-paused-exit"), false);
 });

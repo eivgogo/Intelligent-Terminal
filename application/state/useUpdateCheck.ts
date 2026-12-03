@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { checkForUpdates, getReleaseUrl, type ReleaseInfo, type UpdateCheckResult } from '../../infrastructure/services/updateService';
 import { localStorageAdapter } from '../../infrastructure/persistence/localStorageAdapter';
 import { STORAGE_KEY_UPDATE_DISMISSED_VERSION, STORAGE_KEY_UPDATE_LAST_CHECK, STORAGE_KEY_UPDATE_LATEST_RELEASE, STORAGE_KEY_AUTO_UPDATE_ENABLED, STORAGE_KEY_DEBUG_UPDATE_DEMO } from '../../infrastructure/config/storageKeys';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 
 // Check for updates at most once per hour
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -120,7 +120,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
     if (!enabled) return;
     const loadVersion = async () => {
       try {
-        const bridge = netcattyBridge.get();
+        const bridge = intelligentTerminalBridge.get();
         const info = await bridge?.getAppInfo?.();
         if (info?.version) {
           setUpdateState((prev) => ({ ...prev, currentVersion: info.version }));
@@ -137,7 +137,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
   // current state instead of showing stale 'idle'.
   useEffect(() => {
     if (!enabled) return;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     void bridge?.getUpdateStatus?.().then((snapshot) => {
       if (!snapshot || snapshot.status === 'idle') return;
 
@@ -183,7 +183,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
   // These fire automatically when autoDownload=true in the main process.
   useEffect(() => {
     if (!enabled) return;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
 
     // When electron-updater confirms no update in its feed, don't write
     // STORAGE_KEY_UPDATE_LAST_CHECK — that would throttle the GitHub API
@@ -462,7 +462,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
       //    electron-updater feed may still be reachable. Without this,
       //    environments where api.github.com is blocked would never attempt
       //    the auto-download path.
-      void netcattyBridge.get()?.checkForUpdate?.().then((res) => {
+      void intelligentTerminalBridge.get()?.checkForUpdate?.().then((res) => {
         if (res?.error && res?.supported !== false) {
           // Surface actual download-feed errors; unsupported platforms
           // (res.supported === false) should keep autoDownloadStatus at
@@ -524,7 +524,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
       : getReleaseUrl();
 
     try {
-      const bridge = netcattyBridge.get();
+      const bridge = intelligentTerminalBridge.get();
       if (bridge?.openExternal) {
         await bridge.openExternal(url);
         return;
@@ -537,13 +537,13 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
 
   const installUpdate = useCallback(() => {
     if (!enabled) return;
-    netcattyBridge.get()?.installUpdate?.();
+    intelligentTerminalBridge.get()?.installUpdate?.();
   }, [enabled]);
 
   const startDownload = useCallback(async () => {
     if (!enabled) return;
     if (autoDownloadStatusRef.current === 'downloading' || autoDownloadStatusRef.current === 'ready') return;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     try {
       const checkResult = await bridge?.checkForUpdate?.();
       if (!checkResult || checkResult.checking === true || checkResult.ready === true || checkResult.downloading === true) return;
@@ -689,7 +689,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
       // fallback instead of permanently skipping it — the auto-check may
       // fail silently (check-phase errors aren't broadcast to the renderer).
       try {
-        const snapshot = await netcattyBridge.get()?.getUpdateStatus?.();
+        const snapshot = await intelligentTerminalBridge.get()?.getUpdateStatus?.();
         if (snapshot?.isChecking) {
           debugLog('Main process check still in flight — rescheduling fallback');
           startupCheckTimeoutRef.current = setTimeout(async () => {
@@ -697,7 +697,7 @@ export function useUpdateCheck(options?: { autoUpdateEnabled?: boolean; enabled?
             // Re-check if the main process check is still running to avoid
             // duplicate notifications on very slow networks.
             try {
-              const snap = await netcattyBridge.get()?.getUpdateStatus?.();
+              const snap = await intelligentTerminalBridge.get()?.getUpdateStatus?.();
               if (snap?.isChecking || (snap?.status && snap.status !== 'idle')) return;
             } catch { /* fall through */ }
             debugLog('=== Rescheduled fallback check triggered ===');

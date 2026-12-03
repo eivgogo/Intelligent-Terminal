@@ -271,7 +271,7 @@ export interface ExternalAgentConfig {
   icon?: string;
   enabled: boolean;
   available?: boolean;
-  /** SDK backend key for managed agents (claude|codex|copilot|cursor|codebuddy|opencode|grok). */
+  /** SDK backend key for managed agents (claude|codex|copilot|cursor|codebuddy|opencode|grok|pi). */
   sdkBackend?: string;
   /** Cursor only: mutually exclusive auth — API key vs local `cursor-agent` CLI login. */
   cursorAuthMode?: CursorAuthMode;
@@ -329,8 +329,8 @@ export interface DiscoveredAgent {
   /** @deprecated Legacy discovery field from the pre-SDK migration. */
   acpCommand?: string;
   acpArgs?: string[];
-  /** SDK backend key (claude|codex|copilot|cursor|codebuddy|opencode|grok) — the routing value. */
-  sdkBackend?: 'claude' | 'codex' | 'copilot' | 'cursor' | 'codebuddy' | 'opencode' | 'grok';
+  /** SDK backend key (claude|codex|copilot|cursor|codebuddy|opencode|grok|pi) — the routing value. */
+  sdkBackend?: 'claude' | 'codex' | 'copilot' | 'cursor' | 'codebuddy' | 'opencode' | 'grok' | 'pi';
   /** Absolute resolved CLI path (preferred over `path`). */
   binPath?: string;
   installed?: boolean;
@@ -522,7 +522,7 @@ export interface AgentModelPreset {
   encodeDefaultThinking?: boolean;
   /**
    * Minimum agent CLI version that advertises this model (semver core).
-   * Netcatty is BYO-CLI: the packaged SDK does not replace the user's binary.
+   * Intelligent Terminal is BYO-CLI: the packaged SDK does not replace the user's binary.
    */
   minCliVersion?: string;
 }
@@ -790,6 +790,8 @@ export const CODEBUDDY_MODEL_PRESETS: AgentModelPreset[] = [
 // `opencode` server's provider catalog), so there is no meaningful static
 // fallback: `getAgentModelPresets` returns an empty list until the live catalog
 // arrives, and the composer shows a loading state instead of fabricated models.
+// Pi works the same way: its catalog depends on the providers the user signed
+// in to, so it comes from `pi --list-models` with no curated fallback list.
 
 // Curated Grok Build models when `grok models` is unavailable. IDs mirror the
 // public Grok Build / xAI coding agent lineup; live discovery still overrides.

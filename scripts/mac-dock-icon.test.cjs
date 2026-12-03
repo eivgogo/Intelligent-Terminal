@@ -200,7 +200,7 @@ test("macOS packages a native ICNS and sizes runtime Dock icons separately", () 
   assert.deepEqual(
     readRgbaPngAlphaBounds(path.join(projectRoot, "public/icon.png")),
     { minX: 99, minY: 99, maxX: 924, maxY: 924 },
-    "The packaged icon already looks correct when Netcatty is not running",
+    "The packaged icon already looks correct when Intelligent Terminal is not running",
   );
 
   for (const variant of APP_ICON_VARIANTS) {

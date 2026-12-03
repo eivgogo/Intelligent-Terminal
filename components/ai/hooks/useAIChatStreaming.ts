@@ -2,7 +2,7 @@
 export {
   useAIChatStreaming,
   isAIChatSessionStreaming,
-  getNetcattyBridge,
+  getIntelligentTerminalBridge,
   type ActiveCompactionUi,
   type DefaultTargetSessionHint,
 } from "../../../application/state/useAIChatStreaming";

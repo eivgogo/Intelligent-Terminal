@@ -63,7 +63,7 @@ export const enAiMessages: Messages = {
   'ai.codex.connectedCustomConfig': 'Connected via ~/.codex/config.toml',
   'ai.codex.customConfigIncomplete': 'Custom config detected (env var missing)',
   'ai.codex.customConfigHint': 'Using custom provider "{provider}" configured in ~/.codex/config.toml — no ChatGPT login needed.',
-  'ai.codex.customConfigMissingEnvKey': 'Warning: {envKey} is not set in your shell environment. Export it (or launch netcatty from a shell that has it) so Codex can authenticate.',
+  'ai.codex.customConfigMissingEnvKey': 'Warning: {envKey} is not set in your shell environment. Export it (or launch intelligent-terminal from a shell that has it) so Codex can authenticate.',
   'ai.codex.notConnected': 'Not connected',
   'ai.codex.statusUnknown': 'Status unknown',
   'ai.codex.path': 'Path:',
@@ -233,6 +233,18 @@ export const enAiMessages: Messages = {
   'ai.grok.runtime.streamingJson.hint':
     'Using headless streaming-json (grok -p --output-format streaming-json). Project .grok/config.toml is used for MCP injection.',
 
+  // AI Pi (pi coding agent)
+  'ai.pi.title': 'Pi',
+  'ai.pi.description': 'Pi coding agent CLI (@earendil-works/pi-coding-agent). Sign in with `pi auth login <provider>` or export a provider API key, then select it as an external agent.',
+  'ai.pi.detecting': 'Detecting...',
+  'ai.pi.detected': 'Detected',
+  'ai.pi.notFound': 'Not found',
+  'ai.pi.path': 'Path:',
+  'ai.pi.notFoundHint': 'Could not find pi in PATH. Install it with `npm install -g @earendil-works/pi-coding-agent` or specify the executable path below.',
+  'ai.pi.customPathPlaceholder': 'e.g. ~/.local/bin/pi',
+  'ai.pi.check': 'Check',
+  'ai.pi.resetPath': 'Reset',
+
   // AI Default Agent
   'ai.defaultAgent': 'Default Agent',
   'ai.defaultAgent.description': 'Agent to use when starting a new AI session',
@@ -296,7 +308,7 @@ export const enAiMessages: Messages = {
   'ai.externalMcp.installCodex': 'Install Codex separately, then click Refresh.',
   'ai.externalMcp.installClaude': 'Install Claude Code separately, then click Refresh.',
   'ai.externalMcp.installGrok': 'Install the Grok CLI separately, then click Refresh.',
-  'ai.externalMcp.conflict.description': 'A netcatty-external entry already exists and points elsewhere. Remove or edit it manually.',
+  'ai.externalMcp.conflict.description': 'A intelligent-terminal-external entry already exists and points elsewhere. Remove or edit it manually.',
   'ai.externalMcp.enableForLauncher': 'Enable External MCP to get a usable launcher path.',
   'ai.externalMcp.cursor.title': 'Cursor / other clients',
   'ai.externalMcp.cursor.description': 'Merge this into your MCP config (for example ~/.cursor/mcp.json). Do not replace the whole file if you already have other servers.',

@@ -349,7 +349,7 @@ test('isFixEligiblePr rejects forks', () => {
     body: auto.BOT_PR_MARKER,
     head: {
       ref: 'cursor/issue-1-99',
-      repo: { full_name: 'someone/Netcatty' },
+      repo: { full_name: 'someone/Intelligent Terminal' },
     },
     base: { repo: { full_name: 'binaricat/Netcatty' } },
     labels: ['automation:bot-pr'],
@@ -3145,13 +3145,13 @@ test('normalizeExternalResearchText accepts sourced research and explicit no-op'
 
   assert.equal(
     auto.normalizeExternalResearchText(
-      'RESEARCH_NOT_NEEDED: the report only concerns local Netcatty behavior',
+      'RESEARCH_NOT_NEEDED: the report only concerns local Intelligent Terminal behavior',
     ),
-    'RESEARCH_NOT_NEEDED: the report only concerns local Netcatty behavior',
+    'RESEARCH_NOT_NEEDED: the report only concerns local Intelligent Terminal behavior',
   );
   assert.equal(
     auto.normalizeExternalResearchText(
-      'RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved',
+      'RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved',
       {
         input: {
           issue: {
@@ -3167,15 +3167,15 @@ test('normalizeExternalResearchText accepts sourced research and explicit no-op'
         },
       },
     ),
-    'RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved',
+    'RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved',
   );
   assert.equal(
     auto.normalizeExternalResearchText([
       '```text',
-      'RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved',
+      'RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved',
       '```',
     ].join('\n')),
-    'RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved',
+    'RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved',
   );
 });
 
@@ -3183,7 +3183,7 @@ test('research input replaces only successfully proxied GitHub image attachments
   const attachmentUrl =
     'https://github.com/user-attachments/assets/4ef1f25a-934d-4537-9ec0-3a415d7e9a32';
   const noResearchNeeded =
-    'RESEARCH_NOT_NEEDED: the report only concerns local Netcatty behavior';
+    'RESEARCH_NOT_NEEDED: the report only concerns local Intelligent Terminal behavior';
   const input = {
     issue: {
       body: [
@@ -3438,7 +3438,7 @@ test('parseExternalResearchStream supports standard deltas and terminal result',
 });
 
 test('parseExternalResearchStream accepts the isolated fenced status from issue 2534', () => {
-  const status = 'RESEARCH_NOT_NEEDED: Issue is a Netcatty-local feature ask';
+  const status = 'RESEARCH_NOT_NEEDED: Issue is a Intelligent Terminal-local feature ask';
   const events = [
     {
       type: 'assistant',
@@ -3531,7 +3531,7 @@ test('parseExternalResearchStream prefers the final isolated status over stale e
 });
 
 test('parseExternalResearchStream falls back to a complete fenced status split across events', () => {
-  const status = 'RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved';
+  const status = 'RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved';
   const events = [
     {
       type: 'assistant',
@@ -3825,7 +3825,7 @@ test('parseExternalResearchStream keeps a valid terminal status over assistant f
     /conflicting research statuses/,
   );
 
-  const terminalNoOp = 'RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved';
+  const terminalNoOp = 'RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved';
   const statusLikeBodyFragment = [
     {
       type: 'assistant',
@@ -3876,7 +3876,7 @@ test('parseExternalResearchStream keeps a valid terminal status over assistant f
 
   assert.match(
     auto.parseExternalResearchStream(prefixedTerminalWithStatusLikeDelta, {}),
-    /^RESEARCH_NOT_NEEDED: only local Netcatty behavior is involved/,
+    /^RESEARCH_NOT_NEEDED: only local Intelligent Terminal behavior is involved/,
   );
 
   const bufferedDuplicate = [

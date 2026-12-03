@@ -76,7 +76,7 @@ test("runtime peer exposes secure host capabilities over the canonical RPC trans
     config: {
       pluginId: "com.example.peer",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "0.1.0-internal",
       enabledFeatures: [],
     },
@@ -126,7 +126,7 @@ test("runtime peer exposes secure host capabilities over the canonical RPC trans
     },
   });
   const initialized = await host.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });
@@ -177,7 +177,7 @@ test("runtime companion handles retry a failed stop request", async () => {
     config: {
       pluginId: "com.example.retry-stop",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "0.1.0-internal",
       enabledFeatures: [],
     },
@@ -194,7 +194,7 @@ test("runtime companion handles retry a failed stop request", async () => {
     },
   });
   await host.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });
@@ -238,7 +238,7 @@ test("runtime peer exposes contribution APIs and routes host UI events", async (
     config: {
       pluginId: "com.example.ui",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "0.1.0-internal",
       enabledFeatures: [],
       environment: {
@@ -291,7 +291,7 @@ test("runtime peer exposes contribution APIs and routes host UI events", async (
     },
   });
   await host.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });
@@ -367,7 +367,7 @@ test("runtime peer registers provider handlers and routes immutable terminal lif
     config: {
       pluginId: "com.example.provider",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "0.1.0-internal",
       enabledFeatures: [],
     },
@@ -405,7 +405,7 @@ test("runtime peer registers provider handlers and routes immutable terminal lif
     },
   });
   await host.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });
@@ -488,7 +488,7 @@ test("runtime peer routes connection and importer Provider operation maps", asyn
     config: {
       pluginId: "com.example.connection",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "0.1.0-internal",
       enabledFeatures: [],
     },
@@ -554,7 +554,7 @@ test("runtime peer routes connection and importer Provider operation maps", asyn
     },
   });
   await host.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });

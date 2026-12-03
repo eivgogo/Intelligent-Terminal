@@ -13,7 +13,7 @@ const {
 } = require("./pluginProtocol.cjs");
 
 function createRoots(context) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-protocol-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-protocol-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const roots = {
     packageRoot: path.join(root, "package"),
@@ -54,11 +54,11 @@ test("runtime-scoped protocol serves only registered package and host resources"
   const fakeSession = {
     protocol: {
       handle(scheme, callback) {
-        assert.equal(scheme, "netcatty-plugin");
+        assert.equal(scheme, "intelligent-terminal-plugin");
         handler = callback;
       },
       unhandle(scheme) {
-        assert.equal(scheme, "netcatty-plugin");
+        assert.equal(scheme, "intelligent-terminal-plugin");
         unhandled = true;
       },
     },
@@ -82,21 +82,21 @@ test("runtime-scoped protocol serves only registered package and host resources"
   assert.match(page.headers.get("permissions-policy"), /camera=\(\)/);
   const packageResponse = await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/package/index.js`,
+    url: `intelligent-terminal-plugin://${registration.token}/package/index.js`,
   });
   assert.equal(await packageResponse.text(), "export default {};\n");
   const dotPackageResponse = await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/package/.runtime/index.js`,
+    url: `intelligent-terminal-plugin://${registration.token}/package/.runtime/index.js`,
   });
   assert.equal(dotPackageResponse.status, 200);
   assert.equal(await dotPackageResponse.text(), "export default {};\n");
   const configResponse = await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/__host/runtime/config.json`,
+    url: `intelligent-terminal-plugin://${registration.token}/__host/runtime/config.json`,
   });
   assert.deepEqual(await configResponse.json(), config);
-  const otherRuntime = await handler({ method: "GET", url: "netcatty-plugin://unknown/package/index.js" });
+  const otherRuntime = await handler({ method: "GET", url: "intelligent-terminal-plugin://unknown/package/index.js" });
   assert.equal(otherRuntime.status, 404);
   registration.dispose();
   assert.equal((await handler({ method: "GET", url: registration.url })).status, 404);
@@ -114,9 +114,9 @@ test("browser runtime import maps accept reviewed host modules without protocol 
   const protocol = new PluginProtocol({
     runtimeDirectory: roots.runtimeDirectory,
     moduleResources: [
-      { specifier: "@netcatty/plugin-sdk", directory: roots.sdkDirectory },
-      { specifier: "@netcatty/plugin-contract", directory: roots.contractDirectory },
-      { specifier: "@netcatty/plugin-ui", directory: uiDirectory },
+      { specifier: "@intelligent-terminal/plugin-sdk", directory: roots.sdkDirectory },
+      { specifier: "@intelligent-terminal/plugin-contract", directory: roots.contractDirectory },
+      { specifier: "@intelligent-terminal/plugin-ui", directory: uiDirectory },
     ],
   });
   protocol.registerSession({
@@ -131,11 +131,11 @@ test("browser runtime import maps accept reviewed host modules without protocol 
     config: {},
   });
   const page = await (await handler({ method: "GET", url: registration.url })).text();
-  assert.match(page, /@netcatty\/plugin-ui/);
+  assert.match(page, /@intelligent-terminal\/plugin-ui/);
   assert.match(page, /__host\/modules\/m2\/index\.js/);
   const moduleResponse = await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/__host/modules/m2/index.js`,
+    url: `intelligent-terminal-plugin://${registration.token}/__host/modules/m2/index.js`,
   });
   assert.equal(await moduleResponse.text(), "export const ui = true;\n");
 });
@@ -174,14 +174,14 @@ test("custom views load packaged resources only with a network-denying document 
   assert.match(svgPage.headers.get("permissions-policy"), /camera=\(\)/u);
   assert.equal((await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/package/view.js`,
+    url: `intelligent-terminal-plugin://${registration.token}/package/view.js`,
   })).status, 200);
   assert.equal((await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/__host/runtime/browserRuntime.mjs`,
+    url: `intelligent-terminal-plugin://${registration.token}/__host/runtime/browserRuntime.mjs`,
   })).status, 404);
   assert.equal((await handler({
     method: "GET",
-    url: `netcatty-plugin://${registration.token}/index.html`,
+    url: `intelligent-terminal-plugin://${registration.token}/index.html`,
   })).status, 404);
 });

@@ -12,7 +12,7 @@ import type {
   PermissionDeclaration,
   PluginManifest,
   PluginPermission,
-} from "@netcatty/plugin-contract";
+} from "@intelligent-terminal/plugin-contract";
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { valid, validRange } from "semver";
@@ -22,7 +22,7 @@ import { assertSafePackagePath } from "./packagePath.js";
 
 const require = createRequire(import.meta.url);
 const schemaPath = require.resolve(
-  "@netcatty/plugin-contract/schema/plugin-contract.schema.json",
+  "@intelligent-terminal/plugin-contract/schema/plugin-contract.schema.json",
 );
 interface PluginContractSchema extends Record<string, unknown> {
   readonly $defs: {
@@ -747,7 +747,7 @@ export function parseAndValidateManifestContents(contents: Uint8Array): PluginMa
 export async function readValidatedManifestSource(
   pluginDirectory: string,
 ): Promise<ValidatedManifestSource> {
-  const manifestPath = path.join(pluginDirectory, "netcatty.plugin.json");
+  const manifestPath = path.join(pluginDirectory, "intelligent-terminal.plugin.json");
   const initialStats = await lstat(manifestPath);
   if (!initialStats.isFile()) {
     throw new Error("Plugin manifest must be a regular file");

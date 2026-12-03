@@ -43,8 +43,8 @@ function transferredByteLength(value) {
 function createTerminalInterceptorEnvelope(frameValue, transfer) {
   const frame = copyOwnDataRecord(frameValue, "Terminal interceptor frame");
   assertTerminalInterceptorFrameSchema(frame);
-  const requiresTransfer = frame.type === "netcatty:terminal-interceptor:chunk"
-    || (frame.type === "netcatty:terminal-interceptor:result" && frame.status === "ok");
+  const requiresTransfer = frame.type === "intelligent-terminal:terminal-interceptor:chunk"
+    || (frame.type === "intelligent-terminal:terminal-interceptor:result" && frame.status === "ok");
   if (!requiresTransfer) {
     if (transfer !== undefined) {
       throw new TypeError("This terminal interceptor frame must not include a transferred buffer");

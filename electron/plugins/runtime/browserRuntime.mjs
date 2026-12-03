@@ -40,7 +40,7 @@ function waitForPort() {
   return new Promise((resolve) => {
     const acceptPort = (event) => {
       if (
-        event.data?.type !== "netcatty-plugin:connect"
+        event.data?.type !== "intelligent-terminal-plugin:connect"
         || event.data?.runtimeToken !== window.location.hostname
       ) return;
       const port = event.ports?.[0];
@@ -50,7 +50,7 @@ function waitForPort() {
     };
     window.addEventListener("message", acceptPort);
     window.postMessage({
-      type: "netcatty-plugin:runtime-ready",
+      type: "intelligent-terminal-plugin:runtime-ready",
       runtimeToken: window.location.hostname,
     }, "*");
   });
@@ -69,6 +69,6 @@ await startPluginRuntime({
   loadPlugin: (entryUrl) => import(entryUrl),
 });
 window.postMessage({
-  type: "netcatty-plugin:runtime-connected",
+  type: "intelligent-terminal-plugin:runtime-connected",
   runtimeToken: window.location.hostname,
 }, "*");

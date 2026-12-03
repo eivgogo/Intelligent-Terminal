@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 
 type ResolvedIcon = { light: string; dark?: string };
 type ResolvedIconState = { requestKey: string; icon: ResolvedIcon } | null;
 
 export function pluginContributionIconRequestKey(
   pluginId: string | undefined,
-  icon: NetcattyPluginIconReference | undefined,
+  icon: IntelligentTerminalPluginIconReference | undefined,
 ): string | null {
   return icon?.kind === 'package' && pluginId
     ? JSON.stringify([pluginId, icon.light, icon.dark ?? null])
@@ -23,7 +23,7 @@ export function selectPluginContributionIcon(
 
 export function usePluginContributionIcon(
   pluginId: string | undefined,
-  icon: NetcattyPluginIconReference | undefined,
+  icon: IntelligentTerminalPluginIconReference | undefined,
 ): ResolvedIcon | null {
   const requestKey = pluginContributionIconRequestKey(pluginId, icon);
   const [resolved, setResolved] = useState<ResolvedIconState>(null);
@@ -34,7 +34,7 @@ export function usePluginContributionIcon(
       return;
     }
     let cancelled = false;
-    void netcattyBridge.get()?.getPluginContributionIcon?.(pluginId, icon).then((next) => {
+    void intelligentTerminalBridge.get()?.getPluginContributionIcon?.(pluginId, icon).then((next) => {
       if (!cancelled) setResolved({ requestKey, icon: next });
     }).catch(() => {
       if (!cancelled) setResolved(null);

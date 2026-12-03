@@ -163,7 +163,7 @@ export function encryptedObjectStorageAsCloudAdapter(
     resourceId?: string | null;
     /**
      * Prefer the backing adapter's resource id after connect/upload (WebDAV sets
-     * `/netcatty-vault.json` via initializeSync; plugins may use object keys).
+     * `/intelligent-terminal-vault.json` via initializeSync; plugins may use object keys).
      */
     resolveResourceId?: () => string | null | undefined;
     /**
@@ -174,7 +174,7 @@ export function encryptedObjectStorageAsCloudAdapter(
     rebindSession?: boolean;
     /**
      * When true, skip the host full-byte re-read after writeObject. Use only when
-     * the backing storage already performs Netcatty-grade write verification
+     * the backing storage already performs Intelligent Terminal-grade write verification
      * (WebDAV pad+verify). Plugin providers keep host-owned verify.
      */
     assumeVerifiedWrites?: boolean;

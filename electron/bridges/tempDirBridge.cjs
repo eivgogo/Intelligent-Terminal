@@ -1,8 +1,9 @@
 /**
- * Temp Directory Bridge - Manages Netcatty's dedicated temp directory
- * 
+ * Temp Directory Bridge - Manages Intelligent Terminal's dedicated temp directory
+ *
  * All temporary files (SFTP downloads, etc.) are stored in a dedicated
- * Netcatty folder within the system temp directory for easier cleanup.
+ * "Intelligent Terminal" folder within the system temp directory for easier
+ * cleanup.
  */
 
 const fs = require("node:fs");
@@ -10,10 +11,10 @@ const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
 
-// Keep the legacy name when the OS already provides a private per-user temp
-// root. Shared temp roots fall back to a stable directory under the user's home
-// so another OS user cannot claim Netcatty's path before startup.
-const NETCATTY_TEMP_DIR_NAME = "Netcatty";
+// The folder keeps the product name so it is recognisable in the OS temp
+// directory. Shared temp roots fall back to a stable directory under the
+// user's home so another OS user cannot claim the path before startup.
+const TEMP_DIR_NAME = "Intelligent Terminal";
 const MAX_TOOL_OUTPUT_TEMP_CHARS = 4_000_000;
 const MAX_TOOL_OUTPUT_TEMP_BYTES = 8_000_000;
 const TOOL_OUTPUT_ORPHAN_TTL_MS = 30 * 60 * 1_000;
@@ -168,7 +169,7 @@ async function hasValidToolOutputManifestSignature(manifest, signingKey) {
 
 function resolvePrivateTempDir(systemTempDir = os.tmpdir(), homeDir = os.homedir()) {
   if (typeof process.getuid !== "function") {
-    return path.join(systemTempDir, NETCATTY_TEMP_DIR_NAME);
+    return path.join(systemTempDir, TEMP_DIR_NAME);
   }
   try {
     const stat = fs.lstatSync(systemTempDir);
@@ -176,18 +177,19 @@ function resolvePrivateTempDir(systemTempDir = os.tmpdir(), homeDir = os.homedir
       && !stat.isSymbolicLink()
       && stat.uid === process.getuid()
       && (stat.mode & 0o077) === 0;
-    if (isPrivate) return path.join(systemTempDir, NETCATTY_TEMP_DIR_NAME);
+    if (isPrivate) return path.join(systemTempDir, TEMP_DIR_NAME);
   } catch {
     // Fall through to the stable per-user directory.
   }
-  return path.join(homeDir, ".netcatty", "tmp", NETCATTY_TEMP_DIR_NAME);
+  return path.join(homeDir, ".intelligent-terminal", "tmp", TEMP_DIR_NAME);
 }
 
 /**
- * Get the Netcatty temp directory path
+ * Get the Intelligent Terminal temp directory path
  * Creates the directory if it doesn't exist
  */
 function getTempDir() {
+  require("../legacyStateMigration.cjs").migrateLegacyHomeStateDir();
   if (cachedTempDir) {
     try {
       assertSafeTempDir(cachedTempDir, cachedTempDirIdentity);
@@ -199,17 +201,17 @@ function getTempDir() {
     }
   }
   
-  const netcattyTempDir = resolvePrivateTempDir();
-  
+  const appTempDir = resolvePrivateTempDir();
+
   try {
-    if (!fs.existsSync(netcattyTempDir)) {
-      fs.mkdirSync(netcattyTempDir, { recursive: true, mode: 0o700 });
-      console.log(`[TempDir] Created Netcatty temp directory: ${netcattyTempDir}`);
+    if (!fs.existsSync(appTempDir)) {
+      fs.mkdirSync(appTempDir, { recursive: true, mode: 0o700 });
+      console.log(`[TempDir] Created Intelligent Terminal temp directory: ${appTempDir}`);
     }
-    const safeStat = assertSafeTempDir(netcattyTempDir);
-    cachedTempDir = netcattyTempDir;
+    const safeStat = assertSafeTempDir(appTempDir);
+    cachedTempDir = appTempDir;
     cachedTempDirIdentity = { dev: safeStat.dev, ino: safeStat.ino };
-    return netcattyTempDir;
+    return appTempDir;
   } catch (err) {
     console.error(`[TempDir] Failed to create temp directory:`, err.message);
     throw err;
@@ -238,7 +240,7 @@ function assertSafeTempDir(tempDir, expectedIdentity) {
  */
 function ensureTempDir() {
   const tempDir = getTempDir();
-  console.log(`[TempDir] Netcatty temp directory: ${tempDir}`);
+  console.log(`[TempDir] Intelligent Terminal temp directory: ${tempDir}`);
   return tempDir;
 }
 
@@ -349,7 +351,7 @@ function getTransferTempFilePath(transferId, fileName) {
   return path.join(tempDir, `.transfer_${safeTransferId}_${safeFileName}.part`);
 }
 
-function isNetcattyTempPath(filePath) {
+function isIntelligentTerminalTempPath(filePath) {
   if (typeof filePath !== "string" || !filePath) return false;
   const tempDir = path.resolve(getTempDir());
   const resolved = path.resolve(filePath);
@@ -358,7 +360,7 @@ function isNetcattyTempPath(filePath) {
 }
 
 async function openSafeToolOutputFile(filePath) {
-  if (!isNetcattyTempPath(filePath)) return null;
+  if (!isIntelligentTerminalTempPath(filePath)) return null;
   let file;
   try {
     const noFollow = fs.constants.O_NOFOLLOW ?? 0;
@@ -456,7 +458,7 @@ async function deleteToolOutputsByTerminal(terminalSessionId) {
 }
 
 async function safeUnlink(filePath) {
-  if (!isNetcattyTempPath(filePath)) return false;
+  if (!isIntelligentTerminalTempPath(filePath)) return false;
   try {
     const stat = await fs.promises.lstat(filePath);
     if (!stat.isFile() || stat.isSymbolicLink()) return false;
@@ -475,7 +477,7 @@ async function deleteToolOutputPair(filePath) {
 }
 
 async function readSafeManifest(manifestPath, signingKey) {
-  if (!isNetcattyTempPath(manifestPath) || !manifestPath.endsWith(".log.meta.json")) return null;
+  if (!isIntelligentTerminalTempPath(manifestPath) || !manifestPath.endsWith(".log.meta.json")) return null;
   let file;
   try {
     const noFollow = fs.constants.O_NOFOLLOW ?? 0;
@@ -776,23 +778,23 @@ async function readToolOutputChunk(content, request) {
 function registerHandlers(ipcMain, shell, electronModule) {
   configureToolOutputSigningKey(electronModule);
   void cleanupExpiredToolOutputFiles();
-  ipcMain.handle("netcatty:tempdir:getInfo", async () => {
+  ipcMain.handle("intelligent-terminal:tempdir:getInfo", async () => {
     return getTempDirInfo();
   });
   
-  ipcMain.handle("netcatty:tempdir:clear", async () => {
+  ipcMain.handle("intelligent-terminal:tempdir:clear", async () => {
     return clearTempDir();
   });
   
-  ipcMain.handle("netcatty:tempdir:getPath", () => {
+  ipcMain.handle("intelligent-terminal:tempdir:getPath", () => {
     return getTempDir();
   });
 
-  ipcMain.handle("netcatty:tempdir:createUploadPath", (_event, payload = {}) => (
+  ipcMain.handle("intelligent-terminal:tempdir:createUploadPath", (_event, payload = {}) => (
     getTransferTempFilePath(payload.transferId, payload.fileName)
   ));
   
-  ipcMain.handle("netcatty:tempdir:open", async () => {
+  ipcMain.handle("intelligent-terminal:tempdir:open", async () => {
     const tempDir = getTempDir();
     if (shell?.openPath) {
       await shell.openPath(tempDir);
@@ -801,7 +803,7 @@ function registerHandlers(ipcMain, shell, electronModule) {
     return { success: false };
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputPersistenceStatus", async () => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputPersistenceStatus", async () => {
     const durable = Boolean(await getToolOutputSigningKey());
     return {
       durable,
@@ -809,7 +811,7 @@ function registerHandlers(ipcMain, shell, electronModule) {
     };
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputWrite", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputWrite", async (_event, payload = {}) => {
     const content = String(payload.content ?? "");
     const record = payload.record;
     if (
@@ -887,7 +889,7 @@ function registerHandlers(ipcMain, shell, electronModule) {
     }
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputRestore", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputRestore", async (_event, payload = {}) => {
     const handleId = String(payload.handleId ?? "");
     const chatSessionId = String(payload.chatSessionId ?? "");
     if (!isBoundedString(handleId, 200) || !isBoundedString(chatSessionId, 512)) return null;
@@ -940,7 +942,7 @@ function registerHandlers(ipcMain, shell, electronModule) {
     };
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputRead", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputRead", async (_event, payload = {}) => {
     const filePath = payload.path;
     const manifestEntry = await readSafeManifest(toolOutputManifestPath(filePath));
     if (!manifestEntry || path.resolve(manifestEntry.contentPath) !== path.resolve(filePath)) return null;
@@ -981,13 +983,13 @@ function registerHandlers(ipcMain, shell, electronModule) {
     return result;
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputDelete", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputDelete", async (_event, payload = {}) => {
     const filePath = payload.path;
-    if (!isNetcattyTempPath(filePath)) return { ok: false };
+    if (!isIntelligentTerminalTempPath(filePath)) return { ok: false };
     return { ok: await deleteToolOutputPair(filePath) };
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputDeleteSession", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputDeleteSession", async (_event, payload = {}) => {
     const chatSessionId = String(payload.chatSessionId ?? "");
     if (!isBoundedString(chatSessionId, 512)) return { deletedCount: 0 };
     toolOutputChatDeletionGenerations.set(
@@ -1007,7 +1009,7 @@ function registerHandlers(ipcMain, shell, electronModule) {
     return deletion;
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputDeleteTerminalSession", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputDeleteTerminalSession", async (_event, payload = {}) => {
     const chatSessionId = String(payload.chatSessionId ?? "");
     const terminalSessionId = String(payload.terminalSessionId ?? "");
     if (!isBoundedString(chatSessionId, 512) || !isBoundedString(terminalSessionId, 512)) {
@@ -1017,7 +1019,7 @@ function registerHandlers(ipcMain, shell, electronModule) {
     return deleteToolOutputsByOwnership(chatSessionId, terminalSessionId);
   });
 
-  ipcMain.handle("netcatty:tempdir:toolOutputDeleteTerminal", async (_event, payload = {}) => {
+  ipcMain.handle("intelligent-terminal:tempdir:toolOutputDeleteTerminal", async (_event, payload = {}) => {
     const terminalSessionId = String(payload.terminalSessionId ?? "");
     if (!isBoundedString(terminalSessionId, 512)) return { deletedCount: 0 };
     closedToolOutputTerminalSessions.add(terminalSessionId);

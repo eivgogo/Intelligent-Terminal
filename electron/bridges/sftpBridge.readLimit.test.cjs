@@ -121,8 +121,8 @@ test("SCP reads reject oversized files before starting the transfer", async () =
     },
   };
   const api = createApi({
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   });
 
   await assert.rejects(

@@ -26,7 +26,7 @@ test('agent discovery clears "discovering" after a StrictMode remount', async ()
   const previousWindow = globalRef.window;
   let discoverCalls = 0;
   globalRef.window = {
-    netcatty: {
+    intelligentTerminal: {
       aiDiscoverAgents: async () => {
         discoverCalls += 1;
         return [{

@@ -17,7 +17,7 @@ const {
 const { RPC_ERRORS } = require("./rpcRouter.cjs");
 
 function createDatabase(context) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-permissions-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-permissions-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return new PluginDatabase(path.join(root, "plugins.sqlite"));
 }
@@ -29,7 +29,7 @@ function manifest(permissions) {
     name: "permissions",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "index.js" },
     permissions,
   };
@@ -92,7 +92,7 @@ test("always grants are declaration-bound and reusable until permission semantic
 
 test("permission decisions cannot persist resources broader than the manifest declaration", async (context) => {
   const database = createDatabase(context);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-declared-root-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-declared-root-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, "file.txt");
   fs.writeFileSync(file, "hello");
@@ -309,7 +309,7 @@ test("permission shutdown aborts pending prompts before grants can persist", asy
 for (const scope of ["application", "session", "always"]) {
 test(`${scope} directory grants canonicalize origins and cover filesystem descendants`, async (context) => {
   const database = createDatabase(context);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-permission-root-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-permission-root-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const child = path.join(root, "child", "file.txt");
   fs.mkdirSync(path.dirname(child), { recursive: true });
@@ -362,7 +362,7 @@ test(`${scope} directory grants canonicalize origins and cover filesystem descen
 
 test("an exact file grant cannot become a directory subtree grant after replacement", async (context) => {
   const database = createDatabase(context);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-permission-file-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-permission-file-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const selected = path.join(root, "selected");
   fs.writeFileSync(selected, "file");
@@ -582,7 +582,7 @@ test("required preflight prompts for non-resource permissions and bounded resour
 
 test("required filesystem preflight preserves declared directory scope", async (context) => {
   const database = createDatabase(context);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-required-directory-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-required-directory-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const child = path.join(root, "child.txt");
   let prompts = 0;

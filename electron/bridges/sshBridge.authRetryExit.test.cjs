@@ -94,7 +94,7 @@ function loadBridgeWithAuthRetryMocks(t, options = {}) {
   const originalAuthHelper = require(authHelperPath);
   const connectEvents = options.connectEvents || ["auth-error", "ready"];
   const originalHome = process.env.HOME;
-  const isolatedHome = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-auth-retry-home-"));
+  const isolatedHome = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-auth-retry-home-"));
   fs.mkdirSync(path.join(isolatedHome, ".ssh"));
   process.env.HOME = isolatedHome;
 
@@ -542,8 +542,8 @@ function loadBridgeWithAuthRetryMocks(t, options = {}) {
         utils: { parseKey: () => options.parseKeyResult || new Error("no key parse needed") },
       };
     }
-    if (request === "./netcattyAgent.cjs" || request.endsWith("/netcattyAgent.cjs")) {
-      return { NetcattyAgent: class MockNetcattyAgent {} };
+    if (request === "./intelligentTerminalAgent.cjs" || request.endsWith("/intelligentTerminalAgent.cjs")) {
+      return { IntelligentTerminalAgent: class MockIntelligentTerminalAgent {} };
     }
     if (request === "./sshAuthHelper.cjs" || request.endsWith("/sshAuthHelper.cjs")) {
       return {
@@ -590,7 +590,7 @@ test("terminal SSH supports consecutive keyboard-interactive factors (#2150)", a
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -602,7 +602,7 @@ test("terminal SSH supports consecutive keyboard-interactive factors (#2150)", a
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "repeated-ki-session",
@@ -626,7 +626,7 @@ test("terminal SSH supports consecutive keyboard-interactive factors (#2150)", a
     [["login-password"], ["secondary-password"]],
   );
   const promptEvents = sender.sent.filter((message) => (
-    message.channel === "netcatty:keyboard-interactive"
+    message.channel === "intelligent-terminal:keyboard-interactive"
   ));
   assert.equal(promptEvents.length, 1);
   assert.equal(
@@ -653,7 +653,7 @@ test("terminal SSH retries keyboard-interactive first when password rejection re
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -665,7 +665,7 @@ test("terminal SSH retries keyboard-interactive first when password rejection re
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "mfa-ki-first-session",
@@ -710,7 +710,7 @@ test("terminal recoverable auth retry keeps SFTP and port-forward waiters on the
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -733,7 +733,7 @@ test("terminal recoverable auth retry keeps SFTP and port-forward waiters on the
     knownHosts: [],
   };
 
-  const terminalOpen = ipcMain.handlers.get("netcatty:start")({ sender }, options);
+  const terminalOpen = ipcMain.handlers.get("intelligent-terminal:start")({ sender }, options);
   while (getTransportStats().pendingDials === 0) {
     await nextTick();
   }
@@ -766,7 +766,7 @@ test("terminal SSH requiresMfa prefers keyboard-interactive before password", as
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -778,7 +778,7 @@ test("terminal SSH requiresMfa prefers keyboard-interactive before password", as
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "mfa-ki-preferred-session",
@@ -818,7 +818,7 @@ test("terminal SSH requiresMfa prefers keyboard-interactive before automatic key
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -830,7 +830,7 @@ test("terminal SSH requiresMfa prefers keyboard-interactive before automatic key
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "mfa-ki-no-saved-password-session",
@@ -884,7 +884,7 @@ test("failed keyboard-interactive retry still offers encrypted default key fallb
   bridge.registerHandlers(ipcMain);
   const sender = makeSender(events);
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "mfa-ki-encrypted-fallback-session",
@@ -918,7 +918,7 @@ test("failed keyboard-interactive retry still offers encrypted default key fallb
   assert.equal(MockSSHClient.instances[2].authMethodsOffered[2].key, "UNLOCKED_PRIVATE_KEY");
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "mfa-ki-encrypted-fallback-session"
     )),
     false,
@@ -936,7 +936,7 @@ test("terminal SSH password-first then keyboard-interactive when both methods ar
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -948,7 +948,7 @@ test("terminal SSH password-first then keyboard-interactive when both methods ar
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "password-or-ki-session",
@@ -986,7 +986,7 @@ test("terminal SSH keeps keyboard-interactive eligible after password rejection"
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -998,7 +998,7 @@ test("terminal SSH keeps keyboard-interactive eligible after password rejection"
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "password-then-ki-session",
@@ -1037,7 +1037,7 @@ test("terminal SSH prefers keyboard-interactive after publickey partial success"
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -1049,7 +1049,7 @@ test("terminal SSH prefers keyboard-interactive after publickey partial success"
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "publickey-then-ki-session",
@@ -1089,7 +1089,7 @@ test("terminal SSH certificate auth prefers keyboard-interactive after agent par
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -1101,7 +1101,7 @@ test("terminal SSH certificate auth prefers keyboard-interactive after agent par
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "certificate-then-ki-session",
@@ -1138,7 +1138,7 @@ test("terminal SSH certificate requiresMfa prefers keyboard-interactive after a 
   bridge.registerHandlers(ipcMain);
   const sender = makeSender();
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "certificate-mfa-fallback-session",
@@ -1181,7 +1181,7 @@ test("terminal SSH certificate auth retries keyboard-interactive when password r
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -1193,7 +1193,7 @@ test("terminal SSH certificate auth retries keyboard-interactive when password r
     }
   };
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender },
     {
       sessionId: "certificate-ki-first-retry-session",
@@ -1236,7 +1236,7 @@ test("terminal SSH stops after two successful keyboard-interactive factors", asy
   const send = sender.send.bind(sender);
   sender.send = (channel, payload) => {
     send(channel, payload);
-    if (channel === "netcatty:keyboard-interactive") {
+    if (channel === "intelligent-terminal:keyboard-interactive") {
       keyboardInteractiveHandler.handleResponse(
         { sender },
         {
@@ -1249,7 +1249,7 @@ test("terminal SSH stops after two successful keyboard-interactive factors", asy
   };
 
   await assert.rejects(
-    ipcMain.handlers.get("netcatty:start")(
+    ipcMain.handlers.get("intelligent-terminal:start")(
       { sender },
       {
         sessionId: "excessive-ki-session",
@@ -1283,7 +1283,7 @@ test("fresh SSH sessions preserve the server locale for the default UTF-8 charse
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
 
-  const result = await ipcMain.handlers.get("netcatty:start")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:start")(
     { sender: makeSender() },
     {
       sessionId: "default-locale-session",
@@ -1328,7 +1328,7 @@ test("retryable encrypted-key auth failure does not emit exit before retry succe
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   const result = await start(
@@ -1346,14 +1346,14 @@ test("retryable encrypted-key auth failure does not emit exit before retry succe
   assert.equal(MockSSHClient.instances.length, 2);
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "retry-session"
     )),
     false,
   );
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:auth:failed"
+      message.channel === "intelligent-terminal:auth:failed"
       && message.payload.sessionId === "retry-session"
     )),
     true,
@@ -1386,7 +1386,7 @@ test("stale close from failed first attempt does not close successful retry sess
   const ipcMain = makeIpcMain();
   bridge.init({ sessions, electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await start(
@@ -1409,7 +1409,7 @@ test("stale close from failed first attempt does not close successful retry sess
   assert.equal(sessions.has("stale-close-session"), true);
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "stale-close-session"
     )),
     false,
@@ -1442,7 +1442,7 @@ test("stale error from failed first attempt does not mark successful retry sessi
   const ipcMain = makeIpcMain();
   bridge.init({ sessions, electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await start(
@@ -1492,7 +1492,7 @@ test("jump-host auth failure does not emit exit before encrypted-key retry succe
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   const result = await start(
@@ -1511,7 +1511,7 @@ test("jump-host auth failure does not emit exit before encrypted-key retry succe
   assert.equal(MockSSHClient.connectCount, 3);
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "jump-retry-session"
     )),
     false,
@@ -1526,7 +1526,7 @@ test("jump-host auth failure is attributed to the failing jump host", async (t) 
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
 
   await assert.rejects(
     start(
@@ -1562,7 +1562,7 @@ test("jump-host too-many-auth failures are attributed to the failing jump host",
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
 
   await assert.rejects(
     start(
@@ -1615,7 +1615,7 @@ test("jump-host auth attribution survives encrypted-key retry failure", async (t
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
 
   await assert.rejects(
     start(
@@ -1661,7 +1661,7 @@ test("jump-host socket errors with auth in hostname are not wrapped as auth fail
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await assert.rejects(
@@ -1692,7 +1692,7 @@ test("jump-host socket errors with auth in hostname are not wrapped as auth fail
   assert.equal(passphraseRequests, 0);
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "jump-socket-error-session"
       && message.payload.error === "Connection reset by auth-bastion.example.com"
     )),
@@ -1718,7 +1718,7 @@ test("jump-host permission-denied socket errors are not wrapped as auth failures
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await assert.rejects(
@@ -1749,7 +1749,7 @@ test("jump-host permission-denied socket errors are not wrapped as auth failures
   assert.equal(passphraseRequests, 0);
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "jump-permission-denied-socket-error-session"
       && message.payload.error === "Permission denied opening channel to auth-bastion.example.com"
     )),
@@ -1794,7 +1794,7 @@ test("fresh fallback after reuse failure still retries encrypted default key", a
   const ipcMain = makeIpcMain();
   bridge.init({ sessions, electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender(events);
 
   const result = await start(
@@ -1814,14 +1814,14 @@ test("fresh fallback after reuse failure still retries encrypted default key", a
   assert.equal(events.includes("passphrase-request"), true);
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:connection-reuse:fallback"
+      message.channel === "intelligent-terminal:connection-reuse:fallback"
       && message.payload.sessionId === "reuse-fallback-retry-session"
     )),
     true,
   );
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:exit"
+      message.channel === "intelligent-terminal:exit"
       && message.payload.sessionId === "reuse-fallback-retry-session"
     )),
     false,
@@ -1846,7 +1846,7 @@ test("fresh fallback after reuse failure without encrypted keys emits one final 
   const ipcMain = makeIpcMain();
   bridge.init({ sessions, electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await assert.rejects(
@@ -1866,13 +1866,13 @@ test("fresh fallback after reuse failure without encrypted keys emits one final 
 
   assert.equal(
     sender.sent.some((message) => (
-      message.channel === "netcatty:connection-reuse:fallback"
+      message.channel === "intelligent-terminal:connection-reuse:fallback"
       && message.payload.sessionId === "reuse-fallback-failed-session"
     )),
     true,
   );
   const exits = sender.sent.filter((message) => (
-    message.channel === "netcatty:exit"
+    message.channel === "intelligent-terminal:exit"
     && message.payload.sessionId === "reuse-fallback-failed-session"
   ));
   assert.equal(exits.length, 1);
@@ -1881,7 +1881,7 @@ test("fresh fallback after reuse failure without encrypted keys emits one final 
 
 test("stale close from failed encrypted-key retry does not stop successful retry log stream", async (t) => {
   const sessionId = "retry-session-log";
-  const logDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-auth-retry-log-"));
+  const logDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-auth-retry-log-"));
   t.after(async () => {
     await sessionLogStreamManager.stopStream(sessionId);
     fs.rmSync(logDirectory, { recursive: true, force: true });
@@ -1912,7 +1912,7 @@ test("stale close from failed encrypted-key retry does not stop successful retry
   const ipcMain = makeIpcMain();
   bridge.init({ sessions, electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await start(
@@ -1947,7 +1947,7 @@ test("non-retryable auth failure still emits one exit", async (t) => {
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender();
 
   await assert.rejects(
@@ -1965,7 +1965,7 @@ test("non-retryable auth failure still emits one exit", async (t) => {
   );
 
   const exits = sender.sent.filter((message) => (
-    message.channel === "netcatty:exit"
+    message.channel === "intelligent-terminal:exit"
     && message.payload.sessionId === "failed-session"
   ));
   assert.equal(exits.length, 1);
@@ -1992,7 +1992,7 @@ test("cancelled encrypted-key retry emits one final exit", async (t) => {
   const ipcMain = makeIpcMain();
   bridge.init({ sessions: new Map(), electronModule: {} });
   bridge.registerHandlers(ipcMain);
-  const start = ipcMain.handlers.get("netcatty:start");
+  const start = ipcMain.handlers.get("intelligent-terminal:start");
   const sender = makeSender(events);
 
   await assert.rejects(
@@ -2010,14 +2010,14 @@ test("cancelled encrypted-key retry emits one final exit", async (t) => {
   );
 
   const exits = sender.sent.filter((message) => (
-    message.channel === "netcatty:exit"
+    message.channel === "intelligent-terminal:exit"
     && message.payload.sessionId === "cancelled-session"
   ));
   assert.equal(exits.length, 1);
   assert.equal(exits[0].payload.reason, "error");
   assert.equal(events.includes("passphrase-request"), true);
   assert.equal(
-    events.indexOf("send:netcatty:exit") > events.indexOf("passphrase-request"),
+    events.indexOf("send:intelligent-terminal:exit") > events.indexOf("passphrase-request"),
     true,
   );
 });

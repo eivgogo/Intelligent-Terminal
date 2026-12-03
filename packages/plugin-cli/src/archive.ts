@@ -14,7 +14,7 @@ import {
 import path from "node:path";
 import { once } from "node:events";
 
-import type { IconReference, PluginManifest } from "@netcatty/plugin-contract";
+import type { IconReference, PluginManifest } from "@intelligent-terminal/plugin-contract";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
 
 import { IGNORED_ROOT_ENTRIES, PACKAGE_LIMITS } from "./constants.js";
@@ -149,7 +149,7 @@ export function computePackageContentSha256(
   entries: readonly PackageContentIdentity[],
 ): string {
   const hash = createHash("sha256");
-  hash.update("netcatty-plugin-content-v1\0", "utf8");
+  hash.update("intelligent-terminal-plugin-content-v1\0", "utf8");
   const ordered = [...entries].sort((left, right) => (
     Buffer.compare(Buffer.from(left.packagePath), Buffer.from(right.packagePath))
   ));
@@ -287,11 +287,11 @@ async function scanPackageDirectory(
   await visit(pluginDirectory, "");
   assertManifestSnapshotMatches(
     manifestSource,
-    files.find(({ packagePath }) => packagePath === "netcatty.plugin.json"),
+    files.find(({ packagePath }) => packagePath === "intelligent-terminal.plugin.json"),
   );
   const packagedPaths = new Set(files.map(({ packagePath }) => packagePath));
   const requiredPaths = [
-    "netcatty.plugin.json",
+    "intelligent-terminal.plugin.json",
     manifest.main.browser,
     manifest.main.node,
     ...(manifest.contributes?.views ?? []).map(({ entry }) => entry),
@@ -685,7 +685,7 @@ async function inspectPluginPackage(
             throw new Error(`Plugin file exceeds size limit: ${packagePath}`);
           }
           if (
-            packagePath === "netcatty.plugin.json"
+            packagePath === "intelligent-terminal.plugin.json"
             && entry.uncompressedSize > PACKAGE_LIMITS.manifestBytes
           ) {
             throw new Error(`Plugin manifest exceeds ${PACKAGE_LIMITS.manifestBytes} bytes`);
@@ -697,7 +697,7 @@ async function inspectPluginPackage(
           const result = await readEntry(
             zipFile,
             entry,
-            packagePath === "netcatty.plugin.json",
+            packagePath === "intelligent-terminal.plugin.json",
             extractionDirectory ? path.join(extractionDirectory, ...packagePath.split("/")) : undefined,
           );
           if (result.bytes !== entry.uncompressedSize || result.crc32 !== entry.crc32) {
@@ -718,8 +718,8 @@ async function inspectPluginPackage(
     zipFile.readEntry();
   });
 
-  const manifestEntry = entries.get("netcatty.plugin.json");
-  if (!manifestEntry?.contents) throw new Error("Plugin package is missing netcatty.plugin.json");
+  const manifestEntry = entries.get("intelligent-terminal.plugin.json");
+  if (!manifestEntry?.contents) throw new Error("Plugin package is missing intelligent-terminal.plugin.json");
   const manifest = parseAndValidateManifestContents(manifestEntry.contents);
   const declaredCompanions = new Map(
     (manifest.companionExecutables ?? []).flatMap((companion) => (

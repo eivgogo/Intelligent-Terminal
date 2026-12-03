@@ -46,7 +46,7 @@ import {
   LOCAL_STORAGE_ADAPTER_CHANGED_EVENT,
   localStorageAdapter,
 } from '../../infrastructure/persistence/localStorageAdapter';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import { sessionRestoreStorage } from './sessionRestoreStorage';
 import {
   buildAndWriteSessionRestorePayload,
@@ -271,7 +271,7 @@ export const useSessionState = ({
     };
 
     window.addEventListener(LOCAL_STORAGE_ADAPTER_CHANGED_EVENT, handleLocalStorageAdapterChanged);
-    const unsubscribeSettingsSync = netcattyBridge.get()?.onSettingsChanged?.((payload) => {
+    const unsubscribeSettingsSync = intelligentTerminalBridge.get()?.onSettingsChanged?.((payload) => {
       handleRestorePreviousSessionChanged(payload?.key);
     });
     return () => {

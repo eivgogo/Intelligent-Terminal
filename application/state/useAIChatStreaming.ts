@@ -21,13 +21,13 @@ import { classifyError } from '../../infrastructure/ai/errorClassifier';
 import { latestAISessionsSnapshot } from './aiStateSnapshots';
 import {
   generateId,
-  getNetcattyBridge,
+  getIntelligentTerminalBridge,
   type DefaultTargetSessionHint,
   type TerminalSessionInfo,
 } from '../../infrastructure/ai/aiChatStreamingSupport';
 import { useAgentCompactionUi } from './useAgentCompactionUi';
 
-export { getNetcattyBridge } from '../../infrastructure/ai/aiChatStreamingSupport';
+export { getIntelligentTerminalBridge } from '../../infrastructure/ai/aiChatStreamingSupport';
 export type { ActiveCompactionUi } from './useAgentCompactionUi';
 export type { DefaultTargetSessionHint } from '../../infrastructure/ai/aiChatStreamingSupport';
 
@@ -169,7 +169,7 @@ export function useAIChatStreaming({
     attachedImages: Array<{ base64Data: string; mediaType: string; filename?: string; filePath?: string }>,
     context: SendToExternalContext,
   ) => {
-    const bridge = getNetcattyBridge();
+    const bridge = getIntelligentTerminalBridge();
     await getAgentRuntime().runTurn({
       backend: 'external-sdk',
       chatSessionId: sessionId,

@@ -1,4 +1,4 @@
-export const SDK_SESSION_ID_PREFIX = 'netcatty-sdk-session:';
+export const SDK_SESSION_ID_PREFIX = 'intelligent-terminal-sdk-session:';
 
 export type CursorAuthModeIdentity = 'api-key' | 'cli-login';
 export type CursorCliModeIdentity = 'ask' | 'agent';

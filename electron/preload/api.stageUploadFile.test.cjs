@@ -50,7 +50,7 @@ function createBlockingFile(name) {
 }
 
 test("superseding pathless upload staging uses an independent temp file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-preload-stage-race-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-preload-stage-race-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const created = [];
   const deleted = [];
@@ -58,12 +58,12 @@ test("superseding pathless upload staging uses an independent temp file", async 
     on() {},
     removeListener() {},
     async invoke(channel, payload) {
-      if (channel === "netcatty:tempdir:createUploadPath") {
+      if (channel === "intelligent-terminal:tempdir:createUploadPath") {
         const localPath = path.join(dir, `${payload.transferId}_${payload.fileName}.part`);
         created.push({ payload, localPath });
         return localPath;
       }
-      if (channel === "netcatty:deleteTempFile") {
+      if (channel === "intelligent-terminal:deleteTempFile") {
         deleted.push(payload.filePath);
         await fs.promises.unlink(payload.filePath).catch(() => {});
         return { success: true };
@@ -97,7 +97,7 @@ test("failed upload path allocation releases the staging controller", async () =
       on() {},
       removeListener() {},
       async invoke(channel) {
-        if (channel === "netcatty:tempdir:createUploadPath") throw new Error("path unavailable");
+        if (channel === "intelligent-terminal:tempdir:createUploadPath") throw new Error("path unavailable");
         throw new Error(`Unexpected IPC call: ${channel}`);
       },
     },
@@ -130,16 +130,16 @@ test("native tree scans use a bridge-safe cancellation id", async () => {
   await api.cancelLocalTreeScan("scan-123");
 
   assert.deepEqual(invoked, [{
-    channel: "netcatty:local:tree",
+    channel: "intelligent-terminal:local:tree",
     payload: {
       path: "/tmp/project",
-      progressChannel: "netcatty:local:tree-progress:scan-123",
+      progressChannel: "intelligent-terminal:local:tree-progress:scan-123",
       entriesChannel: undefined,
-      cancelChannel: "netcatty:local:tree-cancel:scan-123",
+      cancelChannel: "intelligent-terminal:local:tree-cancel:scan-123",
       limits: undefined,
     },
   }]);
-  assert.deepEqual(sent, [["netcatty:local:tree-cancel:scan-123"]]);
+  assert.deepEqual(sent, [["intelligent-terminal:local:tree-cancel:scan-123"]]);
 });
 
 test("listLocalTree keeps the entries listener until the tree-end marker arrives", async () => {
@@ -153,12 +153,12 @@ test("listLocalTree keeps the entries listener until the tree-end marker arrives
         listeners.set(channel, handler);
       },
       removeListener(channel) {
-        if (channel.startsWith("netcatty:local:tree-entries:")) removed = true;
+        if (channel.startsWith("intelligent-terminal:local:tree-entries:")) removed = true;
         listeners.delete(channel);
       },
       send() {},
       async invoke(channel, payload) {
-        assert.equal(channel, "netcatty:local:tree");
+        assert.equal(channel, "intelligent-terminal:local:tree");
         const entriesChannel = payload.entriesChannel;
         const handler = listeners.get(entriesChannel);
         assert.equal(typeof handler, "function");
@@ -215,7 +215,7 @@ test("openSftpForSession keeps the SSH source session id when options include an
 
   assert.equal(sftpId, "opened-sftp");
   assert.equal(invoked.length, 1);
-  assert.equal(invoked[0].channel, "netcatty:sftp:openForSession");
+  assert.equal(invoked[0].channel, "intelligent-terminal:sftp:openForSession");
   assert.equal(invoked[0].payload.sessionId, "ssh-session-1");
   assert.equal(invoked[0].payload.expectedEndpoint.sessionId, "sftp-left-browse-session");
 });

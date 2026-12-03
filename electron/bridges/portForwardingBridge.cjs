@@ -6,7 +6,7 @@
 const net = require("node:net");
 require("./boringSslDhCompat.cjs").installBoringSslDhCompat();
 const { Client: SSHClient } = require("ssh2");
-const { NetcattyAgent } = require("./netcattyAgent.cjs");
+const { IntelligentTerminalAgent } = require("./intelligentTerminalAgent.cjs");
 const keyboardInteractiveHandler = require("./keyboardInteractiveHandler.cjs");
 const { connectThroughChain, buildAlgorithms } = require("./sshBridge.cjs");
 const { resolveSshConnectionTimeouts } = require("./sshBridge/startSession.cjs");
@@ -104,7 +104,7 @@ function publishRuntimeEvent(event) {
       runtimeEventSubscribers.delete(subscriberId);
       continue;
     }
-    safeSend(sender, "netcatty:portforward:runtime", payload);
+    safeSend(sender, "intelligent-terminal:portforward:runtime", payload);
   }
   return payload;
 }
@@ -931,7 +931,7 @@ function publishTunnelStatus(tunnelId, tunnel, status, error = null) {
       tunnel.subscribers.delete(subscriberId);
       continue;
     }
-    safeSend(subscriber, "netcatty:portforward:status", {
+    safeSend(subscriber, "intelligent-terminal:portforward:status", {
       tunnelId,
       status,
       error,
@@ -1462,7 +1462,7 @@ async function startPortForward(event, payload) {
       connectOpts.agent = systemAuthAgent;
     }
     if (hasCertificate) {
-      connectOpts.agent = new NetcattyAgent({
+      connectOpts.agent = new IntelligentTerminalAgent({
         mode: "certificate",
         webContents: sender,
         meta: {
@@ -1934,7 +1934,7 @@ function registerHandlers(ipcMain, options = {}) {
 
     const unsubscribeDestroyedSender = (webContentsId) => {
       void terminalWorkerManager.request(
-        "netcatty:portforward:unsubscribeSender",
+        "intelligent-terminal:portforward:unsubscribeSender",
         { webContentsId },
         { webContentsId },
       ).catch(() => {});
@@ -2023,21 +2023,21 @@ function registerHandlers(ipcMain, options = {}) {
       });
     };
 
-    requestWorker("netcatty:portforward:start", { track: true });
-    requestWorker("netcatty:portforward:stop", { cleanup: "tunnel" });
-    requestWorker("netcatty:portforward:status");
-    requestWorker("netcatty:portforward:subscribe", { track: true });
-    requestWorker("netcatty:portforward:list");
-    requestWorker("netcatty:portforward:snapshot");
+    requestWorker("intelligent-terminal:portforward:start", { track: true });
+    requestWorker("intelligent-terminal:portforward:stop", { cleanup: "tunnel" });
+    requestWorker("intelligent-terminal:portforward:status");
+    requestWorker("intelligent-terminal:portforward:subscribe", { track: true });
+    requestWorker("intelligent-terminal:portforward:list");
+    requestWorker("intelligent-terminal:portforward:snapshot");
     // Runtime subscriptions are process-scoped (no tunnelId). Keep the sender
     // lifecycle entry so a destroyed window still calls unsubscribeSender,
     // which clears worker-side runtimeEventSubscribers.
-    ipcMain.handle("netcatty:portforward:subscribeRuntime", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:portforward:subscribeRuntime", async (event, payload) => {
       const entry = ensureSenderLifecycle(event?.sender);
       if (entry) entry.runtimeSubscribed = true;
       try {
         return await terminalWorkerManager.request(
-          "netcatty:portforward:subscribeRuntime",
+          "intelligent-terminal:portforward:subscribeRuntime",
           payload,
           { webContentsId: event?.sender?.id },
         );
@@ -2049,11 +2049,11 @@ function registerHandlers(ipcMain, options = {}) {
         throw error;
       }
     });
-    ipcMain.handle("netcatty:portforward:unsubscribeRuntime", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:portforward:unsubscribeRuntime", async (event, payload) => {
       const entry = subscriptionsBySender.get(event?.sender?.id);
       try {
         return await terminalWorkerManager.request(
-          "netcatty:portforward:unsubscribeRuntime",
+          "intelligent-terminal:portforward:unsubscribeRuntime",
           payload,
           { webContentsId: event?.sender?.id },
         );
@@ -2062,11 +2062,11 @@ function registerHandlers(ipcMain, options = {}) {
         releaseEmptySenderLifecycle(event?.sender, entry);
       }
     });
-    requestWorker("netcatty:portforward:stopAll", { cleanup: "all" });
-    requestWorker("netcatty:portforward:stopByRuleId", { cleanup: "rule" });
+    requestWorker("intelligent-terminal:portforward:stopAll", { cleanup: "all" });
+    requestWorker("intelligent-terminal:portforward:stopByRuleId", { cleanup: "rule" });
 
     terminalWorkerManager.onWorkerRendererEvent?.((message) => {
-      if (message?.channel === "netcatty:portforward:runtime") {
+      if (message?.channel === "intelligent-terminal:portforward:runtime") {
         // Runtime events are already targeted at subscribed renderers by the
         // worker; main only needs to forget tunnel tracking on remove.
         if (message.payload?.kind === "remove") {
@@ -2074,7 +2074,7 @@ function registerHandlers(ipcMain, options = {}) {
         }
         return;
       }
-      if (message?.channel !== "netcatty:portforward:status") return;
+      if (message?.channel !== "intelligent-terminal:portforward:status") return;
       if (message.payload?.status === "inactive" || message.payload?.status === "error") {
         forgetTunnel(message.payload?.tunnelId);
       }
@@ -2087,7 +2087,7 @@ function registerHandlers(ipcMain, options = {}) {
           const key = `${entry.sender.id}:${tunnelId}`;
           if (notified.has(key) || entry.sender.isDestroyed?.()) continue;
           notified.add(key);
-          safeSend(entry.sender, "netcatty:portforward:status", {
+          safeSend(entry.sender, "intelligent-terminal:portforward:status", {
             tunnelId,
             status: "error",
             error: message,
@@ -2098,17 +2098,17 @@ function registerHandlers(ipcMain, options = {}) {
     });
     return;
   }
-  ipcMain.handle("netcatty:portforward:start", startPortForward);
-  ipcMain.handle("netcatty:portforward:stop", stopPortForward);
-  ipcMain.handle("netcatty:portforward:status", getPortForwardStatus);
-  ipcMain.handle("netcatty:portforward:subscribe", subscribePortForward);
-  ipcMain.handle("netcatty:portforward:list", listPortForwards);
-  ipcMain.handle("netcatty:portforward:snapshot", () => getPortForwardSnapshot());
-  ipcMain.handle("netcatty:portforward:subscribeRuntime", subscribePortForwardRuntime);
-  ipcMain.handle("netcatty:portforward:unsubscribeRuntime", unsubscribePortForwardRuntime);
-  ipcMain.handle("netcatty:portforward:stopAll", () => stopAllPortForwards());
-  ipcMain.handle("netcatty:portforward:stopByRuleId", stopPortForwardByRuleId);
-  ipcMain.handle("netcatty:portforward:unsubscribeSender", unsubscribePortForwardSender);
+  ipcMain.handle("intelligent-terminal:portforward:start", startPortForward);
+  ipcMain.handle("intelligent-terminal:portforward:stop", stopPortForward);
+  ipcMain.handle("intelligent-terminal:portforward:status", getPortForwardStatus);
+  ipcMain.handle("intelligent-terminal:portforward:subscribe", subscribePortForward);
+  ipcMain.handle("intelligent-terminal:portforward:list", listPortForwards);
+  ipcMain.handle("intelligent-terminal:portforward:snapshot", () => getPortForwardSnapshot());
+  ipcMain.handle("intelligent-terminal:portforward:subscribeRuntime", subscribePortForwardRuntime);
+  ipcMain.handle("intelligent-terminal:portforward:unsubscribeRuntime", unsubscribePortForwardRuntime);
+  ipcMain.handle("intelligent-terminal:portforward:stopAll", () => stopAllPortForwards());
+  ipcMain.handle("intelligent-terminal:portforward:stopByRuleId", stopPortForwardByRuleId);
+  ipcMain.handle("intelligent-terminal:portforward:unsubscribeSender", unsubscribePortForwardSender);
 }
 
 module.exports = {

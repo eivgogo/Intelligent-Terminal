@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import {
   getSharedPluginRuntimeStatus,
   invalidateSharedPluginRuntimeStatus,
 } from './pluginRuntimeStatusCache';
 
-const EMPTY_SNAPSHOT: NetcattyPluginContributionSnapshot = Object.freeze({
+const EMPTY_SNAPSHOT: IntelligentTerminalPluginContributionSnapshot = Object.freeze({
   locale: 'en',
   plugins: Object.freeze([]),
 });
@@ -19,7 +19,7 @@ export function resolvePluginContributionLoadState({
 }: {
   currentQueryKey: string;
   loadedQueryKey: string;
-  snapshot: NetcattyPluginContributionSnapshot;
+  snapshot: IntelligentTerminalPluginContributionSnapshot;
   available: boolean;
   loading: boolean;
 }): Pick<UsePluginContributionsResult, 'available' | 'loading' | 'snapshot'> {
@@ -31,7 +31,7 @@ export function resolvePluginContributionLoadState({
 
 export function failClosedPluginContributionLoad(cause: unknown): {
   available: false;
-  snapshot: NetcattyPluginContributionSnapshot;
+  snapshot: IntelligentTerminalPluginContributionSnapshot;
   error: Error;
 } {
   return {
@@ -42,8 +42,8 @@ export function failClosedPluginContributionLoad(cause: unknown): {
 }
 
 export function comparePluginMenus(
-  left: NetcattyPluginContributionSnapshot['plugins'][number]['menus'][number],
-  right: NetcattyPluginContributionSnapshot['plugins'][number]['menus'][number],
+  left: IntelligentTerminalPluginContributionSnapshot['plugins'][number]['menus'][number],
+  right: IntelligentTerminalPluginContributionSnapshot['plugins'][number]['menus'][number],
 ): number {
   return (left.group ?? '').localeCompare(right.group ?? '')
     || (left.order ?? 0) - (right.order ?? 0)
@@ -51,7 +51,7 @@ export function comparePluginMenus(
 }
 
 export function collectOwnedPluginMenus(
-  plugins: NetcattyPluginContributionSnapshot['plugins'],
+  plugins: IntelligentTerminalPluginContributionSnapshot['plugins'],
 ) {
   return plugins.flatMap((plugin) => {
     const commandById = new Map(plugin.commands.map((command) => [command.id, command] as const));
@@ -80,26 +80,26 @@ export interface UsePluginContributionsResult {
   available: boolean;
   loading: boolean;
   error: Error | null;
-  snapshot: NetcattyPluginContributionSnapshot;
+  snapshot: IntelligentTerminalPluginContributionSnapshot;
   refresh(): Promise<void>;
   executeCommand(command: string, args?: unknown, context?: Record<string, unknown>): Promise<unknown>;
   updateSetting(pluginId: string, settingId: string, value: unknown, scopeId?: string): Promise<{ restartRequired: boolean }>;
   resetSetting(pluginId: string, settingId: string, scopeId?: string): Promise<{ restartRequired: boolean }>;
   selectSettingPath(kind: 'file' | 'directory', title: string, defaultPath?: string): Promise<string | null>;
-  openView(payload: NetcattyPluginViewOpenRequest): Promise<{ instanceId: string }>;
+  openView(payload: IntelligentTerminalPluginViewOpenRequest): Promise<{ instanceId: string }>;
   closeView(instanceId: string): Promise<void>;
   setViewBounds(instanceId: string, bounds: { x: number; y: number; width: number; height: number }): Promise<void>;
   setViewVisibility(instanceId: string, visible: boolean): Promise<void>;
-  setEnvironment(environment: NetcattyPluginEnvironment): Promise<void>;
-  onViewClosed(callback: (event: NetcattyPluginViewClosedEvent) => void): () => void;
+  setEnvironment(environment: IntelligentTerminalPluginEnvironment): Promise<void>;
+  onViewClosed(callback: (event: IntelligentTerminalPluginViewClosedEvent) => void): () => void;
 }
 
 export function usePluginContributions(
-  query: NetcattyPluginContributionQuery = {},
+  query: IntelligentTerminalPluginContributionQuery = {},
   options: { enabled?: boolean } = {},
 ): UsePluginContributionsResult {
   const enabled = options.enabled !== false;
-  const bridge = typeof window === 'undefined' ? undefined : netcattyBridge.get();
+  const bridge = typeof window === 'undefined' ? undefined : intelligentTerminalBridge.get();
   const queryKey = useMemo(() => JSON.stringify(query), [query]);
   const [loadedSnapshot, setLoadedSnapshot] = useState(() => ({
     queryKey,
@@ -187,7 +187,7 @@ export function usePluginContributions(
     return picker(title, defaultPath);
   }, [bridge]);
 
-  const openView = useCallback(async (payload: NetcattyPluginViewOpenRequest) => {
+  const openView = useCallback(async (payload: IntelligentTerminalPluginViewOpenRequest) => {
     if (!bridge?.openPluginView) throw new Error('Plugin views are unavailable');
     return bridge.openPluginView(payload);
   }, [bridge]);
@@ -210,12 +210,12 @@ export function usePluginContributions(
     await bridge.setPluginViewVisibility(instanceId, visible);
   }, [bridge]);
 
-  const setEnvironment = useCallback(async (environment: NetcattyPluginEnvironment) => {
+  const setEnvironment = useCallback(async (environment: IntelligentTerminalPluginEnvironment) => {
     if (!bridge?.setPluginEnvironment) return;
     await bridge.setPluginEnvironment(environment);
   }, [bridge]);
 
-  const onViewClosed = useCallback((callback: (event: NetcattyPluginViewClosedEvent) => void) => (
+  const onViewClosed = useCallback((callback: (event: IntelligentTerminalPluginViewClosedEvent) => void) => (
     bridge?.onPluginViewClosed?.(callback) ?? (() => {})
   ), [bridge]);
 

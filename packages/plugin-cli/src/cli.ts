@@ -8,11 +8,11 @@ import { buildPlugin, initPlugin, packPlugin, validateTarget } from "./commands.
 const USAGE = `Intelligent Terminal plugin CLI (API 0.1.0-internal)
 
 Usage:
-  netcatty-plugin init <directory> --id <reverse.dns.id> [--name <display name>]
-  netcatty-plugin validate <directory|package.ncpkg>
-  netcatty-plugin compatibility <directory|package.ncpkg> --netcatty <version> [--api <version>] [--features <id,id,...>]
-  netcatty-plugin build <directory>
-  netcatty-plugin pack <directory> [--out <package.ncpkg>]
+  intelligent-terminal-plugin init <directory> --id <reverse.dns.id> [--name <display name>]
+  intelligent-terminal-plugin validate <directory|package.ncpkg>
+  intelligent-terminal-plugin compatibility <directory|package.ncpkg> --intelligent-terminal <version> [--api <version>] [--features <id,id,...>]
+  intelligent-terminal-plugin build <directory>
+  intelligent-terminal-plugin pack <directory> [--out <package.ncpkg>]
 `;
 
 function optionValue(args: readonly string[], name: string): string | undefined {
@@ -46,9 +46,9 @@ async function main(args: readonly string[]): Promise<void> {
     return;
   }
   if (command === "compatibility") {
-    const netcattyVersion = optionValue(args, "--netcatty");
-    if (!netcattyVersion) {
-      throw new Error("compatibility requires --netcatty <version>");
+    const intelligentTerminalVersion = optionValue(args, "--intelligent-terminal");
+    if (!intelligentTerminalVersion) {
+      throw new Error("compatibility requires --intelligent-terminal <version>");
     }
     const targetResult = await validateTarget(target);
     const features = optionValue(args, "--features")
@@ -56,7 +56,7 @@ async function main(args: readonly string[]): Promise<void> {
       .map((feature) => feature.trim())
       .filter(Boolean);
     const result = checkPluginCompatibility(targetResult.manifest, {
-      netcattyVersion,
+      intelligentTerminalVersion,
       apiVersion: optionValue(args, "--api"),
       features,
     });

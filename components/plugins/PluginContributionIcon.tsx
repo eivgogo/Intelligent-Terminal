@@ -53,7 +53,7 @@ export function PluginContributionIcon({
   className,
 }: {
   pluginId?: string;
-  icon?: NetcattyPluginIconReference;
+  icon?: IntelligentTerminalPluginIconReference;
   size?: number;
   className?: string;
 }) {

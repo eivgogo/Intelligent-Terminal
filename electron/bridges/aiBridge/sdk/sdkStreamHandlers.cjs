@@ -4,7 +4,7 @@ const { getDriver, listBackends } = require("./index.cjs");
 const { buildSdkAgentEnv } = require("./env.cjs");
 const { buildInjectedMcpServers } = require("./injectMcp.cjs");
 const { createStreamEmitter } = require("./emit.cjs");
-const { buildNetcattySkillsOpenCodePathAllowlist } = require("./netcattySkillsOpenCodePermissions.cjs");
+const { buildIntelligentTerminalSkillsOpenCodePathAllowlist } = require("./intelligentTerminalSkillsOpenCodePermissions.cjs");
 const { getToolCliStateDir } = require("../../../cli/discoveryPath.cjs");
 const tempDirBridge = require("../../tempDirBridge.cjs");
 const { realpathSync } = require("node:fs");
@@ -51,7 +51,7 @@ function parseSdkSessionIdentity(value) {
 /** Resolve Grok dual runtime from explicit ctx / agent env. */
 function resolveGrokRuntimeToken(env, explicit) {
   return normalizeSdkRuntime(
-    explicit || env?.NETCATTY_GROK_RUNTIME || process.env.NETCATTY_GROK_RUNTIME || "acp",
+    explicit || env?.INTELLIGENT_TERMINAL_GROK_RUNTIME || process.env.INTELLIGENT_TERMINAL_GROK_RUNTIME || "acp",
   );
 }
 
@@ -87,6 +87,8 @@ const SDK_MODEL_CACHE_ENV_KEYS = [
   "CLAUDE_CODE_EXECUTABLE",
   "CODEBUDDY_CODE_PATH",
   "CURSOR_API_KEY",
+  "PI_CODING_AGENT_DIR",
+  "PI_CODING_AGENT_SESSION_DIR",
 ];
 
 function buildSdkModelCacheKey(backendKey, binPath, env, runtime = "sdk") {
@@ -476,13 +478,15 @@ function shouldReplaySdkHistory({
   resumeSessionId,
   hasInMemorySession,
 }) {
-  // CodeBuddy, Codex App Server, and Grok ACP resumes restore their own
-  // conversation history. Replaying renderer history as well duplicates every
-  // prior turn (Grok also re-hydrates via session/load on a fresh agent stdio
-  // process each turn).
+  // CodeBuddy, Codex App Server, Grok ACP, and Pi JSON resumes restore their
+  // own conversation history. Replaying renderer history as well duplicates
+  // every prior turn (Pi re-hydrates from its persisted session file via
+  // --session-id, and Grok also re-hydrates via session/load on a fresh agent
+  // stdio process each turn).
   if (
     backendKey === "codebuddy"
     || backendKey === "grok"
+    || backendKey === "pi"
     || codexRuntime === "app-server"
   ) {
     return !resumeSessionId;
@@ -502,18 +506,18 @@ function registerSdkStreamHandlers(ctx) {
       sendInteractionRequest(payload, context) {
         const sender = context?.sender;
         if (!sender || sender.isDestroyed?.()) return false;
-        safeSend(sender, "netcatty:ai:codex-app-server:interaction-request", payload);
+        safeSend(sender, "intelligent-terminal:ai:codex-app-server:interaction-request", payload);
         return true;
       },
       sendInteractionCleared(payload, context) {
         const sender = context?.sender;
         if (!sender || sender.isDestroyed?.()) return;
-        safeSend(sender, "netcatty:ai:codex-app-server:interaction-cleared", payload);
+        safeSend(sender, "intelligent-terminal:ai:codex-app-server:interaction-cleared", payload);
       },
     });
 
     ipcMain.handle(
-      "netcatty:ai:sdk-agent:stream",
+      "intelligent-terminal:ai:sdk-agent:stream",
       async (event, payload) => {
         if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
         const {
@@ -529,7 +533,7 @@ function registerSdkStreamHandlers(ctx) {
 
         const backendKey = resolveBackendKey(sdkBackend);
         if (!backendKey) {
-          safeSend(event.sender, "netcatty:ai:sdk-agent:error", {
+          safeSend(event.sender, "intelligent-terminal:ai:sdk-agent:error", {
             requestId, error: `Unknown SDK backend: ${sdkBackend}`,
           });
           return { ok: false, error: "Unknown SDK backend" };
@@ -553,18 +557,18 @@ function registerSdkStreamHandlers(ctx) {
             toolIntegrationMode: effectiveMode,
           });
 
-          // NETCATTY_CLAUDE_SETTINGS is a netcatty marker carrying the claude SDK
+          // INTELLIGENT_TERMINAL_CLAUDE_SETTINGS is a intelligent-terminal marker carrying the claude SDK
           // `settings` option (a settings.json path / inline JSON), NOT a real env
           // var — pull it out so it isn't handed to the agent process as env.
           const normalizedAgentEnv = normalizeAgentEnv(requestedAgentEnv);
-          const claudeSettings = normalizedAgentEnv.NETCATTY_CLAUDE_SETTINGS;
-          delete normalizedAgentEnv.NETCATTY_CLAUDE_SETTINGS;
-          const cursorAuthMode = normalizedAgentEnv.NETCATTY_CURSOR_AUTH_MODE === "cli-login"
+          const claudeSettings = normalizedAgentEnv.INTELLIGENT_TERMINAL_CLAUDE_SETTINGS;
+          delete normalizedAgentEnv.INTELLIGENT_TERMINAL_CLAUDE_SETTINGS;
+          const cursorAuthMode = normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE === "cli-login"
             ? "cli-login"
             : "api-key";
-          delete normalizedAgentEnv.NETCATTY_CURSOR_AUTH_MODE;
-          let cursorCliBinPath = String(normalizedAgentEnv.NETCATTY_CURSOR_CLI_BIN || "").trim() || null;
-          delete normalizedAgentEnv.NETCATTY_CURSOR_CLI_BIN;
+          delete normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE;
+          let cursorCliBinPath = String(normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_CLI_BIN || "").trim() || null;
+          delete normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_CLI_BIN;
           if (cursorAuthMode === "cli-login") {
             delete normalizedAgentEnv.CURSOR_API_KEY;
           }
@@ -620,7 +624,7 @@ function registerSdkStreamHandlers(ctx) {
             : "sdk";
           // Grok ACP vs streaming-json must not share resume identity (like Codex dual runtime).
           const grokRuntime = backendKey === "grok"
-            ? resolveGrokRuntimeToken(env, env?.NETCATTY_GROK_RUNTIME)
+            ? resolveGrokRuntimeToken(env, env?.INTELLIGENT_TERMINAL_GROK_RUNTIME)
             : "sdk";
           // OpenCode 1.x (in-process SDK) and 2.x (`opencode serve` HTTP/SSE)
           // must not share resume identity either: each transport only
@@ -748,10 +752,10 @@ function registerSdkStreamHandlers(ctx) {
             },
           };
           const skillsPathAllowlist = effectiveMode === "skills" && backendKey === "opencode"
-            ? buildNetcattySkillsOpenCodePathAllowlist({
-              launcherPath: NETCATTY_TOOL_LAUNCHER_PATH,
-              cliScriptPath: NETCATTY_TOOL_CLI_PATH,
-              skillPath: NETCATTY_TOOL_SKILL_PATH,
+            ? buildIntelligentTerminalSkillsOpenCodePathAllowlist({
+              launcherPath: INTELLIGENT_TERMINAL_TOOL_LAUNCHER_PATH,
+              cliScriptPath: INTELLIGENT_TERMINAL_TOOL_CLI_PATH,
+              skillPath: INTELLIGENT_TERMINAL_TOOL_SKILL_PATH,
               discoveryFilePath: cliDiscoveryFilePath || undefined,
               cliStateDir: cliDiscoveryFilePath
                 ? undefined
@@ -784,6 +788,13 @@ function registerSdkStreamHandlers(ctx) {
             opencodeRuntime: backendKey === "opencode" ? sessionRuntime : undefined,
             historySeed: backendKey === "grok" ? historySeed : undefined,
             getTempDir: () => tempDirBridge.getTempDir(),
+            getDocumentsDir: () => {
+              try {
+                return electronModule?.app?.getPath?.("documents") || null;
+              } catch {
+                return null;
+              }
+            },
             injectedMcpServers,
             claudeSettings,
             toolIntegrationMode: effectiveMode,
@@ -834,7 +845,7 @@ function registerSdkStreamHandlers(ctx) {
       },
     );
 
-    ipcMain.handle("netcatty:ai:sdk-agent:list-models", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:list-models", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       const { sdkBackend, agentEnv: requestedAgentEnv, agentCommand, codexRuntime: requestedCodexRuntime } = payload || {};
       const backendKey = resolveBackendKey(sdkBackend);
@@ -847,12 +858,12 @@ function registerSdkStreamHandlers(ctx) {
         }
         const shellEnv = await getShellEnv();
         const normalizedAgentEnv = normalizeAgentEnv(requestedAgentEnv);
-        const cursorAuthMode = normalizedAgentEnv.NETCATTY_CURSOR_AUTH_MODE === "cli-login"
+        const cursorAuthMode = normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE === "cli-login"
           ? "cli-login"
           : "api-key";
-        delete normalizedAgentEnv.NETCATTY_CURSOR_AUTH_MODE;
-        let cursorCliBinPath = String(normalizedAgentEnv.NETCATTY_CURSOR_CLI_BIN || "").trim() || null;
-        delete normalizedAgentEnv.NETCATTY_CURSOR_CLI_BIN;
+        delete normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE;
+        let cursorCliBinPath = String(normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_CLI_BIN || "").trim() || null;
+        delete normalizedAgentEnv.INTELLIGENT_TERMINAL_CURSOR_CLI_BIN;
         if (cursorAuthMode === "cli-login") {
           delete normalizedAgentEnv.CURSOR_API_KEY;
         }
@@ -973,7 +984,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:steer", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:steer", async (event, payload) => {
       if (!validateSender(event)) return { status: "failed", message: "Unauthorized IPC sender" };
       const requestId = String(payload?.requestId || "");
       const chatSessionId = String(payload?.chatSessionId || "");
@@ -1018,7 +1029,7 @@ function registerSdkStreamHandlers(ctx) {
         : result;
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:cancel", async (event, { requestId, chatSessionId }) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:cancel", async (event, { requestId, chatSessionId }) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       const effectiveChatSessionId = chatSessionId || sdkRequestSessions.get(requestId);
       mcpServerBridge.setChatSessionCancelled?.(effectiveChatSessionId, true);
@@ -1035,7 +1046,7 @@ function registerSdkStreamHandlers(ctx) {
       return { ok: false, error: "Stream not found" };
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:cleanup", async (event, { chatSessionId }) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:cleanup", async (event, { chatSessionId }) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       mcpServerBridge.setChatSessionCancelled?.(chatSessionId, true);
       mcpServerBridge.cancelPtyExecsForSession(chatSessionId);
@@ -1060,13 +1071,13 @@ function registerSdkStreamHandlers(ctx) {
       return { ok: true };
     });
 
-    ipcMain.handle("netcatty:ai:codex-app-server:interaction-response", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:codex-app-server:interaction-response", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       const ok = codexAppServerRuntime.respondInteraction(payload?.interactionId, payload, event.sender);
       return ok ? { ok: true } : { ok: false, error: "Interaction not found" };
     });
 
-    ipcMain.handle("netcatty:ai:codex-app-server:interaction-cancel-timeout", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:codex-app-server:interaction-cancel-timeout", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       const cancelled = codexAppServerRuntime.cancelInteractionTimeout(
         payload?.interactionId,
@@ -1075,7 +1086,7 @@ function registerSdkStreamHandlers(ctx) {
       return { ok: true, cancelled };
     });
 
-    ipcMain.handle("netcatty:ai:codex-app-server:status", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:codex-app-server:status", async (event, payload) => {
       if (!validateSenderOrSettings(event)) return { ok: false, available: false, error: "Unauthorized IPC sender" };
       try {
         const shellEnv = await getShellEnv();
@@ -1107,7 +1118,7 @@ function registerSdkStreamHandlers(ctx) {
 
     // --- CodeBuddy SDK 0.3.230 IPC handlers ---
 
-    ipcMain.handle("netcatty:ai:sdk-agent:mcp-status", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:mcp-status", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const shellEnv = await getShellEnv();
@@ -1131,7 +1142,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:account-info", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:account-info", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const shellEnv = await getShellEnv();
@@ -1155,7 +1166,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:elicitation-response", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:elicitation-response", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       const { elicitationId, action, content } = payload || {};
       if (!elicitationId) return { ok: false, error: "Missing elicitationId" };
@@ -1166,7 +1177,7 @@ function registerSdkStreamHandlers(ctx) {
       return resolved ? { ok: true } : { ok: false, error: "Elicitation not found or already resolved" };
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:plugin-install", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:plugin-install", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const result = await codebuddyDriver.codebuddyInstallPlugin(payload?.options || {});
@@ -1176,7 +1187,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:plugin-enable", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:plugin-enable", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const result = await codebuddyDriver.codebuddyEnablePlugin(payload?.name, payload?.marketplace);
@@ -1186,7 +1197,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:plugin-disable", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:plugin-disable", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const result = await codebuddyDriver.codebuddyDisablePlugin(payload?.name, payload?.marketplace);
@@ -1196,7 +1207,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:marketplace-install", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:marketplace-install", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const result = await codebuddyDriver.codebuddyInstallMarketplace(payload?.options || {});
@@ -1206,7 +1217,7 @@ function registerSdkStreamHandlers(ctx) {
       }
     });
 
-    ipcMain.handle("netcatty:ai:sdk-agent:marketplace-remove", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:ai:sdk-agent:marketplace-remove", async (event, payload) => {
       if (!validateSender(event)) return { ok: false, error: "Unauthorized IPC sender" };
       try {
         const result = await codebuddyDriver.codebuddyRemoveMarketplace(payload?.options || {});

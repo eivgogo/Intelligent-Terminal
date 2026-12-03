@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SOURCE="$ROOT/public/icon.png"
 OUTPUT="$ROOT/build/icon.icns"
-TEMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/netcatty-mac-icon.XXXXXX")"
+TEMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/intelligent-terminal-mac-icon.XXXXXX")"
 ICONSET="$TEMP_ROOT/icon.iconset"
 
 cleanup() {

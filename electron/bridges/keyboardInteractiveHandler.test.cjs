@@ -80,7 +80,7 @@ test("keyboard-interactive delivery failures close the renderer prompt", (t) => 
   assert.deepEqual(result, { success: false, error: "Failed to deliver response" });
   assert.equal(keyboardInteractiveHandler.getRequests().has(requestId), false);
   assert.deepEqual(notifications, [{
-    channel: "netcatty:keyboard-interactive-cancelled",
+    channel: "intelligent-terminal:keyboard-interactive-cancelled",
     payload: {
       requestId,
       sessionId: "session-delivery-failure",
@@ -139,7 +139,7 @@ test("keyboard-interactive requests can be cancelled by owning session", () => {
   assert.equal(cancelled, 1);
   assert.deepEqual(finishCalls, [{ requestId: matchingRequestId, responses: [] }]);
   assert.deepEqual(notifications, [{
-    channel: "netcatty:keyboard-interactive-cancelled",
+    channel: "intelligent-terminal:keyboard-interactive-cancelled",
     payload: {
       requestId: matchingRequestId,
       sessionId: "tunnel-1",

@@ -93,10 +93,10 @@ test("rendererReady is notified once per renderer process", () => {
   assert.notEqual(guardAt, -1);
   const guarded = appLockBridgeSource.slice(guardAt, guardAt + 200);
   assert.match(guarded, /rendererReadySent = true;/);
-  assert.match(guarded, /netcattyBridge\.get\(\)\?\.rendererReady\?\.\(\)/);
+  assert.match(guarded, /intelligentTerminalBridge\.get\(\)\?\.rendererReady\?\.\(\)/);
   assert.ok(
     guarded.indexOf("rendererReadySent = true;") <
-      guarded.indexOf("netcattyBridge.get()?.rendererReady?.()"),
+      guarded.indexOf("intelligentTerminalBridge.get()?.rendererReady?.()"),
     "the latch must be set before the IPC call so a re-entrant effect is blocked",
   );
 });

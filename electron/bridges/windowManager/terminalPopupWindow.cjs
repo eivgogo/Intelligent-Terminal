@@ -158,7 +158,7 @@ function createTerminalPopupWindowApi(ctx) {
         if (closePreparationRequested) return;
         closePreparationRequested = true;
         try {
-          win.webContents.send("netcatty:terminal-popup:prepare-close", {
+          win.webContents.send("intelligent-terminal:terminal-popup:prepare-close", {
             sessionId: attachSessionId,
             authorization: attachAuthorization,
           });
@@ -248,17 +248,17 @@ function createTerminalPopupWindowApi(ctx) {
               popupId,
               step: "load dev popup URL",
             });
-            await win.loadURL(`app://netcatty/index.html${popupPath}`);
+            await win.loadURL(`app://intelligent-terminal/index.html${popupPath}`);
           }
         } else {
           crashLogBridge.captureDiagnostic("terminal-popup", "loading packaged popup URL", {
             popupId,
-            url: `app://netcatty/index.html${popupPath}`,
+            url: `app://intelligent-terminal/index.html${popupPath}`,
           });
-          await win.loadURL(`app://netcatty/index.html${popupPath}`);
+          await win.loadURL(`app://intelligent-terminal/index.html${popupPath}`);
         }
 
-        win.webContents.send("netcatty:window:terminalPopupConfig", {
+        win.webContents.send("intelligent-terminal:window:terminalPopupConfig", {
           ...payload,
           popupId,
           ...(attachAuthorization ? { attachAuthorization } : {}),

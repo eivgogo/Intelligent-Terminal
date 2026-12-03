@@ -1,6 +1,6 @@
-# Contributing to Netcatty
+# Contributing to Intelligent Terminal
 
-Thank you for your interest in contributing to Netcatty — an AI-powered SSH client, SFTP browser, and terminal manager built with Electron, React, and xterm.js.
+Thank you for your interest in contributing to Intelligent Terminal — an AI-powered SSH client, SFTP browser, and terminal manager built with Electron, React, and xterm.js.
 
 Please read this guide before submitting issues or pull requests.
 
@@ -44,7 +44,7 @@ structure (required headings such as "Steps to reproduce" or
 ```bash
 # Clone the repository
 git clone https://github.com/binaricat/Netcatty.git
-cd Netcatty
+cd Intelligent Terminal
 
 # Install dependencies
 npm ci
@@ -101,7 +101,7 @@ We recommend following [Conventional Commits](https://www.conventionalcommits.or
 
 ## Architecture & Coding Guidelines
 
-Netcatty is organized around three layers:
+Intelligent Terminal is organized around three layers:
 
 - Domain logic in `domain/`
 - Application state in `application/state/`

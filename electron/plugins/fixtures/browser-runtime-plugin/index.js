@@ -1,4 +1,4 @@
-import { definePlugin } from "@netcatty/plugin-sdk";
+import { definePlugin } from "@intelligent-terminal/plugin-sdk";
 
 export default definePlugin({
   async activate(context) {
@@ -17,7 +17,7 @@ export default definePlugin({
     document.body.append(iframe);
     let childNetworkBlocked = false;
     try {
-      await iframe.contentWindow.fetch("https://netcatty-plugin-smoke.invalid/");
+      await iframe.contentWindow.fetch("https://intelligent-terminal-plugin-smoke.invalid/");
     } catch {
       childNetworkBlocked = true;
     } finally {

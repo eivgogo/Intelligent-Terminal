@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { usePortForwardingAutoStart } from '../state/usePortForwardingAutoStart';
 import { editorTabStore } from '../state/editorTabStore';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import { localStorageAdapter } from '../../infrastructure/persistence/localStorageAdapter';
 import { toast } from '../../components/ui/toast';
 import { sftpTransferCenterStore } from '../state/sftpTransferCenterStore';
@@ -293,7 +293,7 @@ export function useAppStartupEffects(ctx: StartupEffectsContext) {
   // Sync Dock menu data (macOS Dock "New Connection" menu)
   useEffect(() => {
     if (!enabled) return;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.updateTrayMenuData) return;
 
     let cancelled = false;
@@ -344,7 +344,7 @@ export function useAppStartupEffects(ctx: StartupEffectsContext) {
   // Quit guard: block app exit while any editor tab has unsaved changes.
   // Main process sends "app:query-dirty-editors"; we respond with the result.
   useEffect(() => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.onCheckDirtyEditors) return;
     const unsub = bridge.onCheckDirtyEditors(async () => {
       // Always report SOMETHING so the main process doesn't time out for
@@ -381,7 +381,7 @@ export function useAppStartupEffects(ctx: StartupEffectsContext) {
   }, [enabled, t]);
 
   useEffect(() => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     const unsubscribeEvents = bridge?.onGlobalSftpTransferEvent?.((event) => {
       sftpTransferCenterStore.ingestBackgroundEvent(event);
     });
@@ -528,7 +528,7 @@ export function useAppStartupEffects(ctx: StartupEffectsContext) {
 
   // Keyboard-interactive authentication (2FA/MFA) event listener
   useEffect(() => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.onKeyboardInteractive) return;
 
     const unsubscribe = bridge.onKeyboardInteractive((request) => {
@@ -566,12 +566,12 @@ export function useAppStartupEffects(ctx: StartupEffectsContext) {
         return prev.filter((request) => request.sessionId !== sessionId);
       });
     };
-    window.addEventListener("netcatty:terminal-session-disconnected", onTerminalDisconnected);
+    window.addEventListener("intelligent-terminal:terminal-session-disconnected", onTerminalDisconnected);
 
     return () => {
       unsubscribe?.();
       unsubscribeCancelled?.();
-      window.removeEventListener("netcatty:terminal-session-disconnected", onTerminalDisconnected);
+      window.removeEventListener("intelligent-terminal:terminal-session-disconnected", onTerminalDisconnected);
     };
   }, [enabled, setKeyboardInteractiveQueue]);
 

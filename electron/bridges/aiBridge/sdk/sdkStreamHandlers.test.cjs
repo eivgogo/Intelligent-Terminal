@@ -53,7 +53,7 @@ test("sdk-agent:cleanup aborts and removes request entries for the target chat o
   ctx.sdkRequestSessions.set("req-2", "chat-2");
   ctx.sdkRequestRuntimes.set("req-2", { backendKey: "codex", codexRuntime: "sdk", binPath: "/bin/codex" });
 
-  const cleanup = handlers.get("netcatty:ai:sdk-agent:cleanup");
+  const cleanup = handlers.get("intelligent-terminal:ai:sdk-agent:cleanup");
   assert.equal(typeof cleanup, "function");
   const result = await cleanup({ sender: {} }, { chatSessionId: "chat-1" });
   assert.deepEqual(result, { ok: true });
@@ -164,31 +164,31 @@ test("normalizeSdkListModelsResult preserves current model ids from object resul
   });
 });
 
-test("CodeBuddy and OpenCode keep Netcatty context in the system prompt only", () => {
+test("CodeBuddy and OpenCode keep Intelligent Terminal context in the system prompt only", () => {
   const input = {
     turnPrompt: "user request",
-    contextualPrompt: "netcatty context\n\nuser request",
-    systemContext: "netcatty context",
+    contextualPrompt: "intelligent-terminal context\n\nuser request",
+    systemContext: "intelligent-terminal context",
   };
   assert.deepEqual(resolveSdkPromptPlacement({
     ...input,
     backendKey: "codebuddy",
   }), {
     prompt: "user request",
-    systemPrompt: "netcatty context",
+    systemPrompt: "intelligent-terminal context",
   });
   assert.deepEqual(resolveSdkPromptPlacement({
     ...input,
     backendKey: "opencode",
   }), {
     prompt: "user request",
-    systemPrompt: "netcatty context",
+    systemPrompt: "intelligent-terminal context",
   });
   assert.deepEqual(resolveSdkPromptPlacement({
     ...input,
     backendKey: "claude",
   }), {
-    prompt: "netcatty context\n\nuser request",
+    prompt: "intelligent-terminal context\n\nuser request",
     systemPrompt: undefined,
   });
 });
@@ -231,7 +231,7 @@ test("SDK resume only uses the current backend/path session key", () => {
 });
 
 test("SDK resume uses persisted session identity only when backend and path match", () => {
-  const persisted = `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+  const persisted = `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
     v: 1,
     id: "persisted-session",
     backend: "codex",
@@ -263,7 +263,7 @@ test("SDK resume uses persisted session identity only when backend and path matc
 });
 
 test("Codex sessions never resume across SDK and App Server runtimes", () => {
-  const sdkIdentity = `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+  const sdkIdentity = `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
     v: 1,
     id: "sdk-thread",
     backend: "codex",
@@ -316,7 +316,7 @@ test("SDK resume keeps legacy session ids only when no manual command is configu
 });
 
 test("Cursor CLI login sessions do not resume on the API key SDK path", () => {
-  const cliIdentity = `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+  const cliIdentity = `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
     v: 1,
     id: "61668441-bfcb-4795-a575-c46d70ad01fe",
     backend: "cursor",
@@ -426,7 +426,7 @@ test("expireSiblingCursorCliModeSessions drops the inactive Cursor CLI mode", ()
     resolveSdkResumeSessionId({
       sdkSessionIds: sessions,
       sdkSessionKey: askKey,
-      existingSessionId: `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+      existingSessionId: `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
         v: 1,
         id: "agent-session-2",
         backend: "cursor",
@@ -581,7 +581,7 @@ test("expireSiblingGrokRuntimeSessions drops the inactive Grok runtime", () => {
     resolveSdkResumeSessionId({
       sdkSessionIds: sessions,
       sdkSessionKey: acpKey,
-      existingSessionId: `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+      existingSessionId: `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
         v: 1,
         id: "json-session-2",
         backend: "grok",
@@ -608,14 +608,14 @@ test("expireSiblingGrokRuntimeSessions drops the inactive Grok runtime", () => {
 });
 
 test("Grok ACP and streaming-json session identities never cross-resume", () => {
-  const acpIdentity = `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+  const acpIdentity = `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
     v: 1,
     id: "grok-acp-thread",
     backend: "grok",
     binPath: "/usr/bin/grok",
     runtime: "acp",
   }))}`;
-  const headlessIdentity = `netcatty-sdk-session:${encodeURIComponent(JSON.stringify({
+  const headlessIdentity = `intelligent-terminal-sdk-session:${encodeURIComponent(JSON.stringify({
     v: 1,
     id: "grok-headless-thread",
     backend: "grok",

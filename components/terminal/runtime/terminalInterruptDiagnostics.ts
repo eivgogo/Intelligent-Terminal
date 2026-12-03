@@ -1,8 +1,8 @@
 import type { TerminalInputPrioritySnapshot } from "./terminalOutputPipeline";
 
 const DEBUG_KEYS = [
-  "NETCATTY_CTRL_C_DEBUG",
-  "NETCATTY_TERMINAL_DEBUG",
+  "INTELLIGENT_TERMINAL_CTRL_C_DEBUG",
+  "INTELLIGENT_TERMINAL_TERMINAL_DEBUG",
 ];
 
 function isDebugEnabled(): boolean {
@@ -26,7 +26,7 @@ export function createTerminalInterruptTrace(options: {
   status: string;
   hasSelection: boolean;
   priority?: TerminalInputPrioritySnapshot;
-}): NetcattyTerminalInterruptTrace {
+}): IntelligentTerminalTerminalInterruptTrace {
   const debug = isDebugEnabled();
   return {
     debug,
@@ -43,13 +43,13 @@ export function createTerminalInterruptTrace(options: {
 
 export function logTerminalInterruptTrace(
   event: string,
-  trace: NetcattyTerminalInterruptTrace | undefined,
+  trace: IntelligentTerminalTerminalInterruptTrace | undefined,
   details: Record<string, unknown> = {},
 ): void {
   if (!trace?.debug) return;
   const now = Date.now();
   try {
-    console.info("[Netcatty Ctrl+C]", {
+    console.info("[Intelligent Terminal Ctrl+C]", {
       event,
       traceId: trace.traceId,
       sessionId: trace.sessionId,

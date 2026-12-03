@@ -225,11 +225,11 @@ test("buildSshHandshakeCommand interpolates lang and moshServer overrides", () =
 test("buildSshHandshakeCommand shell-quotes lang values", () => {
   const got = buildSshHandshakeCommand({
     host: "h",
-    lang: "C; touch /tmp/netcatty-owned",
+    lang: "C; touch /tmp/intelligent-terminal-owned",
   });
   assert.match(
     got.args.at(-1),
-    /-l '\\''LANG=C; touch \/tmp\/netcatty-owned'\\''/,
+    /-l '\\''LANG=C; touch \/tmp\/intelligent-terminal-owned'\\''/,
   );
 });
 

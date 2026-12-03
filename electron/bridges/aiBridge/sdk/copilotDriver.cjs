@@ -11,14 +11,14 @@
  *   (bring-your-own-CLI), so we MUST point `connection` at the user's system
  *   `copilot` binary via RuntimeConnection.forStdio({ path }) — otherwise the SDK
  *   falls back to the (absent) bundled runtime in the shipped app.
- * - MCP mode: side effects route through the injected netcatty MCP server
+ * - MCP mode: side effects route through the injected intelligent-terminal MCP server
  *   (stdio). The permission handler rejects local Copilot tools and allows
- *   only MCP requests; netcatty MCP then enforces approval/scope/blocklist.
+ *   only MCP requests; intelligent-terminal MCP then enforces approval/scope/blocklist.
  * - Skills mode: only builtin bash is exposed (CLI instructions are injected via
  *   the host prompt; the skill builtin is omitted because its read/custom-tool
  *   permission kinds are not shell-safe to auto-approve). Shell permission
  *   requests are approved only for Intelligent Terminal CLI invocations; discovery env is
- *   passed to the Copilot runtime so `netcatty-tool-cli` can reach the host.
+ *   passed to the Copilot runtime so `intelligent-terminal-tool-cli` can reach the host.
  *
  * 🔬 SMOKE-CALIBRATE [copilot-stream]: sendAndWait returns only the final
  *   assistant text. A follow-up can subscribe via session.on(handler) to stream
@@ -78,8 +78,8 @@ function buildCopilotSessionOptions({ model, injectedMcpServers, toolIntegration
 // Shell chaining/redirection in the local Intelligent Terminal CLI prefix (not after exec `--`).
 const LOCAL_SHELL_METACHAR_PATTERN = /(?:[;&|`]|&&|\|\||\$\(|\$\{|<<?|>{1,2}|\r?\n)/;
 const LOCAL_SHELL_WRAPPER_PATTERN = /^(?:\/[^\s]+\/)?(?:ba|z|fi)?sh(?:\.exe)?\s+-c\b/i;
-const NETCATTY_CLI_TOKEN = String.raw`netcatty-tool-cli(?:\.(?:cjs|cmd))?`;
-const NETCATTY_CLI_PATH_SUFFIX = String.raw`(?:[\\/]|^)${NETCATTY_CLI_TOKEN}`;
+const INTELLIGENT_TERMINAL_CLI_TOKEN = String.raw`intelligent-terminal-tool-cli(?:\.(?:cjs|cmd))?`;
+const INTELLIGENT_TERMINAL_CLI_PATH_SUFFIX = String.raw`(?:[\\/]|^)${INTELLIGENT_TERMINAL_CLI_TOKEN}`;
 
 /** Find the last exec/job-start payload separator outside shell quotes. */
 function findExecPayloadSeparatorIndex(command) {
@@ -154,7 +154,7 @@ function containsUnsafeShellMetachar(text) {
 }
 
 /** Split before the final exec/job-start remote payload (` -- cmd`), not flag values. */
-function getLocalNetcattyCliPrefix(fullCommandText) {
+function getLocalIntelligentTerminalCliPrefix(fullCommandText) {
   const command = String(fullCommandText || "").trim();
   const splitAt = findExecPayloadSeparatorIndex(command);
   if (splitAt >= 0) {
@@ -163,19 +163,19 @@ function getLocalNetcattyCliPrefix(fullCommandText) {
   return command;
 }
 
-function isNetcattyCliInvocationPrefix(localPart) {
+function isIntelligentTerminalCliInvocationPrefix(localPart) {
   const text = String(localPart || "").trim();
   if (!text) return false;
   const pathPrefix = String.raw`(?:\.\./|\./|/|[A-Za-z]:[\\/])[\w. \\-]*[\\/]`;
   const invocation = new RegExp(
     String.raw`^(?:(?:[A-Za-z_][\w.-]*=[^\s]+\s+)*)?(?:` +
-    String.raw`"[^"]*${NETCATTY_CLI_PATH_SUFFIX}"|` +
-    String.raw `'[^']*${NETCATTY_CLI_PATH_SUFFIX}'|` +
-    String.raw `${NETCATTY_CLI_TOKEN}(?=\s|$)|` +
-    String.raw `${pathPrefix}${NETCATTY_CLI_TOKEN}(?=\s|$)|` +
-    String.raw `node\s+(?:${NETCATTY_CLI_TOKEN}(?=\s|$)|${pathPrefix}${NETCATTY_CLI_TOKEN}(?=\s|$)|` +
-    String.raw `(?:[\w.-]+(?:[\\/][\w.-]+)*[\\/])?${NETCATTY_CLI_TOKEN}(?=\s|$)|` +
-    String.raw `"[^"]*${NETCATTY_CLI_PATH_SUFFIX}"|'[^']*${NETCATTY_CLI_PATH_SUFFIX}'))`,
+    String.raw`"[^"]*${INTELLIGENT_TERMINAL_CLI_PATH_SUFFIX}"|` +
+    String.raw `'[^']*${INTELLIGENT_TERMINAL_CLI_PATH_SUFFIX}'|` +
+    String.raw `${INTELLIGENT_TERMINAL_CLI_TOKEN}(?=\s|$)|` +
+    String.raw `${pathPrefix}${INTELLIGENT_TERMINAL_CLI_TOKEN}(?=\s|$)|` +
+    String.raw `node\s+(?:${INTELLIGENT_TERMINAL_CLI_TOKEN}(?=\s|$)|${pathPrefix}${INTELLIGENT_TERMINAL_CLI_TOKEN}(?=\s|$)|` +
+    String.raw `(?:[\w.-]+(?:[\\/][\w.-]+)*[\\/])?${INTELLIGENT_TERMINAL_CLI_TOKEN}(?=\s|$)|` +
+    String.raw `"[^"]*${INTELLIGENT_TERMINAL_CLI_PATH_SUFFIX}"|'[^']*${INTELLIGENT_TERMINAL_CLI_PATH_SUFFIX}'))`,
     "i",
   );
   return invocation.test(text);
@@ -185,7 +185,7 @@ function hasExecPayloadSubcommand(localPart) {
   return /\b(?:exec|job-start)\b/i.test(String(localPart || ""));
 }
 
-function isLikelyNetcattyCliShellCommand(fullCommandText) {
+function isLikelyIntelligentTerminalCliShellCommand(fullCommandText) {
   const command = String(fullCommandText || "").trim();
   if (!command) return false;
 
@@ -194,7 +194,7 @@ function isLikelyNetcattyCliShellCommand(fullCommandText) {
   const remotePayload = splitAt >= 0 ? command.slice(splitAt + 4).trim() : "";
 
   if (!localPart || LOCAL_SHELL_WRAPPER_PATTERN.test(localPart)) return false;
-  if (!isNetcattyCliInvocationPrefix(localPart)) return false;
+  if (!isIntelligentTerminalCliInvocationPrefix(localPart)) return false;
 
   if (remotePayload) {
     if (!hasExecPayloadSubcommand(localPart)) return false;
@@ -208,7 +208,7 @@ function isLikelyNetcattyCliShellCommand(fullCommandText) {
   return !containsUnsafeShellMetachar(command);
 }
 
-function approveNetcattyMcpOnly(request) {
+function approveIntelligentTerminalMcpOnly(request) {
   if (request?.kind === "mcp" && request?.toolName) {
     return { kind: "approve-once" };
   }
@@ -218,16 +218,16 @@ function approveNetcattyMcpOnly(request) {
   };
 }
 
-function approveNetcattyCliShellOnly(request) {
+function approveIntelligentTerminalCliShellOnly(request) {
   if (request?.kind === "shell") {
     const fullCommandText = request.fullCommandText || "";
-    if (isLikelyNetcattyCliShellCommand(fullCommandText)) {
+    if (isLikelyIntelligentTerminalCliShellCommand(fullCommandText)) {
       return { kind: "approve-once" };
     }
     return {
       kind: "reject",
       feedback:
-        "Only Intelligent Terminal CLI shell commands are allowed. Invoke the netcatty-tool-cli launcher or script prefix provided in the host context, and include --chat-session on every call.",
+        "Only Intelligent Terminal CLI shell commands are allowed. Invoke the intelligent-terminal-tool-cli launcher or script prefix provided in the host context, and include --chat-session on every call.",
     };
   }
   return {
@@ -237,7 +237,7 @@ function approveNetcattyCliShellOnly(request) {
 }
 
 function buildCopilotPermissionHandler(toolIntegrationMode) {
-  return toolIntegrationMode === "skills" ? approveNetcattyCliShellOnly : approveNetcattyMcpOnly;
+  return toolIntegrationMode === "skills" ? approveIntelligentTerminalCliShellOnly : approveIntelligentTerminalMcpOnly;
 }
 
 function extractCopilotContent(response) {
@@ -384,11 +384,11 @@ async function runCopilotTurn({
     const sessionConfig = {
       ...sessionOptions,
       streaming: true,
-      // MCP mode: only netcatty MCP. Skills mode: only Intelligent Terminal CLI shell commands.
+      // MCP mode: only intelligent-terminal MCP. Skills mode: only Intelligent Terminal CLI shell commands.
       onPermissionRequest: buildCopilotPermissionHandler(toolIntegrationMode),
     };
     // Resume the prior conversation so context carries ACROSS turns (incl. after
-    // a Stop). Always (re)apply sessionConfig so the FRESH netcatty MCP server
+    // a Stop). Always (re)apply sessionConfig so the FRESH intelligent-terminal MCP server
     // config — its current port/token/chat-session id — is used, not the stale
     // one from the resumed session. Fall back to a fresh session if there's no id
     // yet or the resume fails (session expired/deleted).
@@ -546,10 +546,10 @@ module.exports = {
   buildCopilotSessionOptions,
   buildCopilotMessageOptions,
   buildCopilotPermissionHandler,
-  approveNetcattyMcpOnly,
-  approveNetcattyCliShellOnly,
-  isLikelyNetcattyCliShellCommand,
-  getLocalNetcattyCliPrefix,
+  approveIntelligentTerminalMcpOnly,
+  approveIntelligentTerminalCliShellOnly,
+  isLikelyIntelligentTerminalCliShellCommand,
+  getLocalIntelligentTerminalCliPrefix,
   findExecPayloadSeparatorIndex,
   containsUnsafeShellMetachar,
   matchesShellMetacharAt,

@@ -32,7 +32,7 @@ function registerHandlers(ipcMain, electronModule) {
   const fetchImpl =
     electronModule?.net?.fetch ? electronModule.net.fetch.bind(electronModule.net) : fetch;
 
-  ipcMain.handle("netcatty:github:deviceFlow:start", async (_event, payload) => {
+  ipcMain.handle("intelligent-terminal:github:deviceFlow:start", async (_event, payload) => {
     const clientId = payload?.clientId || GITHUB_CLIENT_ID;
     const scope = payload?.scope || "gist read:user";
 
@@ -69,7 +69,7 @@ function registerHandlers(ipcMain, electronModule) {
     };
   });
 
-  ipcMain.handle("netcatty:github:deviceFlow:poll", async (_event, payload) => {
+  ipcMain.handle("intelligent-terminal:github:deviceFlow:poll", async (_event, payload) => {
     const clientId = payload?.clientId || GITHUB_CLIENT_ID;
     const deviceCode = payload?.deviceCode;
     const pollId = payload?.pollId;
@@ -112,7 +112,7 @@ function registerHandlers(ipcMain, electronModule) {
     }
   });
 
-  ipcMain.handle("netcatty:github:deviceFlow:cancelPoll", async (_event, pollId) => {
+  ipcMain.handle("intelligent-terminal:github:deviceFlow:cancelPoll", async (_event, pollId) => {
     if (!pollId) return;
     const controller = pendingPollControllers.get(pollId);
     if (!controller) return;
@@ -120,7 +120,7 @@ function registerHandlers(ipcMain, electronModule) {
     controller.abort();
   });
 
-  ipcMain.handle("netcatty:github:gistRawContent", async (_event, payload) => {
+  ipcMain.handle("intelligent-terminal:github:gistRawContent", async (_event, payload) => {
     const accessToken = payload?.accessToken;
     if (typeof accessToken !== "string" || !accessToken) {
       throw new Error("Missing GitHub access token");

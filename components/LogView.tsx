@@ -108,8 +108,8 @@ const LogViewComponent: React.FC<LogViewProps> = ({
 
         setIsExporting(true);
         try {
-            const { netcattyBridge } = await import("../infrastructure/services/netcattyBridge");
-            const bridge = netcattyBridge.get();
+            const { intelligentTerminalBridge } = await import("../infrastructure/services/intelligentTerminalBridge");
+            const bridge = intelligentTerminalBridge.get();
             if (bridge?.exportSessionLog) {
                 await bridge.exportSessionLog({
                     terminalData: log.terminalData,

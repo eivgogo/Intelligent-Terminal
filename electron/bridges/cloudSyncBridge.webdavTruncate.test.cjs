@@ -222,14 +222,14 @@ test("handleWebdavUpload replaces shorter body without trailing garbage on buggy
   try {
     // First upload (create) — full long body.
     await handleWebdavUpload(config, longSyncedFile);
-    const afterLong = files.get("/netcatty-vault.json");
+    const afterLong = files.get("/intelligent-terminal-vault.json");
     assert.ok(afterLong);
     assert.equal(afterLong.toString("utf8"), JSON.stringify(longSyncedFile));
 
     // Second upload — shorter body. Direct non-truncating PUT would corrupt;
     // atomic replace (temp + MOVE) must leave clean JSON only.
     await handleWebdavUpload(config, shortSyncedFile);
-    const afterShort = files.get("/netcatty-vault.json");
+    const afterShort = files.get("/intelligent-terminal-vault.json");
     assert.ok(afterShort);
     const text = afterShort.toString("utf8");
     assert.equal(text, JSON.stringify(shortSyncedFile));
@@ -260,7 +260,7 @@ test("handleWebdavDownload recovers already-corrupt remote JSON (#2223)", async 
       `${good}n9lPHR9rL64LuAxzCMbND55onY+j9mCvRibnNm4lUX3ybfZLeqq+9cG/od4CrcdVGcde9FKYZ8UVS9g1UtxGzwW8zMW1kTH3L950WGQqrDosKusj+wTabh6lLdMdMRF7TOiMjmgRzMvQ=="}`,
       "utf8"
     );
-    files.set("/netcatty-vault.json", corrupt);
+    files.set("/intelligent-terminal-vault.json", corrupt);
 
     const downloaded = await handleWebdavDownload(config);
     assert.deepEqual(downloaded.syncedFile, shortSyncedFile);
@@ -283,7 +283,7 @@ test("padded in-place PUT keeps JSON parseable when MOVE is unsupported (#2223)"
   try {
     await handleWebdavUpload(config, longSyncedFile);
     await handleWebdavUpload(config, shortSyncedFile);
-    const afterShort = files.get("/netcatty-vault.json");
+    const afterShort = files.get("/intelligent-terminal-vault.json");
     assert.ok(afterShort);
     const text = afterShort.toString("utf8");
     // Non-truncating server keeps length; padding is trailing spaces only.
@@ -291,7 +291,7 @@ test("padded in-place PUT keeps JSON parseable when MOVE is unsupported (#2223)"
     assert.match(text, /^\{[\s\S]*\}\s*$/);
     assert.deepEqual(JSON.parse(text), shortSyncedFile);
     // Fixed temp name must be cleaned up when DELETE works.
-    assert.equal(files.has("/netcatty-vault.json.tmp"), false);
+    assert.equal(files.has("/intelligent-terminal-vault.json.tmp"), false);
     const downloaded = await handleWebdavDownload(config);
     assert.deepEqual(downloaded.syncedFile, shortSyncedFile);
   } finally {
@@ -312,9 +312,9 @@ test("padded fallback still works when temp PUT is rejected", async () => {
   };
 
   try {
-    files.set("/netcatty-vault.json", Buffer.from(JSON.stringify(longSyncedFile), "utf8"));
+    files.set("/intelligent-terminal-vault.json", Buffer.from(JSON.stringify(longSyncedFile), "utf8"));
     await handleWebdavUpload(config, shortSyncedFile);
-    const remaining = files.get("/netcatty-vault.json");
+    const remaining = files.get("/intelligent-terminal-vault.json");
     assert.ok(remaining);
     assert.deepEqual(JSON.parse(remaining.toString("utf8")), shortSyncedFile);
   } finally {
@@ -335,16 +335,16 @@ test("canonical vault stays present; fixed temp does not accumulate when DELETE 
   };
 
   try {
-    files.set("/netcatty-vault.json", Buffer.from(JSON.stringify(longSyncedFile), "utf8"));
+    files.set("/intelligent-terminal-vault.json", Buffer.from(JSON.stringify(longSyncedFile), "utf8"));
     await handleWebdavUpload(config, shortSyncedFile);
     await handleWebdavUpload(config, shortSyncedFile);
-    const remaining = files.get("/netcatty-vault.json");
+    const remaining = files.get("/intelligent-terminal-vault.json");
     assert.ok(remaining, "vault must never disappear during fallback");
     assert.deepEqual(JSON.parse(remaining.toString("utf8")), shortSyncedFile);
     // At most one fixed temp path — never one random full vault per sync.
     const tmpKeys = [...files.keys()].filter((k) => k.includes(".tmp"));
     assert.ok(tmpKeys.length <= 1);
-    assert.deepEqual(tmpKeys, tmpKeys.length ? ["/netcatty-vault.json.tmp"] : tmpKeys);
+    assert.deepEqual(tmpKeys, tmpKeys.length ? ["/intelligent-terminal-vault.json.tmp"] : tmpKeys);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
@@ -374,13 +374,13 @@ test("read length failure aborts instead of unpadded corrupt PUT", async () => {
   });
 
   try {
-    files.set("/netcatty-vault.json", Buffer.from(JSON.stringify(longSyncedFile), "utf8"));
+    files.set("/intelligent-terminal-vault.json", Buffer.from(JSON.stringify(longSyncedFile), "utf8"));
     await assert.rejects(
       () => handleWebdavUpload(config, shortSyncedFile),
       /could not read existing file length|WebDAV upload failed/i
     );
     // Original vault must remain untouched (GET failed before PUT).
-    assert.equal(files.get("/netcatty-vault.json").toString("utf8"), JSON.stringify(longSyncedFile));
+    assert.equal(files.get("/intelligent-terminal-vault.json").toString("utf8"), JSON.stringify(longSyncedFile));
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

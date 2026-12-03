@@ -118,7 +118,7 @@ function makeSender({ rejectHostKeyPrompts = false } = {}) {
     sent: [],
     send(channel, payload) {
       this.sent.push({ channel, payload });
-      if (rejectHostKeyPrompts && channel === "netcatty:host-key:verify") {
+      if (rejectHostKeyPrompts && channel === "intelligent-terminal:host-key:verify") {
         const { handleResponse } = require("./hostKeyVerifier.cjs");
         queueMicrotask(() => {
           handleResponse({ sender: { id: this.id } }, {
@@ -185,12 +185,12 @@ test("jump-host chain connections verify hop host keys against known hosts", asy
   );
   assert.deepEqual(offered, ["none", "keyboard-interactive"]);
   assert.ok(sender.sent.some((message) => (
-    message.channel === "netcatty:chain:progress"
+    message.channel === "intelligent-terminal:chain:progress"
     && message.payload.sessionId === "session-1"
     && message.payload.status === "tcp-connected"
   )));
   assert.deepEqual(
-    sender.sent.filter((message) => message.channel === "netcatty:host-key:verify"),
+    sender.sent.filter((message) => message.channel === "intelligent-terminal:host-key:verify"),
     [],
   );
 });
@@ -254,7 +254,7 @@ test("jump-host chain rejects when a hop closes during authentication", async (t
   );
 
   const errors = sender.sent.filter((message) => (
-    message.channel === "netcatty:chain:progress"
+    message.channel === "intelligent-terminal:chain:progress"
     && message.payload.status === "error"
   ));
   assert.equal(errors.length, 1);
@@ -321,7 +321,7 @@ test("jump-host chain times out stalled forwarding to the next target", async (t
   assert.equal(MockSSHClient.instances.length, 1);
   assert.equal(MockSSHClient.instances[0].ended, true);
   assert.ok(sender.sent.some((message) => (
-    message.channel === "netcatty:chain:progress"
+    message.channel === "intelligent-terminal:chain:progress"
     && message.payload.sessionId === "session-1"
     && message.payload.status === "forwarding"
   )));
@@ -359,7 +359,7 @@ test("jump-host chain connections stop when hop host keys are rejected", async (
   assert.equal(MockSSHClient.instances.length, 1);
   assert.equal(MockSSHClient.instances[0].hostVerifierCalls, 1);
   assert.equal(
-    sender.sent.filter((message) => message.channel === "netcatty:host-key:verify").length,
+    sender.sent.filter((message) => message.channel === "intelligent-terminal:host-key:verify").length,
     1,
   );
 });

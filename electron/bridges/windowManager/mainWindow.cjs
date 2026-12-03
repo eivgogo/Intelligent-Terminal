@@ -3,7 +3,7 @@ const {
   windowsFramelessContentChromeOptions,
 } = require("./windowsWindowChrome.cjs");
 
-const TERMINAL_KEYBOARD_FOCUS = Symbol("netcattyTerminalKeyboardFocus");
+const TERMINAL_KEYBOARD_FOCUS = Symbol("intelligentTerminalTerminalKeyboardFocus");
 
 function setTerminalKeyboardFocusForWindow(win, focused) {
   if (!win || win.isDestroyed?.() || !win.webContents) return false;
@@ -230,7 +230,7 @@ function createMainWindowApi(ctx) {
 
       // Prevent top-level navigation away from the app origin. If a remote origin ever
       // loads in a privileged window (with preload), it can become an RCE vector.
-      const allowedOrigins = new Set(["app://netcatty"]);
+      const allowedOrigins = new Set(["app://intelligent-terminal"]);
       if (isDev && devServerUrl) {
         try {
           allowedOrigins.add(new URL(getDevRendererBaseUrl(devServerUrl)).origin);
@@ -241,7 +241,7 @@ function createMainWindowApi(ctx) {
       const isAllowedTopLevelUrl = (targetUrl) => {
         try {
           const parsedUrl = new URL(String(targetUrl));
-          if (parsedUrl.protocol === "app:" && parsedUrl.host === "netcatty") return true;
+          if (parsedUrl.protocol === "app:" && parsedUrl.host === "intelligent-terminal") return true;
           return allowedOrigins.has(parsedUrl.origin);
         } catch {
           return false;
@@ -445,18 +445,18 @@ function createMainWindowApi(ctx) {
       };
     
       win.on("enter-full-screen", () => {
-        safeSend("netcatty:window:fullscreen-changed", true);
+        safeSend("intelligent-terminal:window:fullscreen-changed", true);
         scheduleSaveState();
       });
     
       win.on("leave-full-screen", () => {
-        safeSend("netcatty:window:fullscreen-changed", false);
+        safeSend("intelligent-terminal:window:fullscreen-changed", false);
         updateNormalBounds();
         scheduleSaveState();
       });
 
       win.on("show", () => {
-        safeSend("netcatty:window:shown");
+        safeSend("intelligent-terminal:window:shown");
       });
     
       // Ensure native background matches frontend background, even before first paint.
@@ -521,7 +521,7 @@ function createMainWindowApi(ctx) {
       }
     
       // Production mode - load via custom protocol.
-      await win.loadURL(`app://netcatty/index.html${rendererHash}`);
+      await win.loadURL(`app://intelligent-terminal/index.html${rendererHash}`);
       return win;
     }
 

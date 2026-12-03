@@ -344,7 +344,7 @@ class PluginCompanionSupervisor {
   }
 
   #loadContract() {
-    this.contractPromise ??= import("@netcatty/plugin-contract");
+    this.contractPromise ??= import("@intelligent-terminal/plugin-contract");
     return this.contractPromise;
   }
 

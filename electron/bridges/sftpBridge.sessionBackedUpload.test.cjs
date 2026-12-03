@@ -357,7 +357,7 @@ test("openSftpForSession reuses the hinted session when its full route and secur
 });
 
 test("downloadSftpToLocal aborts while initial SFTP metadata is stalled", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-sftp-stat-abort-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-sftp-stat-abort-"));
   t.after(async () => fs.promises.rm(tempRoot, { recursive: true, force: true }));
   let markStatStarted;
   const statStarted = new Promise((resolve) => { markStatStarted = resolve; });
@@ -431,7 +431,7 @@ test("aborted session open closes a channel that arrives after the client is dis
 });
 
 test("session-backed uploadLocalToSftp uses pipelined fastPut on the raw SFTP channel", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-session-upload-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-session-upload-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -464,7 +464,7 @@ test("session-backed uploadLocalToSftp uses pipelined fastPut on the raw SFTP ch
   // Session-backed wrapper must expose fastPut (not only raw channel).
   const client = sftpClients.get(opened.sftpId);
   assert.equal(typeof client.fastPut, "function");
-  assert.equal(client.__netcattySessionBacked, true);
+  assert.equal(client.__intelligentTerminalSessionBacked, true);
 
   const result = await sftpBridge.uploadLocalToSftp(null, {
     sftpId: opened.sftpId,
@@ -485,7 +485,7 @@ test("session-backed uploadLocalToSftp uses pipelined fastPut on the raw SFTP ch
 });
 
 test("existing destinations stage then restore mode after rename", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-meta-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-meta-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -521,19 +521,19 @@ test("existing destinations stage then restore mode after rename", async (t) => 
   });
 
   assert.equal(fastPutCalls.length, 1);
-  assert.match(fastPutCalls[0].remotePath, /\.netcatty-upload-.*\.part$/);
+  assert.match(fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-.*\.part$/);
   assert.ok(remoteFiles.has("/usr/local/bin/tool"));
   assert.deepEqual(remoteFiles.get("/usr/local/bin/tool"), payload);
   // Stage+rename replaces the inode; restore prior mode bits afterwards.
   assert.ok(
-    chmodCalls.some((c) => String(c.targetPath).includes(".netcatty-upload-") && (c.mode & 0o777) === 0o755),
+    chmodCalls.some((c) => String(c.targetPath).includes(".intelligent-terminal-upload-") && (c.mode & 0o777) === 0o755),
     `expected mode restore via chmod, got ${JSON.stringify(chmodCalls)}`,
   );
   assert.equal(remoteMeta.get("/usr/local/bin/tool")?.mode & 0o777, 0o755);
 });
 
 test("mode restore failure leaves the existing destination untouched", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-mode-fail-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-mode-fail-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -572,13 +572,13 @@ test("mode restore failure leaves the existing destination untouched", async (t)
   );
   assert.deepEqual(remoteFiles.get("/usr/local/bin/tool"), Buffer.from("old-tool"));
   assert.equal(
-    [...remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("failed promotion and failed restore preserve both recovery files", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-restore-fail-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-restore-fail-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -595,12 +595,12 @@ test("failed promotion and failed restore preserve both recovery files", async (
   channel.rename = (from, to, callback) => {
     const fromString = String(from);
     const toString = String(to);
-    if (fromString.includes(".netcatty-upload-") && toString === finalPath) {
+    if (fromString.includes(".intelligent-terminal-upload-") && toString === finalPath) {
       stagePromoteAttempts += 1;
       callback(new Error("stage promote failed"));
       return;
     }
-    if (fromString.includes(".netcatty-backup-") && toString === finalPath) {
+    if (fromString.includes(".intelligent-terminal-backup-") && toString === finalPath) {
       callback(new Error("backup restore failed"));
       return;
     }
@@ -630,10 +630,10 @@ test("failed promotion and failed restore preserve both recovery files", async (
   assert.ok(stagePromoteAttempts >= 2);
   assert.equal(remoteFiles.has(finalPath), false);
   assert.ok(
-    [...remoteFiles.entries()].some(([key, value]) => String(key).includes(".netcatty-upload-") && value.equals(Buffer.from("new-data"))),
+    [...remoteFiles.entries()].some(([key, value]) => String(key).includes(".intelligent-terminal-upload-") && value.equals(Buffer.from("new-data"))),
   );
   assert.ok(
-    [...remoteFiles.entries()].some(([key, value]) => String(key).includes(".netcatty-backup-") && value.equals(Buffer.from("old-data"))),
+    [...remoteFiles.entries()].some(([key, value]) => String(key).includes(".intelligent-terminal-backup-") && value.equals(Buffer.from("old-data"))),
   );
 });
 
@@ -733,14 +733,14 @@ test("rename fallback replaces safely and restores the old target on promotion f
       encodedFinal,
       encodedBackup,
       {
-        stagePath: "/目录/.netcatty-upload-stage.part",
-        backupPath: "/目录/.netcatty-backup-file.bak",
+        stagePath: "/目录/.intelligent-terminal-upload-stage.part",
+        backupPath: "/目录/.intelligent-terminal-backup-file.bak",
         finalPath: "/目录/文件.txt",
       },
     ),
     (error) => {
-      assert.match(error.message, /\/目录\/\.netcatty-upload-stage\.part/);
-      assert.match(error.message, /\/目录\/\.netcatty-backup-file\.bak/);
+      assert.match(error.message, /\/目录\/\.intelligent-terminal-upload-stage\.part/);
+      assert.match(error.message, /\/目录\/\.intelligent-terminal-backup-file\.bak/);
       return true;
     },
   );
@@ -865,8 +865,8 @@ function createScpBackupCleanupHarness({ persistent }) {
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   const upload = () => sftpBridge.runRemoteUploadTransaction(client, "/tmp/local.bin", finalPath, {
     expectedSize: 3,
@@ -908,13 +908,13 @@ test("SCP persistent cleanup failure remains recoverable and repeated upload cre
   await assert.rejects(harness.upload, /backup cleanup unavailable/);
   assert.equal(harness.uploadCalls, 1, "the next attempt must reconcile the stable backup before uploading");
   assert.deepEqual(
-    [...harness.files.keys()].filter((candidate) => candidate.includes(".netcatty-backup-")),
+    [...harness.files.keys()].filter((candidate) => candidate.includes(".intelligent-terminal-backup-")),
     [harness.backupPath],
   );
 });
 
 test("SCP upload stops when the destination type cannot be inspected", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-stat-fail-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-stat-fail-"));
   t.after(async () => fs.promises.rm(tempRoot, { recursive: true, force: true }));
   const localPath = path.join(tempRoot, "local.bin");
   await fs.promises.writeFile(localPath, Buffer.from("payload"));
@@ -928,8 +928,8 @@ test("SCP upload stops when the destination type cannot be inspected", async (t)
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   sftpBridge.init({
     electronModule: {},
@@ -950,7 +950,7 @@ test("SCP upload stops when the destination type cannot be inspected", async (t)
 });
 
 test("SCP upload does not replace a symlink that appears before promotion", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-symlink-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-symlink-race-"));
   t.after(async () => fs.promises.rm(tempRoot, { recursive: true, force: true }));
   const localPath = path.join(tempRoot, "local.bin");
   await fs.promises.writeFile(localPath, Buffer.from("payload"));
@@ -960,12 +960,12 @@ test("SCP upload does not replace a symlink that appears before promotion", asyn
   const backend = {
     async stat(remotePath) {
       const candidate = String(remotePath);
-      if (candidate.includes(".netcatty-backup-")) {
+      if (candidate.includes(".intelligent-terminal-backup-")) {
         const error = new Error("ENOENT");
         error.code = "ENOENT";
         throw error;
       }
-      if (candidate.includes(".netcatty-upload-")) {
+      if (candidate.includes(".intelligent-terminal-upload-")) {
         return { type: "file", isDirectory: false, size: 7 };
       }
       targetStatCalls += 1;
@@ -977,12 +977,12 @@ test("SCP upload does not replace a symlink that appears before promotion", asyn
       renameCalls += 1;
     },
     async remove(remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) removedStage = true;
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) removedStage = true;
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   sftpBridge.init({
     electronModule: {},
@@ -1011,12 +1011,12 @@ test("SCP upload cancelled during the final target check does not promote", asyn
   const backend = {
     async stat(remotePath) {
       const candidate = String(remotePath);
-      if (candidate.includes(".netcatty-backup-")) {
+      if (candidate.includes(".intelligent-terminal-backup-")) {
         const error = new Error("ENOENT");
         error.code = "ENOENT";
         throw error;
       }
-      if (candidate.includes(".netcatty-upload-")) {
+      if (candidate.includes(".intelligent-terminal-upload-")) {
         return { type: "file", isDirectory: false, size: 7 };
       }
       targetStatCalls += 1;
@@ -1027,12 +1027,12 @@ test("SCP upload cancelled during the final target check does not promote", asyn
       renameCalls += 1;
     },
     async remove(remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) removedStage = true;
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) removedStage = true;
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
 
   await assert.rejects(
@@ -1052,7 +1052,7 @@ test("SCP upload aborts while staged size verification is pending", async () => 
   let removedStage = false;
   const backend = {
     async stat(remotePath, options = {}) {
-      if (!String(remotePath).includes(".netcatty-upload-")) {
+      if (!String(remotePath).includes(".intelligent-terminal-upload-")) {
         const error = new Error("No such file");
         error.code = "ENOENT";
         throw error;
@@ -1070,12 +1070,12 @@ test("SCP upload aborts while staged size verification is pending", async () => 
       });
     },
     async remove(remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) removedStage = true;
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) removedStage = true;
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   const upload = sftpBridge.runRemoteUploadTransaction(
     client,
@@ -1094,7 +1094,7 @@ test("SCP upload aborts while staged size verification is pending", async () => 
 });
 
 test("staged basenames stay within the remote NAME_MAX budget", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-long-name-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-long-name-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1133,7 +1133,7 @@ test("staged basenames stay within the remote NAME_MAX budget", async (t) => {
 });
 
 test("symlink destinations are written in-place (not replaced by rename)", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-symlink-upload-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-symlink-upload-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1175,7 +1175,7 @@ test("symlink destinations are written in-place (not replaced by rename)", async
 });
 
 test("truncated write-in-place uploads never delete the symlink destination", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-symlink-size-failure-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-symlink-size-failure-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1223,7 +1223,7 @@ test("truncated write-in-place uploads never delete the symlink destination", as
 });
 
 test("lstat unsupported falls back to stat and preserves an existing destination", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-lstat-fallback-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-lstat-fallback-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1270,7 +1270,7 @@ test("lstat unsupported falls back to stat and preserves an existing destination
 
 test("new files stage safely when readlink distinguishes them without lstat", async (t) => {
   for (const variant of ["missing-method", "runtime-unsupported"]) {
-    const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), `netcatty-new-no-lstat-${variant}-`));
+    const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), `intelligent-terminal-new-no-lstat-${variant}-`));
     t.after(async () => {
       await fs.promises.rm(tempRoot, { recursive: true, force: true });
     });
@@ -1308,13 +1308,13 @@ test("new files stage safely when readlink distinguishes them without lstat", as
       encoding: "utf-8",
     });
     assert.equal(fastPutCalls.length, 1);
-    assert.match(fastPutCalls[0].remotePath, /\.netcatty-upload-.*\.part$/);
+    assert.match(fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-.*\.part$/);
     assert.deepEqual(remoteFiles.get(`/tmp/${variant}.bin`), payload);
   }
 });
 
 test("no-lstat fallback writes through a broken symlink instead of replacing it", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-broken-link-no-lstat-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-broken-link-no-lstat-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1349,7 +1349,7 @@ test("no-lstat fallback writes through a broken symlink instead of replacing it"
 });
 
 test("upload stops when neither lstat nor readlink can classify a missing target", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-no-link-inspection-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-no-link-inspection-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1387,7 +1387,7 @@ test("upload stops when neither lstat nor readlink can classify a missing target
 });
 
 test("permission failure during final target recheck never falls back to direct write", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-recheck-permission-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-recheck-permission-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1432,12 +1432,12 @@ test("permission failure during final target recheck never falls back to direct 
     /Permission denied/,
   );
   assert.equal(created.fastPutCalls.length, 1);
-  assert.match(created.fastPutCalls[0].remotePath, /\.netcatty-upload-/);
+  assert.match(created.fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-/);
   assert.deepEqual(created.remoteFiles.get("/tmp/data.bin"), Buffer.from("old-data"));
 });
 
 test("staged SFTP upload stops if the destination becomes a symlink", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-sftp-symlink-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-sftp-symlink-race-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1448,7 +1448,7 @@ test("staged SFTP upload stops if the destination becomes a symlink", async (t) 
   let channelRef = null;
   const created = createSessionChannel({
     onFastPut(_local, remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) {
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) {
         created.remoteMeta.set("/etc/app/config.json", { isSymlink: true, mode: 0o120777 });
       }
       return null;
@@ -1480,13 +1480,13 @@ test("staged SFTP upload stops if the destination becomes a symlink", async (t) 
   );
   assert.deepEqual(created.remoteFiles.get("/etc/app/config.json"), Buffer.from("old-content"));
   assert.equal(
-    [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("staged SFTP upload preserves a regular destination replaced during upload", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-regular-target-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-regular-target-race-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1497,7 +1497,7 @@ test("staged SFTP upload preserves a regular destination replaced during upload"
   const replacement = Buffer.from("new-state");
   const created = createSessionChannel({
     onFastPut(_local, uploadPath) {
-      if (String(uploadPath).includes(".netcatty-upload-")) {
+      if (String(uploadPath).includes(".intelligent-terminal-upload-")) {
         created.remoteFiles.set(remotePath, replacement);
         created.remoteMeta.set(remotePath, { mode: 0o100644, mtime: 2, uid: 1000, gid: 1000 });
       }
@@ -1529,13 +1529,13 @@ test("staged SFTP upload preserves a regular destination replaced during upload"
   );
   assert.deepEqual(created.remoteFiles.get(remotePath), replacement);
   assert.equal(
-    [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("staged SFTP upload detects same-metadata destination content replacement", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-same-meta-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-same-meta-race-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1547,7 +1547,7 @@ test("staged SFTP upload detects same-metadata destination content replacement",
   const replacement = Buffer.from("new-state");
   const created = createSessionChannel({
     onFastPut(_local, uploadPath) {
-      if (String(uploadPath).includes(".netcatty-upload-")) {
+      if (String(uploadPath).includes(".intelligent-terminal-upload-")) {
         created.remoteFiles.set(remotePath, replacement);
         created.remoteMeta.set(remotePath, { mode: 0o100644, mtime: 1, uid: 1000, gid: 1000 });
       }
@@ -1579,13 +1579,13 @@ test("staged SFTP upload detects same-metadata destination content replacement",
   );
   assert.deepEqual(created.remoteFiles.get(remotePath), replacement);
   assert.equal(
-    [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("staged SFTP upload detects same-size rewrite when remote inode is stable", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stable-ino-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stable-ino-race-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1596,7 +1596,7 @@ test("staged SFTP upload detects same-size rewrite when remote inode is stable",
   const replacement = Buffer.from("new-state");
   const created = createSessionChannel({
     onFastPut(_local, uploadPath) {
-      if (String(uploadPath).includes(".netcatty-upload-")) {
+      if (String(uploadPath).includes(".intelligent-terminal-upload-")) {
         // Same inode/fileId/size/mode/mtime — only content changes.
         created.remoteFiles.set(remotePath, replacement);
         created.remoteMeta.set(remotePath, {
@@ -1661,13 +1661,13 @@ test("staged SFTP upload detects same-size rewrite when remote inode is stable",
   );
   assert.deepEqual(created.remoteFiles.get(remotePath), replacement);
   assert.equal(
-    [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("destination content hashing aborts when the upload signal is cancelled", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-dest-hash-abort-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-dest-hash-abort-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1727,7 +1727,7 @@ test("destination content hashing aborts when the upload signal is cancelled", a
 });
 
 test("staged SFTP upload does not recreate a destination deleted during upload", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-deleted-target-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-deleted-target-race-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1737,7 +1737,7 @@ test("staged SFTP upload does not recreate a destination deleted during upload",
   const remotePath = "/etc/app/config.json";
   const created = createSessionChannel({
     onFastPut(_local, uploadPath) {
-      if (String(uploadPath).includes(".netcatty-upload-")) {
+      if (String(uploadPath).includes(".intelligent-terminal-upload-")) {
         created.remoteFiles.delete(remotePath);
         created.remoteMeta.delete(remotePath);
       }
@@ -1769,13 +1769,13 @@ test("staged SFTP upload does not recreate a destination deleted during upload",
   );
   assert.equal(created.remoteFiles.has(remotePath), false);
   assert.equal(
-    [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("staged SFTP upload rechecks a replaced destination after mode setup", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-mode-target-race-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-mode-target-race-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1790,7 +1790,7 @@ test("staged SFTP upload rechecks a replaced destination after mode setup", asyn
   const baseChmod = created.channel.chmod.bind(created.channel);
   created.channel.chmod = (chmodPath, mode, callback) => {
     baseChmod(chmodPath, mode, (error) => {
-      if (String(chmodPath).includes(".netcatty-upload-")) {
+      if (String(chmodPath).includes(".intelligent-terminal-upload-")) {
         created.remoteFiles.set(remotePath, replacement);
         created.remoteMeta.set(remotePath, { mode: 0o100755, mtime: 2, uid: 1000, gid: 1000 });
       }
@@ -1820,14 +1820,14 @@ test("staged SFTP upload rechecks a replaced destination after mode setup", asyn
   );
   assert.deepEqual(created.remoteFiles.get(remotePath), replacement);
   assert.equal(
-    [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+    [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
     false,
   );
 });
 
 test("no-lstat staged upload stops if a broken symlink appears before promotion", async (t) => {
   for (const variant of ["missing-method", "runtime-unsupported"]) {
-    const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), `netcatty-late-broken-link-${variant}-`));
+    const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), `intelligent-terminal-late-broken-link-${variant}-`));
     t.after(async () => {
       await fs.promises.rm(tempRoot, { recursive: true, force: true });
     });
@@ -1837,7 +1837,7 @@ test("no-lstat staged upload stops if a broken symlink appears before promotion"
     const remotePath = `/tmp/${variant}.bin`;
     const created = createSessionChannel({
       onFastPut(_local, fastPutPath) {
-        if (String(fastPutPath).includes(".netcatty-upload-")) {
+        if (String(fastPutPath).includes(".intelligent-terminal-upload-")) {
           created.remoteMeta.set(remotePath, { isSymlink: true, mode: 0o120777 });
         }
         return null;
@@ -1877,14 +1877,14 @@ test("no-lstat staged upload stops if a broken symlink appears before promotion"
     assert.equal(created.remoteMeta.get(remotePath)?.isSymlink, true);
     assert.equal(created.remoteFiles.has(remotePath), false);
     assert.equal(
-      [...created.remoteFiles.keys()].some((key) => String(key).includes(".netcatty-upload-")),
+      [...created.remoteFiles.keys()].some((key) => String(key).includes(".intelligent-terminal-upload-")),
       false,
     );
   }
 });
 
 test("abort during staged mode setup prevents promotion", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-sftp-mode-abort-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-sftp-mode-abort-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1927,7 +1927,7 @@ test("abort during staged mode setup prevents promotion", async (t) => {
 });
 
 test("parent-dir permission on staged path does not risk an in-place create race", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-perm-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-perm-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1939,7 +1939,7 @@ test("parent-dir permission on staged path does not risk an in-place create race
 
   const { channel, fastPutCalls, remoteFiles } = createSessionChannel({
     onFastPut(_local, remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) {
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) {
         const err = new Error("Permission denied");
         err.code = 3;
         return { error: err };
@@ -1974,12 +1974,12 @@ test("parent-dir permission on staged path does not risk an in-place create race
   );
 
   assert.equal(fastPutCalls.length, 1, "must not directly create after the staged attempt fails");
-  assert.match(fastPutCalls[0].remotePath, /\.netcatty-upload-.*\.part$/);
+  assert.match(fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-.*\.part$/);
   assert.equal(remoteFiles.has("/ro-dir/file.bin"), false);
 });
 
 test("staged permission failure preserves an existing destination", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-inplace-mode-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-inplace-mode-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -1991,7 +1991,7 @@ test("staged permission failure preserves an existing destination", async (t) =>
 
   const { channel, fastPutCalls, remoteFiles, remoteMeta, chmodCalls } = createSessionChannel({
     onFastPut(_local, remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) {
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) {
         const err = new Error("Permission denied");
         err.code = 3;
         return { error: err };
@@ -2029,14 +2029,14 @@ test("staged permission failure preserves an existing destination", async (t) =>
     /Permission denied/,
   );
   assert.equal(fastPutCalls.length, 1, "must not directly overwrite the existing file");
-  assert.match(fastPutCalls[0].remotePath, /\.netcatty-upload-.*\.part$/);
+  assert.match(fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-.*\.part$/);
   assert.deepEqual(chmodCalls, []);
   assert.equal(remoteMeta.get("/usr/local/bin/tool")?.mode & 0o777, 0o755);
   assert.deepEqual(remoteFiles.get("/usr/local/bin/tool"), Buffer.from("old-tool"));
 });
 
 test("staged permission failure does not reach a later mode restore failure", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-inplace-mode-fail-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-inplace-mode-fail-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -2046,7 +2046,7 @@ test("staged permission failure does not reach a later mode restore failure", as
   await fs.promises.writeFile(localPath, Buffer.from("replaced-bytes"));
   const { channel, remoteFiles, remoteMeta } = createSessionChannel({
     onFastPut(_local, remotePath) {
-      if (String(remotePath).includes(".netcatty-upload-")) {
+      if (String(remotePath).includes(".intelligent-terminal-upload-")) {
         const err = new Error("Permission denied");
         err.code = 3;
         return { error: err };
@@ -2131,8 +2131,8 @@ test("SCP staged permission failure preserves an existing destination", async ()
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
 
   await assert.rejects(
@@ -2204,8 +2204,8 @@ test("SCP staged permission failure never commits an existing destination", asyn
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
 
   let committed = false;
@@ -2235,7 +2235,7 @@ test("SCP staged permission failure never commits an existing destination", asyn
 });
 
 test("no-lstat new upload aborted during staged size verify leaves no final", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-late-abort-promote-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-late-abort-promote-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -2252,7 +2252,7 @@ test("no-lstat new upload aborted during staged size verify leaves no final", as
   const origStat = channel.stat.bind(channel);
   const origRename = channel.rename.bind(channel);
   channel.stat = (targetPath, callback) => {
-    if (String(targetPath).includes(".netcatty-upload-")) {
+    if (String(targetPath).includes(".intelligent-terminal-upload-")) {
       // Abort while size verification is in flight so the post-stat check must
       // block promotion (throwIfAborted after await client.stat).
       controller.abort();
@@ -2292,13 +2292,13 @@ test("no-lstat new upload aborted during staged size verify leaves no final", as
   );
 
   assert.equal(fastPutCalls.length, 1);
-  assert.match(fastPutCalls[0].remotePath, /\.netcatty-upload-.*\.part$/);
+  assert.match(fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-.*\.part$/);
   assert.equal(renameCalled, false);
   assert.equal(remoteFiles.has("/tmp/late-abort.bin"), false);
 });
 
 test("size-mismatch on path containing 'access' does not fall back to in-place", async (t) => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-access-name-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-access-name-"));
   t.after(async () => {
     await fs.promises.rm(tempRoot, { recursive: true, force: true });
   });
@@ -2313,7 +2313,7 @@ test("size-mismatch on path containing 'access' does not fall back to in-place",
   // containing the path word "access" — must NOT be treated as permission.
   const origStat = channel.stat.bind(channel);
   channel.stat = (targetPath, callback) => {
-    if (String(targetPath).includes(".netcatty-upload-")) {
+    if (String(targetPath).includes(".intelligent-terminal-upload-")) {
       callback(null, {
         size: 1,
         mode: 0o100644,
@@ -2351,11 +2351,11 @@ test("size-mismatch on path containing 'access' does not fall back to in-place",
   );
   // Only the staged attempt — no in-place fallback write to the final path.
   assert.equal(fastPutCalls.length, 1);
-  assert.match(fastPutCalls[0].remotePath, /\.netcatty-upload-.*\.part$/);
+  assert.match(fastPutCalls[0].remotePath, /\.intelligent-terminal-upload-.*\.part$/);
 });
 
 test("pipelinedUploadLocalFile aborts in-flight fastPut when AbortSignal fires", async () => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-abort-fastput-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-abort-fastput-"));
   const localPath = path.join(tempRoot, "abort.bin");
   await fs.promises.writeFile(localPath, Buffer.alloc(64 * 1024, 3));
 
@@ -2386,7 +2386,7 @@ test("pipelinedUploadLocalFile aborts in-flight fastPut when AbortSignal fires",
     },
   };
   const bareClient = {
-    __netcattySessionBacked: true,
+    __intelligentTerminalSessionBacked: true,
     sftp: null,
     client: {
       sftp(cb) {
@@ -2426,7 +2426,7 @@ test("pipelinedUploadLocalFile aborts in-flight fastPut when AbortSignal fires",
 });
 
 test("shared-channel fastPut cancel force-settles when callback stalls", async () => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-shared-abort-bound-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-shared-abort-bound-"));
   const localPath = path.join(tempRoot, "stall.bin");
   await fs.promises.writeFile(localPath, Buffer.alloc(8 * 1024, 5));
 
@@ -2452,7 +2452,7 @@ test("shared-channel fastPut cancel force-settles when callback stalls", async (
   };
   // No client.sftp() for a second channel → acquireUpload uses shared channel.
   const sharedOnlyClient = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: channel,
     client: null,
   };
@@ -2492,7 +2492,7 @@ test("shared-channel fastPut cancel force-settles when callback stalls", async (
 });
 
 test("shared-channel force-settle unlinks explicitly generated stage paths", async () => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-shared-stage-unlink-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-shared-stage-unlink-"));
   const localPath = path.join(tempRoot, "stall.bin");
   await fs.promises.writeFile(localPath, Buffer.alloc(4 * 1024, 9));
 
@@ -2513,7 +2513,7 @@ test("shared-channel force-settle unlinks explicitly generated stage paths", asy
     end() {},
   };
   const sharedOnlyClient = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: channel,
     client: null,
   };
@@ -2525,7 +2525,7 @@ test("shared-channel force-settle unlinks explicitly generated stage paths", asy
   });
 
   const controller = new AbortController();
-  const stagedPath = "/tmp/.netcatty-upload-deadbeef-stall.bin.part";
+  const stagedPath = "/tmp/.intelligent-terminal-upload-deadbeef-stall.bin.part";
   const uploadPromise = sftpBridge.pipelinedUploadLocalFile(
     sharedOnlyClient,
     localPath,
@@ -2547,7 +2547,7 @@ test("shared-channel force-settle unlinks explicitly generated stage paths", asy
 });
 
 test("shared-channel cancel never unlinks a caller path that resembles a stage", async () => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-shared-stage-lookalike-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-shared-stage-lookalike-"));
   const localPath = path.join(tempRoot, "stall.bin");
   await fs.promises.writeFile(localPath, Buffer.alloc(4 * 1024, 11));
 
@@ -2568,7 +2568,7 @@ test("shared-channel cancel never unlinks a caller path that resembles a stage",
     end() {},
   };
   const sharedOnlyClient = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: channel,
     client: null,
   };
@@ -2580,7 +2580,7 @@ test("shared-channel cancel never unlinks a caller path that resembles a stage",
   });
 
   const controller = new AbortController();
-  const callerPath = "/tmp/.netcatty-upload-deadbeef-user-file.part";
+  const callerPath = "/tmp/.intelligent-terminal-upload-deadbeef-user-file.part";
   const uploadPromise = sftpBridge.pipelinedUploadLocalFile(
     sharedOnlyClient,
     localPath,
@@ -2601,7 +2601,7 @@ test("shared-channel cancel never unlinks a caller path that resembles a stage",
 });
 
 test("shared-channel fastPut error force-settles when callback stalls", async () => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-shared-error-bound-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-shared-error-bound-"));
   const localPath = path.join(tempRoot, "err.bin");
   await fs.promises.writeFile(localPath, Buffer.alloc(4 * 1024, 7));
 
@@ -2625,7 +2625,7 @@ test("shared-channel fastPut error force-settles when callback stalls", async ()
     },
   });
   const sharedOnlyClient = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: channel,
     client: null,
   };
@@ -2656,7 +2656,7 @@ test("shared-channel fastPut error force-settles when callback stalls", async ()
 });
 
 test("pipelinedUploadLocalFile falls back to raw sftp.fastPut when client.fastPut is missing", async () => {
-  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-raw-fastput-"));
+  const tempRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-raw-fastput-"));
   const localPath = path.join(tempRoot, "raw.bin");
   await fs.promises.writeFile(localPath, Buffer.from("hello-raw"));
 

@@ -28,7 +28,7 @@ test("buildExternalAgentSystemContext (MCP mode) includes vault host vs notes gu
   assert.match(context, /do not silently create a Vault note/i);
 });
 
-test("buildExternalAgentSystemContext (skills mode) routes attachments through Netcatty CLI", () => {
+test("buildExternalAgentSystemContext (skills mode) routes attachments through Intelligent Terminal CLI", () => {
   const context = buildExternalAgentSystemContext({
     mode: "skills",
     chatSessionId: "chat-1",
@@ -36,5 +36,5 @@ test("buildExternalAgentSystemContext (skills mode) routes attachments through N
 
   assert.match(context, /attachment list --json --chat-session chat-1/i);
   assert.match(context, /attachment read --filename <filename> --json --chat-session chat-1/i);
-  assert.match(context, /Use the local shell only to invoke Netcatty CLI commands/i);
+  assert.match(context, /Use the local shell only to invoke Intelligent Terminal CLI commands/i);
 });

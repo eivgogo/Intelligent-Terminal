@@ -424,7 +424,7 @@ test("applySyncPayload dispatches a same-window AI-state-changed event so the op
 
     await applySyncPayload(payload, { importVaultData: () => {} });
 
-    const events = dispatched.filter((e) => e.type === "netcatty:ai-state-changed");
+    const events = dispatched.filter((e) => e.type === "intelligent-terminal:ai-state-changed");
     const keys = events.map((e) => (e.detail as { key?: string })?.key);
     assert.ok(keys.includes(storageKeys.STORAGE_KEY_AI_PERMISSION_MODE), "permission mode nudge");
     assert.ok(keys.includes(storageKeys.STORAGE_KEY_AI_AGENT_MODEL_MAP), "agentModelMap nudge");
@@ -575,7 +575,7 @@ test("hasMeaningfulCloudSyncData ignores legacy cloud known hosts", () => {
 
 test("buildLocalVaultPayload includes last-known plugin sidecars for protective backups", () => {
   localStorage.setItem(
-    "netcatty_plugin_sidecars_last_known_v1",
+    "intelligent_terminal_plugin_sidecars_last_known_v1",
     JSON.stringify({
       version: 1,
       entries: [{
@@ -593,7 +593,7 @@ test("buildLocalVaultPayload includes last-known plugin sidecars for protective 
     assert.equal(payload.pluginSidecars?.entries?.[0].value, "dark");
     assert.equal(hasMeaningfulSyncData(payload), true);
   } finally {
-    localStorage.removeItem("netcatty_plugin_sidecars_last_known_v1");
+    localStorage.removeItem("intelligent_terminal_plugin_sidecars_last_known_v1");
   }
 });
 
@@ -601,7 +601,7 @@ test("buildLocalVaultPayloadAsync prefers live empty over last-known for backups
   const previousWindow = (globalThis as { window?: unknown }).window;
   Object.defineProperty(globalThis, "window", {
     value: {
-      netcatty: {
+      intelligentTerminal: {
         collectPluginSyncSidecars: async () => ({ version: 1, entries: [] }),
         pluginHostReady: () => true,
       },
@@ -610,7 +610,7 @@ test("buildLocalVaultPayloadAsync prefers live empty over last-known for backups
     configurable: true,
   });
   localStorage.setItem(
-    "netcatty_plugin_sidecars_last_known_v1",
+    "intelligent_terminal_plugin_sidecars_last_known_v1",
     JSON.stringify({
       version: 1,
       entries: [{
@@ -627,7 +627,7 @@ test("buildLocalVaultPayloadAsync prefers live empty over last-known for backups
     const payload = await buildLocalVaultPayloadAsync(vault([]));
     assert.equal(payload.pluginSidecars?.entries?.length, 0);
   } finally {
-    localStorage.removeItem("netcatty_plugin_sidecars_last_known_v1");
+    localStorage.removeItem("intelligent_terminal_plugin_sidecars_last_known_v1");
     Object.defineProperty(globalThis, "window", {
       value: previousWindow,
       configurable: true,

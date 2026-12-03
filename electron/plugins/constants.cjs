@@ -1,7 +1,7 @@
 "use strict";
 
-const PLUGIN_DEV_ENV = "NETCATTY_PLUGIN_DEV";
-const PLUGIN_PROTOCOL_SCHEME = "netcatty-plugin";
+const PLUGIN_DEV_ENV = "INTELLIGENT_TERMINAL_PLUGIN_DEV";
+const PLUGIN_PROTOCOL_SCHEME = "intelligent-terminal-plugin";
 const PLUGIN_API_VERSION = "0.1.0-internal";
 const PLUGIN_ACTIVATION_TIMEOUT_MS = 5_000;
 const PLUGIN_DEACTIVATION_TIMEOUT_MS = 2_000;

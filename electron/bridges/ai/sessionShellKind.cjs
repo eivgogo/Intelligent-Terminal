@@ -39,10 +39,10 @@ const CONFIRMED_SHELL_KINDS = new Set([
 ]);
 
 const DEFAULT_PROBE_TIMEOUT_MS = 3000;
-const PROBE_OUTPUT_MARKER = "__NETCATTY_SHELL_KIND__:";
+const PROBE_OUTPUT_MARKER = "__INTELLIGENT_TERMINAL_SHELL_KIND__:";
 // Locale-independent: reg.exe missing-value stderr is translated on non-English
 // Windows, so the probe echoes this marker via ERRORLEVEL instead.
-const WINDOWS_NO_DEFAULT_SHELL_MARKER = "__NETCATTY_NO_DEFAULT_SHELL__";
+const WINDOWS_NO_DEFAULT_SHELL_MARKER = "__INTELLIGENT_TERMINAL_NO_DEFAULT_SHELL__";
 
 function isConfirmedShellKind(shellKind) {
   return CONFIRMED_SHELL_KINDS.has(shellKind);

@@ -29,10 +29,10 @@ test("worker mode routes every port-forward operation through the terminal worke
   const terminalWorkerManager = {
     request(channel, payload, options) {
       requests.push({ channel, payload, options });
-      if (channel === "netcatty:portforward:start") {
+      if (channel === "intelligent-terminal:portforward:start") {
         return Promise.resolve({ tunnelId: payload.tunnelId, success: true });
       }
-      if (channel === "netcatty:portforward:subscribe") {
+      if (channel === "intelligent-terminal:portforward:subscribe") {
         return Promise.resolve({ tunnelId: payload.tunnelId, status: "active" });
       }
       return Promise.resolve(null);
@@ -45,16 +45,16 @@ test("worker mode routes every port-forward operation through the terminal worke
   const sender = createSender(17);
   const event = { sender };
   const channels = [
-    "netcatty:portforward:start",
-    "netcatty:portforward:stop",
-    "netcatty:portforward:status",
-    "netcatty:portforward:subscribe",
-    "netcatty:portforward:list",
-    "netcatty:portforward:snapshot",
-    "netcatty:portforward:subscribeRuntime",
-    "netcatty:portforward:unsubscribeRuntime",
-    "netcatty:portforward:stopAll",
-    "netcatty:portforward:stopByRuleId",
+    "intelligent-terminal:portforward:start",
+    "intelligent-terminal:portforward:stop",
+    "intelligent-terminal:portforward:status",
+    "intelligent-terminal:portforward:subscribe",
+    "intelligent-terminal:portforward:list",
+    "intelligent-terminal:portforward:snapshot",
+    "intelligent-terminal:portforward:subscribeRuntime",
+    "intelligent-terminal:portforward:unsubscribeRuntime",
+    "intelligent-terminal:portforward:stopAll",
+    "intelligent-terminal:portforward:stopByRuleId",
   ];
 
   for (const channel of channels) {
@@ -70,13 +70,13 @@ test("legacy mode keeps port-forward handlers in the main process", async () => 
   registerHandlers(ipcMain);
 
   assert.deepEqual(
-    await ipcMain.handlers.get("netcatty:portforward:status")(
+    await ipcMain.handlers.get("intelligent-terminal:portforward:status")(
       { sender: createSender(19) },
       { tunnelId: "pf-legacy-missing" },
     ),
     { tunnelId: "pf-legacy-missing", status: "inactive" },
   );
-  assert.deepEqual(await ipcMain.handlers.get("netcatty:portforward:list")(), []);
+  assert.deepEqual(await ipcMain.handlers.get("intelligent-terminal:portforward:list")(), []);
 });
 
 test("worker mode drops renderer subscriptions when their window is destroyed", async () => {
@@ -94,14 +94,14 @@ test("worker mode drops renderer subscriptions when their window is destroyed", 
   registerHandlers(ipcMain, { terminalWorkerManager });
   const sender = createSender(23);
 
-  await ipcMain.handlers.get("netcatty:portforward:subscribe")(
+  await ipcMain.handlers.get("intelligent-terminal:portforward:subscribe")(
     { sender },
     { tunnelId: "pf-destroyed" },
   );
   sender.emit("destroyed");
   await new Promise((resolve) => setImmediate(resolve));
 
-  assert.equal(requests.at(-1).channel, "netcatty:portforward:unsubscribeSender");
+  assert.equal(requests.at(-1).channel, "intelligent-terminal:portforward:unsubscribeSender");
   assert.deepEqual(requests.at(-1).payload, { webContentsId: 23 });
 });
 
@@ -113,7 +113,7 @@ test("worker mode drops a renderer destroyed while its start request is pending"
   const terminalWorkerManager = {
     request(channel, payload, options) {
       requests.push({ channel, payload, options });
-      if (channel === "netcatty:portforward:start") return startResult;
+      if (channel === "intelligent-terminal:portforward:start") return startResult;
       return Promise.resolve({ removed: 1 });
     },
     onWorkerExit() {
@@ -124,7 +124,7 @@ test("worker mode drops a renderer destroyed while its start request is pending"
   const sender = createSender(29);
   let destroyed = false;
   sender.isDestroyed = () => destroyed;
-  const pending = ipcMain.handlers.get("netcatty:portforward:start")(
+  const pending = ipcMain.handlers.get("intelligent-terminal:portforward:start")(
     { sender },
     { tunnelId: "pf-pending-destroy", ruleId: "rule-pending-destroy" },
   );
@@ -132,11 +132,11 @@ test("worker mode drops a renderer destroyed while its start request is pending"
   destroyed = true;
   sender.emit("destroyed");
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(requests.at(-1).channel, "netcatty:portforward:unsubscribeSender");
+  assert.equal(requests.at(-1).channel, "intelligent-terminal:portforward:unsubscribeSender");
   finishStart({ tunnelId: "pf-pending-destroy", success: true });
   await pending;
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(requests.at(-1).channel, "netcatty:portforward:unsubscribeSender");
+  assert.equal(requests.at(-1).channel, "intelligent-terminal:portforward:unsubscribeSender");
 });
 
 test("worker mode does not retain renderer lifecycle after a failed start", async () => {
@@ -156,7 +156,7 @@ test("worker mode does not retain renderer lifecycle after a failed start", asyn
   registerHandlers(ipcMain, { terminalWorkerManager });
   const sender = createSender(30);
 
-  await ipcMain.handlers.get("netcatty:portforward:start")(
+  await ipcMain.handlers.get("intelligent-terminal:portforward:start")(
     { sender },
     { tunnelId: "pf-failed", ruleId: "rule-failed" },
   );
@@ -182,14 +182,14 @@ test("worker error terminal status releases the renderer subscription", async ()
   registerHandlers(ipcMain, { terminalWorkerManager });
   const sender = createSender(32);
 
-  await ipcMain.handlers.get("netcatty:portforward:start")(
+  await ipcMain.handlers.get("intelligent-terminal:portforward:start")(
     { sender },
     { tunnelId: "pf-error", ruleId: "rule-error" },
   );
   assert.equal(sender.listenerCount("destroyed"), 1);
 
   workerRendererEventListener({
-    channel: "netcatty:portforward:status",
+    channel: "intelligent-terminal:portforward:status",
     payload: { tunnelId: "pf-error", status: "error", error: "remote closed" },
   });
 
@@ -202,7 +202,7 @@ test("worker crashes notify subscribed renderers and permit a replacement worker
   let starts = 0;
   const terminalWorkerManager = {
     request(channel, payload) {
-      if (channel === "netcatty:portforward:start") {
+      if (channel === "intelligent-terminal:portforward:start") {
         starts += 1;
         return Promise.resolve({ tunnelId: payload.tunnelId, success: true });
       }
@@ -217,14 +217,14 @@ test("worker crashes notify subscribed renderers and permit a replacement worker
   const sender = createSender(31);
   const event = { sender };
 
-  await ipcMain.handlers.get("netcatty:portforward:start")(
+  await ipcMain.handlers.get("intelligent-terminal:portforward:start")(
     event,
     { tunnelId: "pf-crash", ruleId: "rule-crash" },
   );
   workerExitListener(new Error("Terminal worker exited with code 9"));
 
   assert.deepEqual(sender.sent, [{
-    channel: "netcatty:portforward:status",
+    channel: "intelligent-terminal:portforward:status",
     payload: {
       tunnelId: "pf-crash",
       status: "error",
@@ -232,7 +232,7 @@ test("worker crashes notify subscribed renderers and permit a replacement worker
     },
   }]);
 
-  await ipcMain.handlers.get("netcatty:portforward:start")(
+  await ipcMain.handlers.get("intelligent-terminal:portforward:start")(
     event,
     { tunnelId: "pf-recovered", ruleId: "rule-crash" },
   );

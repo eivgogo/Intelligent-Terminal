@@ -2,7 +2,7 @@ using System;
 
 internal static class Program
 {
-    private const string Password = "netcatty-test-password";
+    private const string Password = "intelligent-terminal-test-password";
 
     public static int Main()
     {
@@ -16,7 +16,7 @@ internal static class Program
 
         Console.WriteLine("MOSH IP 127.0.0.1");
         // Deliberately omit the final newline. Windows ConPTY can deliver the
-        // marker this way when ssh exits, and Netcatty must still switch.
+        // marker this way when ssh exits, and Intelligent Terminal must still switch.
         Console.Write("MOSH CONNECT 60002 ABCDEFGHIJKLMNOPQRSTUV==");
         return 0;
     }

@@ -44,7 +44,7 @@ test("emitTerminalSessionData binds fallback output to the backend generation", 
   }, "session-1", "hello", { session });
 
   assert.deepEqual(sent, [{
-    channel: "netcatty:data",
+    channel: "intelligent-terminal:data",
     payload: {
       sessionId: "session-1",
       data: "hello",
@@ -78,7 +78,7 @@ test("emitTerminalSessionData prefers the dedicated terminal output channel", ()
   configureTerminalSessionDataEmitter({});
 });
 
-test("emitTerminalSessionData falls back to netcatty:data without an output port", () => {
+test("emitTerminalSessionData falls back to intelligent-terminal:data without an output port", () => {
   const sent = [];
   const outputChannel = {
     send() {
@@ -98,7 +98,7 @@ test("emitTerminalSessionData falls back to netcatty:data without an output port
   emitTerminalSessionData(contents, "session-1", "hello");
 
   assert.deepEqual(sent, [
-    { channel: "netcatty:data", payload: { sessionId: "session-1", data: "hello" } },
+    { channel: "intelligent-terminal:data", payload: { sessionId: "session-1", data: "hello" } },
   ]);
   configureTerminalSessionDataEmitter({});
 });
@@ -126,7 +126,7 @@ test("emitTerminalSessionData forwards terminal output metadata", () => {
 
   assert.deepEqual(sent, [
     {
-      channel: "netcatty:data",
+      channel: "intelligent-terminal:data",
       payload: {
         sessionId: "session-1",
         data: "hello",
@@ -154,8 +154,8 @@ test("emitTerminalSessionData reports terminal output as session activity", () =
 });
 
 test("terminal output performance state is bounded and removable on session close", () => {
-  const previousDebug = process.env.NETCATTY_TERMINAL_PERF_DEBUG;
-  process.env.NETCATTY_TERMINAL_PERF_DEBUG = "1";
+  const previousDebug = process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_DEBUG;
+  process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_DEBUG = "1";
   const originalConsoleInfo = console.info;
   console.info = () => {};
   try {
@@ -172,8 +172,8 @@ test("terminal output performance state is bounded and removable on session clos
     assert.equal(_getTerminalSessionPerformanceStateCountForTests(), 511);
   } finally {
     console.info = originalConsoleInfo;
-    if (previousDebug === undefined) delete process.env.NETCATTY_TERMINAL_PERF_DEBUG;
-    else process.env.NETCATTY_TERMINAL_PERF_DEBUG = previousDebug;
+    if (previousDebug === undefined) delete process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_DEBUG;
+    else process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_DEBUG = previousDebug;
     configureTerminalSessionDataEmitter({});
   }
 });

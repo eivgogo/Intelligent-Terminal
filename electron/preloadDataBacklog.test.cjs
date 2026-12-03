@@ -44,7 +44,7 @@ function loadPreloadWithFakeElectron() {
         sent.push({ channel, payload });
       },
       async invoke(channel, payload) {
-        if (channel === "netcatty:local:start") {
+        if (channel === "intelligent-terminal:local:start") {
           return { sessionId: payload?.sessionId };
         }
         return null;
@@ -75,8 +75,8 @@ function loadPreloadWithFakeElectron() {
   };
   delete require.cache[preloadPath];
   global.window = {
-    location: { origin: "app://netcatty" },
-    netcatty: undefined,
+    location: { origin: "app://intelligent-terminal" },
+    intelligentTerminal: undefined,
   };
 
   require(preloadPath);
@@ -110,11 +110,11 @@ test("setTerminalKeyboardFocus sends renderer focus state to the window manager"
 
     assert.deepEqual(preload.sent, [
       {
-        channel: "netcatty:window:set-terminal-keyboard-focus",
+        channel: "intelligent-terminal:window:set-terminal-keyboard-focus",
         payload: { focused: true },
       },
       {
-        channel: "netcatty:window:set-terminal-keyboard-focus",
+        channel: "intelligent-terminal:window:set-terminal-keyboard-focus",
         payload: { focused: false },
       },
     ]);
@@ -132,16 +132,16 @@ test("plugin contribution subscribers share one IPC listener", (t) => {
   ));
 
   assert.equal(
-    preload.listenerCounts.get("netcatty:plugins:contributions-changed"),
+    preload.listenerCounts.get("intelligent-terminal:plugins:contributions-changed"),
     1,
     "one window-wide IPC listener should fan out to every subscriber",
   );
 
-  preload.handlers.get("netcatty:plugins:contributions-changed")?.({}, { reason: "test" });
+  preload.handlers.get("intelligent-terminal:plugins:contributions-changed")?.({}, { reason: "test" });
   assert.deepEqual(observed, Array.from({ length: 20 }, () => 1));
 
   unsubscribes[0]();
-  preload.handlers.get("netcatty:plugins:contributions-changed")?.({}, { reason: "test-2" });
+  preload.handlers.get("intelligent-terminal:plugins:contributions-changed")?.({}, { reason: "test-2" });
   assert.equal(observed[0], 1);
   assert.deepEqual(observed.slice(1), Array.from({ length: 19 }, () => 2));
 
@@ -162,11 +162,11 @@ test("stream transfer progress enters the unified transfer event interface", asy
     sourceType: "local",
     targetType: "local",
   });
-  assert.equal(preload.handlers.has("netcatty:transfer:progress"), false);
-  assert.equal(preload.handlers.has("netcatty:transfer:complete"), false);
-  assert.equal(preload.handlers.has("netcatty:transfer:error"), false);
-  assert.equal(preload.handlers.has("netcatty:transfer:cancelled"), false);
-  preload.handlers.get("netcatty:sftp:global-transfer")?.({}, {
+  assert.equal(preload.handlers.has("intelligent-terminal:transfer:progress"), false);
+  assert.equal(preload.handlers.has("intelligent-terminal:transfer:complete"), false);
+  assert.equal(preload.handlers.has("intelligent-terminal:transfer:error"), false);
+  assert.equal(preload.handlers.has("intelligent-terminal:transfer:cancelled"), false);
+  preload.handlers.get("intelligent-terminal:sftp:global-transfer")?.({}, {
     type: "progress",
     transferId: "verify-phase",
     transferred: 10,
@@ -524,7 +524,7 @@ test("legacy terminal data delivery preserves terminal perf metadata", () => {
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "hello",
       meta: { terminalPerf },
@@ -545,7 +545,7 @@ test("legacy terminal data delivery preserves metadata-only plugin output", () =
     const received = [];
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "",
       meta: { pluginPipelineIngressBytes: 11 },
@@ -565,12 +565,12 @@ test("legacy MCP-filtered plugin output returns ingress credit immediately", () 
   try {
     const received = [];
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "__NCMCP_TEST",
       meta: { pluginPipelineIngressBytes: 13 },
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "\nREADY\n",
     });
@@ -588,7 +588,7 @@ test("oversized unterminated MCP marker output stays bounded and hidden", async 
   try {
     const received = [];
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: `__NCMCP_TEST${"x".repeat(70 * 1024)}`,
     });
@@ -596,7 +596,7 @@ test("oversized unterminated MCP marker output stays bounded and hidden", async 
     await sleep(100);
     assert.deepEqual(received, []);
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "tail\nREADY\n",
     });
@@ -619,7 +619,7 @@ test("terminal output port delivery preserves terminal perf metadata", () => {
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:terminal-output-port")?.({ ports: [port] }, { sessionId: "session-1" });
+    preload.handlers.get("intelligent-terminal:terminal-output-port")?.({ ports: [port] }, { sessionId: "session-1" });
     port.emit({
       sessionId: "session-1",
       data: "hello",
@@ -641,7 +641,7 @@ test("terminal output port delivers metadata-only plugin output for flow acknowl
     const received = [];
     const port = createFakePort();
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
-    preload.handlers.get("netcatty:terminal-output-port")?.(
+    preload.handlers.get("intelligent-terminal:terminal-output-port")?.(
       { ports: [port] },
       { sessionId: "session-1" },
     );
@@ -665,7 +665,7 @@ test("terminal output port delivers a zero-ingress plugin readiness marker", () 
     const received = [];
     const port = createFakePort();
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
-    preload.handlers.get("netcatty:terminal-output-port")?.(
+    preload.handlers.get("intelligent-terminal:terminal-output-port")?.(
       { ports: [port] },
       { sessionId: "session-1" },
     );
@@ -689,7 +689,7 @@ test("MCP-filtered metadata-only plugin output is not applied to the next visibl
     const received = [];
     const port = createFakePort();
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
-    preload.handlers.get("netcatty:terminal-output-port")?.(
+    preload.handlers.get("intelligent-terminal:terminal-output-port")?.(
       { ports: [port] },
       { sessionId: "session-1" },
     );
@@ -719,12 +719,12 @@ test("MCP-filtered terminal perf metadata is not carried to later output", () =>
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "__NCMCP_TEST\n",
       meta: { terminalPerf: createTerminalPerfMeta() },
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "READY\n",
     });
@@ -746,7 +746,7 @@ test("delayed MCP terminal data flush preserves metadata", async () => {
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "prompt __NCM",
       meta: { droppedOutputMayAffectTerminalState: true },
@@ -772,7 +772,7 @@ test("already-acknowledged MCP prefix flushes visible text with explicit zero cr
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "prompt __NCM",
       meta: { pluginPipelineIngressBytes: 13 },
@@ -798,12 +798,12 @@ test("already-acknowledged MCP prefix charges only a later safe continuation", (
   try {
     const received = [];
     preload.api.onSessionData("session-1", (chunk, meta) => received.push({ chunk, meta }));
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "prompt __NCM",
       meta: { pluginPipelineIngressBytes: 13 },
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "X\n",
     });
@@ -825,12 +825,12 @@ test("MCP-filtered empty terminal data carries metadata to next visible output",
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "__NCMCP_TEST\n",
       meta: { droppedOutputMayAffectTerminalState: true },
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "READY\n",
     });
@@ -852,7 +852,7 @@ test("MCP metadata merge clears stale alternate-screen action on later unknown r
       received.push({ chunk, meta });
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "__NCMCP_TEST\n",
       meta: {
@@ -860,7 +860,7 @@ test("MCP metadata merge clears stale alternate-screen action on later unknown r
         droppedOutputAlternateScreenAction: "leave",
       },
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "READY\n",
       meta: { droppedOutputMayAffectTerminalState: true },
@@ -883,17 +883,17 @@ test("MCP-filtered empty terminal metadata is cleared on session exit", async ()
       received.push({ chunk, meta });
     }, { replayBacklog: true });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "__NCMCP_TEST\n",
       meta: { droppedOutputMayAffectTerminalState: true },
     });
-    preload.handlers.get("netcatty:exit")?.({}, {
+    preload.handlers.get("intelligent-terminal:exit")?.({}, {
       sessionId: "session-1",
       reason: "closed",
     });
     await preload.api.startLocalSession({ sessionId: "session-1" });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "READY\n",
     });
@@ -911,7 +911,7 @@ test("MCP-filtered tail metadata is cleared on acknowledged close without an exi
   const preload = loadPreloadWithFakeElectron();
   try {
     preload.api.onSessionData("session-1", () => {});
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "__NCMCP_TEST\n",
       meta: { droppedOutputMayAffectTerminalState: true },
@@ -925,7 +925,7 @@ test("MCP-filtered tail metadata is cleared on acknowledged close without an exi
     preload.api.onSessionData("session-1", (chunk, meta) => {
       received.push({ chunk, meta });
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "READY\n",
     });
@@ -1091,28 +1091,28 @@ test("backend exit preserves live listeners for same-id reconnect", async () => 
       exits.push(evt.reason);
     });
 
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "before exit",
     });
-    preload.handlers.get("netcatty:exit")?.({}, {
+    preload.handlers.get("intelligent-terminal:exit")?.({}, {
       sessionId: "session-1",
       reason: "closed",
     });
-    preload.handlers.get("netcatty:exit")?.({}, {
+    preload.handlers.get("intelligent-terminal:exit")?.({}, {
       sessionId: "session-1",
       reason: "duplicate-closed",
     });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "dropped while closed",
     });
     await preload.api.startLocalSession({ sessionId: "session-1" });
-    preload.handlers.get("netcatty:data")?.({}, {
+    preload.handlers.get("intelligent-terminal:data")?.({}, {
       sessionId: "session-1",
       data: "after reconnect",
     });
-    preload.handlers.get("netcatty:exit")?.({}, {
+    preload.handlers.get("intelligent-terminal:exit")?.({}, {
       sessionId: "session-1",
       reason: "closed-again",
     });
@@ -1137,14 +1137,14 @@ test("zmodem events after explicit close and backend exit are gated", () => {
     });
 
     preload.api.closeSession("session-1");
-    preload.handlers.get("netcatty:exit")?.({}, {
+    preload.handlers.get("intelligent-terminal:exit")?.({}, {
       sessionId: "session-1",
       reason: "closed",
     });
-    preload.handlers.get("netcatty:zmodem:detect")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:detect")?.({}, {
       sessionId: "session-1",
     });
-    preload.handlers.get("netcatty:zmodem:overwrite-request")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:overwrite-request")?.({}, {
       sessionId: "session-1",
     });
 
@@ -1167,15 +1167,15 @@ test("zmodem listeners survive backend exit and fire after same-session reconnec
       overwriteRequests.push(payload);
     });
 
-    preload.handlers.get("netcatty:exit")?.({}, {
+    preload.handlers.get("intelligent-terminal:exit")?.({}, {
       sessionId: "session-1",
       reason: "error",
     });
     await preload.api.startLocalSession({ sessionId: "session-1" });
-    preload.handlers.get("netcatty:zmodem:detect")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:detect")?.({}, {
       sessionId: "session-1",
     });
-    preload.handlers.get("netcatty:zmodem:overwrite-request")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:overwrite-request")?.({}, {
       sessionId: "session-1",
       requestId: "r1",
       filename: "f",
@@ -1207,16 +1207,16 @@ test("zmodem listeners survive reconnect-style closeSession and resume after res
     // Reconnect path: closeSession is called while the terminal component
     // stays mounted, then the session restarts with the same id.
     preload.api.closeSession("session-1");
-    preload.handlers.get("netcatty:zmodem:detect")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:detect")?.({}, {
       sessionId: "session-1",
     });
     assert.deepEqual(zmodemEvents, []);
 
     await preload.api.startLocalSession({ sessionId: "session-1" });
-    preload.handlers.get("netcatty:zmodem:detect")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:detect")?.({}, {
       sessionId: "session-1",
     });
-    preload.handlers.get("netcatty:zmodem:overwrite-request")?.({}, {
+    preload.handlers.get("intelligent-terminal:zmodem:overwrite-request")?.({}, {
       sessionId: "session-1",
       requestId: "r1",
       filename: "f",
@@ -1237,12 +1237,12 @@ test("onWindowFocusRequested is wired to the focus-requested IPC", () => {
       calls.push("focus");
     });
 
-    preload.handlers.get("netcatty:window:focus-requested")?.();
+    preload.handlers.get("intelligent-terminal:window:focus-requested")?.();
 
     assert.deepEqual(calls, ["focus"]);
 
     unsubscribe();
-    preload.handlers.get("netcatty:window:focus-requested")?.();
+    preload.handlers.get("intelligent-terminal:window:focus-requested")?.();
 
     assert.deepEqual(calls, ["focus"]);
   } finally {
@@ -1347,8 +1347,8 @@ test("backend exit clears auth-failure listeners for the closed session", () => 
     let calls = 0;
     preload.api.onAuthFailed("session-1", () => { calls += 1; });
 
-    preload.handlers.get("netcatty:exit")?.({}, { sessionId: "session-1" });
-    preload.handlers.get("netcatty:auth:failed")?.({}, { sessionId: "session-1" });
+    preload.handlers.get("intelligent-terminal:exit")?.({}, { sessionId: "session-1" });
+    preload.handlers.get("intelligent-terminal:auth:failed")?.({}, { sessionId: "session-1" });
 
     assert.equal(calls, 0);
   } finally {
@@ -1441,7 +1441,7 @@ test("closeSession clears terminal data state and waits for close acknowledgemen
   assert.equal(zmodemOverwriteListeners.has("session-1"), true);
   assert.deepEqual(closedPorts, ["session-1"]);
   assert.deepEqual(invoked, [
-    { channel: "netcatty:close:await", payload: { sessionId: "session-1" } },
+    { channel: "intelligent-terminal:close:await", payload: { sessionId: "session-1" } },
   ]);
 });
 
@@ -1471,7 +1471,7 @@ test("closeSession falls back to fire-and-forget close when acknowledgement is u
   await api.closeSession("session-1");
 
   assert.deepEqual(sent, [
-    { channel: "netcatty:close", payload: { sessionId: "session-1" } },
+    { channel: "intelligent-terminal:close", payload: { sessionId: "session-1" } },
   ]);
 });
 
@@ -1553,7 +1553,7 @@ test("startLocalSession reopens a previously closed terminal data session", asyn
   assert.equal(sessionId, "session-1");
   assert.deepEqual(invoked, [
     {
-      channel: "netcatty:local:start",
+      channel: "intelligent-terminal:local:start",
       payload: { sessionId: "session-1" },
       wasClosed: false,
     },
@@ -1601,7 +1601,7 @@ test("startPluginConnection reopens a previously closed terminal data session", 
     status: "connected",
     diagnostics: [],
   });
-  assert.equal(invoked[0].channel, "netcatty:plugins:connection-start");
+  assert.equal(invoked[0].channel, "intelligent-terminal:plugins:connection-start");
   assert.equal(invoked[0].payload.sessionId, "session-1");
   assert.equal(invoked[0].payload.providerId, "com.example.transport.connection");
   assert.equal(invoked[0].wasClosed, false);

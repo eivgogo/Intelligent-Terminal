@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a reproducible problem in Netcatty
+description: Report a reproducible problem in Intelligent Terminal
 title: "[Bug] "
 labels: ["bug", "triage"]
 body:
@@ -23,7 +23,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Netcatty version
+      label: Intelligent Terminal version
       description: Find it in Settings > Application, or on the [latest release](https://github.com/binaricat/Netcatty/releases/latest) page.
       placeholder: "e.g. 1.2.3"
     validations:
@@ -32,7 +32,7 @@ body:
   - type: dropdown
     id: install_source
     attributes:
-      label: How did you install Netcatty?
+      label: How did you install Intelligent Terminal?
       options:
         - GitHub Release (.dmg / .exe / .AppImage / .deb / .rpm / .pacman)
         - Homebrew
@@ -78,7 +78,7 @@ body:
       label: Steps to reproduce
       description: Numbered steps so we can follow exactly.
       placeholder: |
-        1. Open Netcatty and connect to host X
+        1. Open Intelligent Terminal and connect to host X
         2. Click SFTP tab
         3. ...
     validations:

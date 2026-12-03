@@ -164,15 +164,15 @@ function decryptCredentialValue(value, storage = safeStorage) {
 function registerHandlers(ipcMain, electronModule) {
   safeStorage = electronModule?.safeStorage ?? null;
 
-  ipcMain.handle("netcatty:credentials:available", () => {
+  ipcMain.handle("intelligent-terminal:credentials:available", () => {
     return Boolean(safeStorage?.isEncryptionAvailable?.());
   });
 
-  ipcMain.handle("netcatty:credentials:encrypt", (_event, plaintext) => {
+  ipcMain.handle("intelligent-terminal:credentials:encrypt", (_event, plaintext) => {
     return encryptCredentialValue(plaintext, safeStorage);
   });
 
-  ipcMain.handle("netcatty:credentials:decrypt", (_event, value) => {
+  ipcMain.handle("intelligent-terminal:credentials:decrypt", (_event, value) => {
     return decryptCredentialValue(value, safeStorage);
   });
 }

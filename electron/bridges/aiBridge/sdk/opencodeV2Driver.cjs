@@ -33,7 +33,7 @@ const { prepareCommandForSpawn } = require("../../ai/shellUtils.cjs");
 const {
   buildOpenCodeNativeSkillsPermissionRules,
   buildOpenCodeSkillsPermissionRules,
-} = require("./netcattySkillsOpenCodePermissions.cjs");
+} = require("./intelligentTerminalSkillsOpenCodePermissions.cjs");
 const { OPENCODE_IMAGE_MEDIA_TYPES, parseOpenCodeModel } = require("./opencodeDriver.cjs");
 
 /** Agent carrying the Intelligent Terminal system text. `build` is OpenCode's default primary agent. */
@@ -45,7 +45,7 @@ const OPENCODE_V2_SHUTDOWN_GRACE_MS = 3000;
 const OPENCODE_V2_CATALOG_IDLE_MS = 1500;
 const OPENCODE_V2_OUTPUT_TAIL_CHARS = 2000;
 /** Catalog failures degrade to an empty list; surface them when debugging. */
-const DEBUG_OPENCODE_V2 = process.env.NETCATTY_OPENCODE_V2_DEBUG === "1";
+const DEBUG_OPENCODE_V2 = process.env.INTELLIGENT_TERMINAL_OPENCODE_V2_DEBUG === "1";
 /**
  * `opencode serve` logs its listen banner from the listener callback, but on a
  * loaded machine the first `connect` can still lose the race with `accept`.

@@ -1,4 +1,4 @@
-import type { ScriptRun } from '@/types/global/netcatty-bridge-script.d.ts';
+import type { ScriptRun } from '@/types/global/intelligent-terminal-bridge-script.d.ts';
 
 type Listener = () => void;
 

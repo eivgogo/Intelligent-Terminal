@@ -18,7 +18,7 @@ test("MCP/Catty capability context uses scoped metadata when terminal sessions l
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:portforward:list") {
+        if (channel === "intelligent-terminal:portforward:list") {
           return Promise.resolve([{ tunnelId: "worker-pf-1", status: "active" }]);
         }
         throw new Error(`unexpected worker request: ${channel}`);
@@ -38,7 +38,7 @@ test("MCP/Catty capability context uses scoped metadata when terminal sessions l
     },
   ], "chat-1");
 
-  const result = await bridge.dispatchBuiltinRpc("netcatty/getContext", {
+  const result = await bridge.dispatchBuiltinRpc("intelligent-terminal/getContext", {
     chatSessionId: "chat-1",
   });
 
@@ -50,7 +50,7 @@ test("MCP/Catty capability context uses scoped metadata when terminal sessions l
     { tunnelId: "worker-pf-1", status: "active" },
   ]);
   assert.deepEqual(requests, [{
-    channel: "netcatty:portforward:list",
+    channel: "intelligent-terminal:portforward:list",
     payload: {},
     options: {},
   }]);
@@ -95,7 +95,7 @@ test("MCP/Catty terminal_execute proxies to worker when terminal sessions live i
     },
   ], "chat-1");
 
-  const result = await bridge.dispatchBuiltinRpc("netcatty/exec", {
+  const result = await bridge.dispatchBuiltinRpc("intelligent-terminal/exec", {
     sessionId: "ssh-1",
     command: "pwd",
     chatSessionId: "chat-1",
@@ -104,7 +104,7 @@ test("MCP/Catty terminal_execute proxies to worker when terminal sessions live i
   assert.deepEqual(result, { ok: true, stdout: "ok\n", stderr: "", exitCode: 0 });
   assert.deepEqual(requests, [
     {
-      channel: "netcatty:ai:exec",
+      channel: "intelligent-terminal:ai:exec",
       payload: {
         sessionId: "ssh-1",
         command: "pwd",
@@ -149,7 +149,7 @@ test("approved worker command is rejected when its session scope disappeared whi
     webContents: {
       id: 1,
       send(channel, payload) {
-        if (channel === "netcatty:ai:mcp:approval-request") approvalId = payload.approvalId;
+        if (channel === "intelligent-terminal:ai:mcp:approval-request") approvalId = payload.approvalId;
       },
     },
   }));
@@ -159,7 +159,7 @@ test("approved worker command is rejected when its session scope disappeared whi
     { sessionId: "ssh-approval", protocol: "ssh", connected: true },
   ], "chat-approval");
 
-  const pending = bridge.dispatchBuiltinRpc("netcatty/exec", {
+  const pending = bridge.dispatchBuiltinRpc("intelligent-terminal/exec", {
     sessionId: "ssh-approval",
     command: "pwd",
     chatSessionId: "chat-approval",
@@ -185,15 +185,15 @@ test("MCP/Catty SFTP tools proxy to worker when terminal sessions live in worker
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:sftp:openForSession") {
+        if (channel === "intelligent-terminal:sftp:openForSession") {
           return Promise.resolve({ ok: true, sftpId: "worker-sftp-1" });
         }
-        if (channel === "netcatty:sftp:list") {
+        if (channel === "intelligent-terminal:sftp:list") {
           return Promise.resolve([
             { name: "app.log", type: "file", size: "12 bytes" },
           ]);
         }
-        if (channel === "netcatty:sftp:close") {
+        if (channel === "intelligent-terminal:sftp:close") {
           return Promise.resolve({ ok: true });
         }
         return Promise.reject(new Error(`unexpected worker request: ${channel}`));
@@ -211,7 +211,7 @@ test("MCP/Catty SFTP tools proxy to worker when terminal sessions live in worker
     },
   ], "chat-1");
 
-  const result = await bridge.dispatchBuiltinRpc("netcatty/sftp/list", {
+  const result = await bridge.dispatchBuiltinRpc("intelligent-terminal/sftp/list", {
     sessionId: "ssh-1",
     path: "/var/log",
     chatSessionId: "chat-1",
@@ -223,7 +223,7 @@ test("MCP/Catty SFTP tools proxy to worker when terminal sessions live in worker
   });
   assert.deepEqual(requests, [
     {
-      channel: "netcatty:sftp:openForSession",
+      channel: "intelligent-terminal:sftp:openForSession",
       payload: {
         sessionId: "ssh-1",
         encodingStateKey: "chat:chat-1:session:ssh-1",
@@ -232,7 +232,7 @@ test("MCP/Catty SFTP tools proxy to worker when terminal sessions live in worker
       options: {},
     },
     {
-      channel: "netcatty:sftp:list",
+      channel: "intelligent-terminal:sftp:list",
       payload: {
         sessionId: "ssh-1",
         path: "/var/log",
@@ -243,7 +243,7 @@ test("MCP/Catty SFTP tools proxy to worker when terminal sessions live in worker
       options: {},
     },
     {
-      channel: "netcatty:sftp:close",
+      channel: "intelligent-terminal:sftp:close",
       payload: {
         sftpId: "worker-sftp-1",
         encodingStateKey: "chat:chat-1:session:ssh-1",
@@ -266,8 +266,8 @@ test("worker SFTP cancellation waits for a pending open and closes its late hand
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:sftp:openForSession") return openPromise;
-        if (channel === "netcatty:sftp:close") return Promise.resolve({ ok: true });
+        if (channel === "intelligent-terminal:sftp:openForSession") return openPromise;
+        if (channel === "intelligent-terminal:sftp:close") return Promise.resolve({ ok: true });
         return Promise.reject(new Error(`unexpected worker request: ${channel}`));
       },
     },
@@ -278,7 +278,7 @@ test("worker SFTP cancellation waits for a pending open and closes its late hand
     { sessionId: "ssh-pending", hostname: "host.example", protocol: "ssh", connected: true },
   ], "chat-pending");
 
-  const operation = bridge.dispatchBuiltinRpc("netcatty/sftp/list", {
+  const operation = bridge.dispatchBuiltinRpc("intelligent-terminal/sftp/list", {
     sessionId: "ssh-pending",
     path: "/var/log",
     chatSessionId: "chat-pending",
@@ -291,8 +291,8 @@ test("worker SFTP cancellation waits for a pending open and closes its late hand
   await assert.rejects(operation, /Cancelled/);
 
   assert.deepEqual(requests.map((entry) => entry.channel), [
-    "netcatty:sftp:openForSession",
-    "netcatty:sftp:close",
+    "intelligent-terminal:sftp:openForSession",
+    "intelligent-terminal:sftp:close",
   ]);
   assert.equal(requests[1].payload.sftpId, "worker-sftp-late");
 });
@@ -304,7 +304,7 @@ test("worker SFTP cancellation stays bounded when open never responds", async ()
     electronModule: null,
     terminalWorkerManager: {
       request(channel) {
-        if (channel === "netcatty:sftp:openForSession") return new Promise(() => {});
+        if (channel === "intelligent-terminal:sftp:openForSession") return new Promise(() => {});
         return Promise.reject(new Error(`unexpected worker request: ${channel}`));
       },
     },
@@ -315,7 +315,7 @@ test("worker SFTP cancellation stays bounded when open never responds", async ()
     { sessionId: "ssh-stalled", hostname: "host.example", protocol: "ssh", connected: true },
   ], "chat-stalled");
 
-  const operation = bridge.dispatchBuiltinRpc("netcatty/sftp/list", {
+  const operation = bridge.dispatchBuiltinRpc("intelligent-terminal/sftp/list", {
     sessionId: "ssh-stalled",
     path: "/var/log",
     chatSessionId: "chat-stalled",
@@ -338,7 +338,7 @@ test("MCP/Catty terminal_start, poll, and stop proxy worker background jobs", as
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:ai:jobStart") {
+        if (channel === "intelligent-terminal:ai:jobStart") {
           return Promise.resolve({
             ok: true,
             jobId: "worker-job-1",
@@ -347,7 +347,7 @@ test("MCP/Catty terminal_start, poll, and stop proxy worker background jobs", as
             status: "running",
           });
         }
-        if (channel === "netcatty:ai:jobPoll") {
+        if (channel === "intelligent-terminal:ai:jobPoll") {
           return Promise.resolve({
             ok: true,
             jobId: payload.jobId,
@@ -359,7 +359,7 @@ test("MCP/Catty terminal_start, poll, and stop proxy worker background jobs", as
             nextOffset: 5,
           });
         }
-        if (channel === "netcatty:ai:jobStop") {
+        if (channel === "intelligent-terminal:ai:jobStop") {
           return Promise.resolve({
             ok: true,
             jobId: payload.jobId,
@@ -385,21 +385,21 @@ test("MCP/Catty terminal_start, poll, and stop proxy worker background jobs", as
     },
   ], "chat-1");
 
-  const started = await bridge.dispatchBuiltinRpc("netcatty/jobStart", {
+  const started = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobStart", {
     sessionId: "ssh-1",
     command: "npm test",
     chatSessionId: "chat-1",
   });
-  const polled = await bridge.dispatchBuiltinRpc("netcatty/jobPoll", {
+  const polled = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobPoll", {
     jobId: "worker-job-1",
     offset: 0,
     chatSessionId: "chat-1",
   });
-  const stopped = await bridge.dispatchBuiltinRpc("netcatty/jobStop", {
+  const stopped = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobStop", {
     jobId: "worker-job-1",
     chatSessionId: "chat-1",
   });
-  const polledAfterStop = await bridge.dispatchBuiltinRpc("netcatty/jobPoll", {
+  const polledAfterStop = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobPoll", {
     jobId: "worker-job-1",
     offset: 5,
     chatSessionId: "chat-1",
@@ -410,10 +410,10 @@ test("MCP/Catty terminal_start, poll, and stop proxy worker background jobs", as
   assert.equal(stopped.status, "stopping");
   assert.equal(polledAfterStop.ok, true);
   assert.deepEqual(requests.map((entry) => entry.channel), [
-    "netcatty:ai:jobStart",
-    "netcatty:ai:jobPoll",
-    "netcatty:ai:jobStop",
-    "netcatty:ai:jobPoll",
+    "intelligent-terminal:ai:jobStart",
+    "intelligent-terminal:ai:jobPoll",
+    "intelligent-terminal:ai:jobStop",
+    "intelligent-terminal:ai:jobPoll",
   ]);
   assert.deepEqual(requests[0].payload, {
     sessionId: "ssh-1",
@@ -445,7 +445,7 @@ test("idle cleanup drops completed worker jobs even when the agent never polled 
     terminalWorkerManager: {
       request(channel, payload) {
         requests.push({ channel, payload });
-        if (channel === "netcatty:ai:jobStart") {
+        if (channel === "intelligent-terminal:ai:jobStart") {
           return Promise.resolve({
             ok: true,
             jobId: "worker-job-unpolled",
@@ -453,7 +453,7 @@ test("idle cleanup drops completed worker jobs even when the agent never polled 
             status: "running",
           });
         }
-        if (channel === "netcatty:ai:jobPoll") {
+        if (channel === "intelligent-terminal:ai:jobPoll") {
           return Promise.resolve({
             ok: true,
             jobId: payload.jobId,
@@ -472,7 +472,7 @@ test("idle cleanup drops completed worker jobs even when the agent never polled 
     { sessionId: "ssh-unpolled", protocol: "ssh", connected: true },
   ], "chat-unpolled");
 
-  const started = await bridge.dispatchBuiltinRpc("netcatty/jobStart", {
+  const started = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobStart", {
     sessionId: "ssh-unpolled",
     command: "sleep 1",
     chatSessionId: "chat-unpolled",
@@ -481,11 +481,11 @@ test("idle cleanup drops completed worker jobs even when the agent never polled 
 
   assert.equal(await bridge.hasActiveWorkerJobForTerminalSession("ssh-unpolled"), false);
   assert.deepEqual(requests.map((entry) => entry.channel), [
-    "netcatty:ai:jobStart",
-    "netcatty:ai:jobPoll",
+    "intelligent-terminal:ai:jobStart",
+    "intelligent-terminal:ai:jobPoll",
   ]);
 
-  const stalePoll = await bridge.dispatchBuiltinRpc("netcatty/jobPoll", {
+  const stalePoll = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobPoll", {
     jobId: "worker-job-unpolled",
     chatSessionId: "chat-unpolled",
   });
@@ -503,7 +503,7 @@ test("MCP/Catty chat cancellation forwards to worker background jobs", async () 
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:ai:jobStart") {
+        if (channel === "intelligent-terminal:ai:jobStart") {
           return Promise.resolve({
             ok: true,
             jobId: "worker-job-1",
@@ -530,7 +530,7 @@ test("MCP/Catty chat cancellation forwards to worker background jobs", async () 
     },
   ], "chat-1");
 
-  const started = await bridge.dispatchBuiltinRpc("netcatty/jobStart", {
+  const started = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobStart", {
     sessionId: "ssh-1",
     command: "sleep 30",
     chatSessionId: "chat-1",
@@ -545,13 +545,13 @@ test("MCP/Catty chat cancellation forwards to worker background jobs", async () 
   });
   assert.deepEqual(sends, [
     {
-      channel: "netcatty:ai:exec:cancel",
+      channel: "intelligent-terminal:ai:exec:cancel",
       payload: { chatSessionId: "chat-1" },
       options: {},
     },
   ]);
 
-  const pollAfterCancel = await bridge.dispatchBuiltinRpc("netcatty/jobPoll", {
+  const pollAfterCancel = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobPoll", {
     jobId: "worker-job-1",
     chatSessionId: "chat-1",
   });
@@ -570,10 +570,10 @@ test("terminal close stops and forgets worker background jobs for that terminal"
     terminalWorkerManager: {
       request(channel, payload, options) {
         requests.push({ channel, payload, options });
-        if (channel === "netcatty:ai:jobStart") {
+        if (channel === "intelligent-terminal:ai:jobStart") {
           return Promise.resolve({ ok: true, jobId: "worker-job-close", status: "running" });
         }
-        if (channel === "netcatty:ai:jobStop") {
+        if (channel === "intelligent-terminal:ai:jobStop") {
           return Promise.resolve({ ok: true, jobId: payload.jobId, completed: true });
         }
         return Promise.reject(new Error(`unexpected worker request: ${channel}`));
@@ -584,7 +584,7 @@ test("terminal close stops and forgets worker background jobs for that terminal"
   bridge.setCommandBlocklist([]);
   bridge.updateSessionMetadata([{ sessionId: "ssh-close", protocol: "ssh", connected: true }], "chat-close");
 
-  const started = await bridge.dispatchBuiltinRpc("netcatty/jobStart", {
+  const started = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobStart", {
     sessionId: "ssh-close",
     command: "sleep 30",
     chatSessionId: "chat-close",
@@ -593,9 +593,9 @@ test("terminal close stops and forgets worker background jobs for that terminal"
 
   await bridge.cancelWorkerBackgroundJobsForTerminalSession("ssh-close");
 
-  assert.equal(requests.at(-1).channel, "netcatty:ai:jobStop");
+  assert.equal(requests.at(-1).channel, "intelligent-terminal:ai:jobStop");
   assert.equal(requests.at(-1).payload.jobId, "worker-job-close");
-  const polled = await bridge.dispatchBuiltinRpc("netcatty/jobPoll", {
+  const polled = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobPoll", {
     jobId: "worker-job-close",
     chatSessionId: "chat-close",
   });
@@ -609,10 +609,10 @@ test("terminal close stays bounded when worker job stop never responds", async (
     electronModule: null,
     terminalWorkerManager: {
       request(channel) {
-        if (channel === "netcatty:ai:jobStart") {
+        if (channel === "intelligent-terminal:ai:jobStart") {
           return Promise.resolve({ ok: true, jobId: "worker-job-stalled", status: "running" });
         }
-        if (channel === "netcatty:ai:jobStop") return new Promise(() => {});
+        if (channel === "intelligent-terminal:ai:jobStop") return new Promise(() => {});
         return Promise.reject(new Error(`unexpected worker request: ${channel}`));
       },
     },
@@ -624,7 +624,7 @@ test("terminal close stays bounded when worker job stop never responds", async (
     { sessionId: "ssh-stalled-job", protocol: "ssh", connected: true },
   ], "chat-stalled-job");
 
-  const started = await bridge.dispatchBuiltinRpc("netcatty/jobStart", {
+  const started = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobStart", {
     sessionId: "ssh-stalled-job",
     command: "sleep 30",
     chatSessionId: "chat-stalled-job",
@@ -635,7 +635,7 @@ test("terminal close stays bounded when worker job stop never responds", async (
   await bridge.cancelWorkerBackgroundJobsForTerminalSession("ssh-stalled-job");
   assert.ok(Date.now() - startedAt < 2000, "job cleanup should honor the bounded stop timeout");
 
-  const polled = await bridge.dispatchBuiltinRpc("netcatty/jobPoll", {
+  const polled = await bridge.dispatchBuiltinRpc("intelligent-terminal/jobPoll", {
     jobId: "worker-job-stalled",
     chatSessionId: "chat-stalled-job",
   });
@@ -655,8 +655,8 @@ test("terminal close cancels a worker job start that finishes late", async () =>
     terminalWorkerManager: {
       request(channel, payload) {
         requests.push({ channel, payload });
-        if (channel === "netcatty:ai:jobStart") return pendingStart;
-        if (channel === "netcatty:ai:jobStop") {
+        if (channel === "intelligent-terminal:ai:jobStart") return pendingStart;
+        if (channel === "intelligent-terminal:ai:jobStop") {
           return Promise.resolve({ ok: true, jobId: payload.jobId, completed: true });
         }
         return Promise.reject(new Error(`unexpected worker request: ${channel}`));
@@ -669,7 +669,7 @@ test("terminal close cancels a worker job start that finishes late", async () =>
     { sessionId: "ssh-late-job", protocol: "ssh", connected: true },
   ], "chat-late-job");
 
-  const starting = bridge.dispatchBuiltinRpc("netcatty/jobStart", {
+  const starting = bridge.dispatchBuiltinRpc("intelligent-terminal/jobStart", {
     sessionId: "ssh-late-job",
     command: "sleep 30",
     chatSessionId: "chat-late-job",
@@ -682,7 +682,7 @@ test("terminal close cancels a worker job start that finishes late", async () =>
   assert.equal(result.ok, false);
   assert.match(result.error, /closing/i);
   assert.deepEqual(requests.map((entry) => entry.channel), [
-    "netcatty:ai:jobStart",
-    "netcatty:ai:jobStop",
+    "intelligent-terminal:ai:jobStart",
+    "intelligent-terminal:ai:jobStop",
   ]);
 });

@@ -1,7 +1,7 @@
 import type { Terminal as XTerm } from "@xterm/xterm";
 import { useCallback } from "react";
 import type { RefObject } from "react";
-import { netcattyBridge } from "../../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../../infrastructure/services/intelligentTerminalBridge";
 import { logger } from "../../../lib/logger";
 import { pasteTextIntoTerminal } from "../runtime/terminalUserPaste";
 import { clearTerminalViewportAndSyncPty } from "../clearTerminalViewport";
@@ -120,7 +120,7 @@ export const useTerminalContextActions = ({
     requestHistoryPreviewHide(term.element?.parentElement);
     term.focus();
     try {
-      const bridge = netcattyBridge.get();
+      const bridge = intelligentTerminalBridge.get();
       await handleTerminalClipboardPaste({
         bridge,
         autoUploadClipboardImage:
@@ -160,7 +160,7 @@ export const useTerminalContextActions = ({
     const term = termRef.current;
     if (!term) return;
     try {
-      const bridge = netcattyBridge.get();
+      const bridge = intelligentTerminalBridge.get();
       const result = await handleRemoteClipboardImageUpload({
         bridge,
         getRemoteCwd: getRemoteCwd ?? (async () => undefined),

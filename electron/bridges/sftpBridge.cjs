@@ -25,7 +25,7 @@ try {
 } catch (e) {
   console.warn("[SFTP] Failed to load SFTPWrapper from ssh2, sudo mode will not work:", e.message);
 }
-const { NetcattyAgent } = require("./netcattyAgent.cjs");
+const { IntelligentTerminalAgent } = require("./intelligentTerminalAgent.cjs");
 const fileWatcherBridge = require("./fileWatcherBridge.cjs");
 const keyboardInteractiveHandler = require("./keyboardInteractiveHandler.cjs");
 const passphraseHandler = require("./passphraseHandler.cjs");
@@ -216,7 +216,7 @@ const tryOpenSftpChannel = (client, options = {}) =>
 
 const getSftpChannel = async (client, options = {}) => {
   if (!client) return null;
-  if (client.__netcattyDisposed) return null;
+  if (client.__intelligentTerminalDisposed) return null;
 
   if (hasSftpChannelApi(client.sftp)) {
     return client.sftp;
@@ -224,7 +224,7 @@ const getSftpChannel = async (client, options = {}) => {
 
   // sudo sessions must keep using the sudo-bootstrapped SFTP wrapper.
   // Reopening with sshClient.sftp() would silently downgrade permissions.
-  if (client.__netcattySudoMode) {
+  if (client.__intelligentTerminalSudoMode) {
     console.warn("[SFTP] Sudo SFTP channel is unavailable; automatic recovery is disabled for sudo sessions. Please reconnect.");
     return null;
   }
@@ -246,7 +246,7 @@ const getSftpChannel = async (client, options = {}) => {
       // it first. Each waiter cancels only its own wait below.
       const reopened = await tryOpenSftpChannel(client, { timeoutMs: options.timeoutMs });
       if (hasSftpChannelApi(reopened)) {
-        if (client.__netcattyDisposed) {
+        if (client.__intelligentTerminalDisposed) {
           try { reopened.end?.(); } catch {}
           try { reopened.close?.(); } catch {}
           return null;
@@ -803,9 +803,9 @@ function buildStagedRemotePath(remotePath) {
   const lastSeparatorIndex = Math.max(remotePath.lastIndexOf("/"), remotePath.lastIndexOf("\\"));
   const dir = lastSeparatorIndex >= 0 ? remotePath.slice(0, lastSeparatorIndex + 1) : "";
   const baseName = lastSeparatorIndex >= 0 ? remotePath.slice(lastSeparatorIndex + 1) : remotePath;
-  // ".netcatty-upload-" (17) + 8 hex + "-" (1) + ".part" (5) = 31
-  const safeBaseName = clipRemoteBaseName(baseName, 31);
-  const stagedName = `.netcatty-upload-${randomUUID().slice(0, 8)}-${safeBaseName}.part`;
+  // ".intelligent-terminal-upload-" (29) + 8 hex + "-" (1) + ".part" (5) = 43
+  const safeBaseName = clipRemoteBaseName(baseName, 43);
+  const stagedName = `.intelligent-terminal-upload-${randomUUID().slice(0, 8)}-${safeBaseName}.part`;
   return dir ? `${dir}${stagedName}` : stagedName;
 }
 
@@ -815,10 +815,10 @@ function buildBackupRemotePath(remotePath) {
   const baseName = lastSeparatorIndex >= 0 ? remotePath.slice(lastSeparatorIndex + 1) : remotePath;
   // One stable recovery path per destination prevents repeated retries from
   // leaving a new random backup each time cleanup is temporarily unavailable.
-  // ".netcatty-backup-" (17) + 16 hex + "-" (1) + ".bak" (4) = 38
-  const safeBaseName = clipRemoteBaseName(baseName, 38);
+  // ".intelligent-terminal-backup-" (29) + 16 hex + "-" (1) + ".bak" (4) = 50
+  const safeBaseName = clipRemoteBaseName(baseName, 50);
   const targetHash = createHash("sha256").update(String(remotePath)).digest("hex").slice(0, 16);
-  const backupName = `.netcatty-backup-${targetHash}-${safeBaseName}.bak`;
+  const backupName = `.intelligent-terminal-backup-${targetHash}-${safeBaseName}.bak`;
   return dir ? `${dir}${backupName}` : backupName;
 }
 
@@ -901,7 +901,7 @@ async function inspectRemoteRecoveryEntry(sftp, targetPath) {
     return await lstatAsync(sftp, targetPath);
   } catch (error) {
     // Some SFTP v3 servers expose lstat but reject the request at runtime.
-    // A Netcatty-created recovery artifact is always a regular file, so stat
+    // A Intelligent Terminal-created recovery artifact is always a regular file, so stat
     // remains a safe compatibility fallback for this narrow inspection.
     if (typeof sftp?.lstat === "function" && isRemoteUnsupportedError(error)) {
       return statAsync(sftp, targetPath);
@@ -1788,10 +1788,10 @@ function createSessionBackedSftpClient(sessionId, sshClient, options = {}) {
   const client = {
     client: sshClient,
     sftp: null,
-    __netcattySessionBacked: true,
-    __netcattySourceSessionId: options?.sourceSessionId,
-    __netcattyRefHolder: refHolder,
-    __netcattyDisposed: false,
+    __intelligentTerminalSessionBacked: true,
+    __intelligentTerminalSourceSessionId: options?.sourceSessionId,
+    __intelligentTerminalRefHolder: refHolder,
+    __intelligentTerminalDisposed: false,
     _reopeningPromise: null,
     async get(remotePath) {
       const sftp = await requireSftpChannel(client);
@@ -1883,7 +1883,7 @@ function createSessionBackedSftpClient(sessionId, sshClient, options = {}) {
     async end() {
       if (ended) return;
       ended = true;
-      client.__netcattyDisposed = true;
+      client.__intelligentTerminalDisposed = true;
       try {
         if (client.sftp && typeof client.sftp.end === "function") {
           client.sftp.end();
@@ -1934,7 +1934,7 @@ async function openSftpForSession(_event, payload) {
     refHolder,
     sourceSessionId,
   });
-  client.__netcattyEndpointKey = session.connRef?.endpointKey || buildEndpointKey(actualEndpoint);
+  client.__intelligentTerminalEndpointKey = session.connRef?.endpointKey || buildEndpointKey(actualEndpoint);
   const { normalizeFileProtocol } = require("./sftpBridge/scpShell.cjs");
   const { getScpBackendForClient } = require("./sftpBridge/scpBackend.cjs");
   // Prefer explicit payload, then the host preference stored when the SSH
@@ -2009,8 +2009,8 @@ async function openSftpForSession(_event, payload) {
         }
       }
       client.sftp = sftpWrapper;
-      client.__netcattyFileProtocol = "sftp";
-      client.__netcattySudoMode = sudoActive;
+      client.__intelligentTerminalFileProtocol = "sftp";
+      client.__intelligentTerminalSudoMode = sudoActive;
       if (sudoActive) {
         sftpWrapper.on?.("close", () => client.end());
       }
@@ -2021,7 +2021,7 @@ async function openSftpForSession(_event, payload) {
     }
 
     if (fileProtocol === "scp") {
-      client.__netcattyFileProtocol = "scp";
+      client.__intelligentTerminalFileProtocol = "scp";
       client.sftp = null;
       // Probe must succeed: SCP mode requires working SSH exec + scp binary.
       await probeScpCapability();
@@ -2036,7 +2036,7 @@ async function openSftpForSession(_event, payload) {
         signal: payload?.abortSignal,
         timeoutMs: payload?.timeoutMs,
       });
-      client.__netcattyFileProtocol = "sftp";
+      client.__intelligentTerminalFileProtocol = "sftp";
     } catch (sftpErr) {
       if (fileProtocol === "sftp") throw sftpErr;
       // Auto: SCP-mode fallback for hosts without SFTP subsystem (e.g. some NAS/root)
@@ -2044,7 +2044,7 @@ async function openSftpForSession(_event, payload) {
         `[SFTP] openSftpForSession SFTP channel failed for ${sessionId}; falling back to SCP mode:`,
         sftpErr?.message || String(sftpErr),
       );
-      client.__netcattyFileProtocol = "scp";
+      client.__intelligentTerminalFileProtocol = "scp";
       client.sftp = null;
       try {
         await probeScpCapability();
@@ -2142,7 +2142,7 @@ async function downloadSftpToLocal(_event, payload) {
  * Falls back to the shared browse channel (not disposable) for sudo / missing SSH client.
  */
 async function acquireUploadSftpChannel(client, options = {}) {
-  if (client?.__netcattySudoMode) {
+  if (client?.__intelligentTerminalSudoMode) {
     const sftp = await requireSftpChannel(client, options);
     return { sftp, dispose: false };
   }
@@ -2300,7 +2300,7 @@ async function pipelinedUploadLocalFile(client, localPath, remotePath, options =
   const signal = options?.signal || null;
   // Always use abortable channel path when a signal is present, or when the
   // client is session-backed (wrapper fastPut → disposable channel).
-  if (signal || client?.__netcattySessionBacked || typeof client?.fastPut !== "function") {
+  if (signal || client?.__intelligentTerminalSessionBacked || typeof client?.fastPut !== "function") {
     return runAbortableFastPut(client, localPath, remotePath, options);
   }
   // ssh2-sftp-client without abort: native fastPut on the shared connection.
@@ -2319,7 +2319,7 @@ async function uploadLocalToSftp(_event, payload) {
 function sendSftpProgress(sender, sessionId, label, status, detail) {
   try {
     if (!sender || sender.isDestroyed()) return;
-    sender.send("netcatty:sftp:connection-progress", { sessionId, label, status, detail });
+    sender.send("intelligent-terminal:sftp:connection-progress", { sessionId, label, status, detail });
   } catch {
     // Ignore destroyed webContents
   }
@@ -2349,7 +2349,7 @@ const openConnectionApi = createOpenConnectionApi({
   get sftpClients() { return sftpClients; },
   get sessions() { return sessions; },
   get electronModule() { return electronModule; },
-  jumpConnectionsMap, SftpClient, SSHClient, NetcattyAgent, keyboardInteractiveHandler, passphraseHandler,
+  jumpConnectionsMap, SftpClient, SSHClient, IntelligentTerminalAgent, keyboardInteractiveHandler, passphraseHandler,
   hostKeyVerifier,
   fs, path, net, Buffer, process, console, setTimeout, clearTimeout,
   SFTPWrapper, createProxySocket, buildSftpAlgorithms, getAvailableAgentSocket,
@@ -2402,12 +2402,12 @@ const {
 } = fileOpsApi;
 
 function resolveRendererSftpSourceSession(channel, payload = {}) {
-  if (channel === "netcatty:sftp:openForSession") return payload.sessionId || null;
-  if (channel === "netcatty:sftp:open") return payload.sourceSessionId || null;
+  if (channel === "intelligent-terminal:sftp:openForSession") return payload.sessionId || null;
+  if (channel === "intelligent-terminal:sftp:open") return payload.sourceSessionId || null;
   const sftpId = payload.sftpId;
   if (!sftpId) return null;
   return rendererSftpSourceSessions.get(sftpId)
-    || sftpClients?.get?.(sftpId)?.__netcattySourceSessionId
+    || sftpClients?.get?.(sftpId)?.__intelligentTerminalSourceSessionId
     || null;
 }
 
@@ -2423,7 +2423,7 @@ function reportSftpActivity(sessionId, phase) {
 function createRendererSftpOwnership(closeOwnedSftp) {
   const owners = new Map();
   const isOpenChannel = (channel) => (
-    channel === "netcatty:sftp:open" || channel === "netcatty:sftp:openForSession"
+    channel === "intelligent-terminal:sftp:open" || channel === "intelligent-terminal:sftp:openForSession"
   );
   const cleanupOwnerIfDone = (entry) => {
     if (!entry?.destroyed || entry.pendingOpens > 0 || entry.sftpIds.size > 0) return;
@@ -2491,7 +2491,7 @@ function createRendererSftpOwnership(closeOwnedSftp) {
           cleanupOwnerIfDone(entry);
         }
       }
-      if (channel === "netcatty:sftp:close" && payload?.sftpId) {
+      if (channel === "intelligent-terminal:sftp:close" && payload?.sftpId) {
         const claimedEntries = [];
         for (const entry of owners.values()) {
           if (entry.sftpIds.delete(payload.sftpId)) {
@@ -2529,7 +2529,7 @@ function registerActivityHandle(ipcMain, channel, handler, ownership = null) {
         : await invoke();
       const sftpId = result?.sftpId;
       const resolvedSourceSessionId = result?.sourceSessionId
-        || sftpClients?.get?.(sftpId)?.__netcattySourceSessionId
+        || sftpClients?.get?.(sftpId)?.__intelligentTerminalSourceSessionId
         || sourceSessionId;
       if (
         resolvedSourceSessionId
@@ -2543,7 +2543,7 @@ function registerActivityHandle(ipcMain, channel, handler, ownership = null) {
       }
       return result;
     } finally {
-      if (channel === "netcatty:sftp:close" && payload?.sftpId) {
+      if (channel === "intelligent-terminal:sftp:close" && payload?.sftpId) {
         rendererSftpSourceSessions.delete(payload.sftpId);
       }
       reportSftpActivity(sourceSessionId, "end");
@@ -2568,7 +2568,7 @@ function registerHandlers(ipcMain, options = {}) {
     rendererSftpSourceSessions.delete(sftpId);
     return terminalWorkerManager
       ? terminalWorkerManager.request(
-        "netcatty:sftp:close",
+        "intelligent-terminal:sftp:close",
         { sftpId },
         { webContentsId },
       )
@@ -2576,48 +2576,48 @@ function registerHandlers(ipcMain, options = {}) {
   });
   if (terminalWorkerManager) {
     [
-      "netcatty:sftp:open",
-      "netcatty:sftp:openForSession",
-      "netcatty:sftp:list",
-      "netcatty:sftp:realpath",
-      "netcatty:sftp:read",
-      "netcatty:sftp:readBinary",
-      "netcatty:sftp:write",
-      "netcatty:sftp:writeBinary",
-      "netcatty:sftp:downloadToLocal",
-      "netcatty:sftp:uploadLocal",
-      "netcatty:sftp:close",
-      "netcatty:sftp:mkdir",
-      "netcatty:sftp:delete",
-      "netcatty:sftp:rename",
-      "netcatty:sftp:stat",
-      "netcatty:sftp:lstat",
-      "netcatty:sftp:chmod",
-      "netcatty:sftp:extract",
-      "netcatty:sftp:homeDir",
+      "intelligent-terminal:sftp:open",
+      "intelligent-terminal:sftp:openForSession",
+      "intelligent-terminal:sftp:list",
+      "intelligent-terminal:sftp:realpath",
+      "intelligent-terminal:sftp:read",
+      "intelligent-terminal:sftp:readBinary",
+      "intelligent-terminal:sftp:write",
+      "intelligent-terminal:sftp:writeBinary",
+      "intelligent-terminal:sftp:downloadToLocal",
+      "intelligent-terminal:sftp:uploadLocal",
+      "intelligent-terminal:sftp:close",
+      "intelligent-terminal:sftp:mkdir",
+      "intelligent-terminal:sftp:delete",
+      "intelligent-terminal:sftp:rename",
+      "intelligent-terminal:sftp:stat",
+      "intelligent-terminal:sftp:lstat",
+      "intelligent-terminal:sftp:chmod",
+      "intelligent-terminal:sftp:extract",
+      "intelligent-terminal:sftp:homeDir",
     ].forEach((channel) => registerWorkerHandle(ipcMain, terminalWorkerManager, channel, ownership));
     return;
   }
   [
-    ["netcatty:sftp:open", openSftp],
-    ["netcatty:sftp:openForSession", openSftpForSession],
-    ["netcatty:sftp:list", listSftp],
-    ["netcatty:sftp:realpath", realpathSftp],
-    ["netcatty:sftp:read", readSftp],
-    ["netcatty:sftp:readBinary", readSftpBinary],
-    ["netcatty:sftp:write", writeSftp],
-    ["netcatty:sftp:writeBinary", writeSftpBinary],
-    ["netcatty:sftp:downloadToLocal", downloadSftpToLocal],
-    ["netcatty:sftp:uploadLocal", uploadLocalToSftp],
-    ["netcatty:sftp:close", closeSftp],
-    ["netcatty:sftp:mkdir", mkdirSftp],
-    ["netcatty:sftp:delete", deleteSftp],
-    ["netcatty:sftp:rename", renameSftp],
-    ["netcatty:sftp:stat", statSftp],
-    ["netcatty:sftp:lstat", lstatSftp],
-    ["netcatty:sftp:chmod", chmodSftp],
-    ["netcatty:sftp:extract", extractSftpArchive],
-    ["netcatty:sftp:homeDir", getSftpHomeDir],
+    ["intelligent-terminal:sftp:open", openSftp],
+    ["intelligent-terminal:sftp:openForSession", openSftpForSession],
+    ["intelligent-terminal:sftp:list", listSftp],
+    ["intelligent-terminal:sftp:realpath", realpathSftp],
+    ["intelligent-terminal:sftp:read", readSftp],
+    ["intelligent-terminal:sftp:readBinary", readSftpBinary],
+    ["intelligent-terminal:sftp:write", writeSftp],
+    ["intelligent-terminal:sftp:writeBinary", writeSftpBinary],
+    ["intelligent-terminal:sftp:downloadToLocal", downloadSftpToLocal],
+    ["intelligent-terminal:sftp:uploadLocal", uploadLocalToSftp],
+    ["intelligent-terminal:sftp:close", closeSftp],
+    ["intelligent-terminal:sftp:mkdir", mkdirSftp],
+    ["intelligent-terminal:sftp:delete", deleteSftp],
+    ["intelligent-terminal:sftp:rename", renameSftp],
+    ["intelligent-terminal:sftp:stat", statSftp],
+    ["intelligent-terminal:sftp:lstat", lstatSftp],
+    ["intelligent-terminal:sftp:chmod", chmodSftp],
+    ["intelligent-terminal:sftp:extract", extractSftpArchive],
+    ["intelligent-terminal:sftp:homeDir", getSftpHomeDir],
   ].forEach(([channel, handler]) => registerActivityHandle(ipcMain, channel, handler, ownership));
 }
 

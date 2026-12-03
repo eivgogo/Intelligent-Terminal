@@ -20,14 +20,14 @@ function pluginManifest(overrides = {}) {
     name: "runtime-test",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "dist/browser.js", node: "dist/node.js" },
     ...overrides,
   };
 }
 
 function createFixture(context, runtimeFactory, supervisorOptions = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-supervisor-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-supervisor-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const paths = createPluginPaths(root);
   fs.mkdirSync(paths.logs, { recursive: true });
@@ -56,7 +56,7 @@ function createFixture(context, runtimeFactory, supervisorOptions = {}) {
     packageStore: { async preparePackageRoot() { return packageRoot; } },
     protocol: {},
     paths,
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     runtimeDirectory: path.join(root, "runtime"),
     appRoot: process.cwd(),
@@ -768,7 +768,7 @@ test("companion cleanup containment failure is persisted and blocks restart", as
   fixture.database.clearQuarantine(fixture.manifest.id);
   await assert.rejects(
     fixture.supervisor.start(fixture.manifest.id),
-    /restart Netcatty before starting it again/,
+    /restart Intelligent Terminal before starting it again/,
   );
 });
 
@@ -804,7 +804,7 @@ test("containment failure disables the plugin and blocks replacement activation 
   fixture.database.clearQuarantine(fixture.manifest.id);
   await assert.rejects(
     fixture.supervisor.start(fixture.manifest.id),
-    /restart Netcatty before starting it again/,
+    /restart Intelligent Terminal before starting it again/,
   );
   assert.equal(factoryCalls, 1);
   const stillQuarantined = fixture.database.getActivePlugin(fixture.manifest.id);
@@ -841,7 +841,7 @@ test("startup cleanup containment failure blocks replacement activation", async 
   fixture.database.clearQuarantine(fixture.manifest.id);
   await assert.rejects(
     fixture.supervisor.start(fixture.manifest.id),
-    /restart Netcatty before starting it again/,
+    /restart Intelligent Terminal before starting it again/,
   );
   assert.equal(factoryCalls, 1);
   plugin = fixture.database.getActivePlugin(fixture.manifest.id);

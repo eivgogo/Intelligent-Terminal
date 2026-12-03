@@ -13,7 +13,7 @@ describe('cloudProviderIds', () => {
     for (const id of BUILTIN_CLOUD_PROVIDERS) {
       assert.equal(isBuiltinCloudProvider(id), true);
       assert.equal(isPluginCloudProviderId(id), false);
-      assert.equal(providerConnectionStorageKey(id), `netcatty_provider_${id}_v1`);
+      assert.equal(providerConnectionStorageKey(id), `intelligent_terminal_provider_${id}_v1`);
     }
   });
 
@@ -21,7 +21,7 @@ describe('cloudProviderIds', () => {
     const id = 'com.example.backup.sync';
     assert.equal(isPluginCloudProviderId(id), true);
     assert.equal(isBuiltinCloudProvider(id), false);
-    assert.equal(providerConnectionStorageKey(id), `netcatty_provider_plugin_v1:${id}`);
+    assert.equal(providerConnectionStorageKey(id), `intelligent_terminal_provider_plugin_v1:${id}`);
     assert.equal(assertCloudProviderId(id), id);
   });
 

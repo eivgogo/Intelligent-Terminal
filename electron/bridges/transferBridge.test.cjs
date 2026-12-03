@@ -119,7 +119,7 @@ function createPipelinedDownloadSftp(payloadOrFactory, overrides = {}, options =
 }
 
 test("SFTP upload ignores cancellation after remote promotion is committed", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-sftp-commit-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-sftp-commit-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.from("payload");
@@ -162,7 +162,7 @@ test("SFTP upload ignores cancellation after remote promotion is committed", asy
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: fastSftp,
     stat: async (remotePath) => {
       const key = String(remotePath);
@@ -178,11 +178,11 @@ test("SFTP upload ignores cancellation after remote promotion is committed", asy
     async rename(fromPath, toPath) {
       const from = String(fromPath);
       const to = String(toPath);
-      if (from.includes(".netcatty-upload-") && to === targetPath && !directRenameAttempted) {
+      if (from.includes(".intelligent-terminal-upload-") && to === targetPath && !directRenameAttempted) {
         directRenameAttempted = true;
         throw new Error("atomic replace unavailable");
       }
-      if (from.includes(".netcatty-upload-") && to === targetPath) {
+      if (from.includes(".intelligent-terminal-upload-") && to === targetPath) {
         markRenameStarted();
         await new Promise((resolve) => { releaseRename = resolve; });
       }
@@ -211,14 +211,14 @@ test("SFTP upload ignores cancellation after remote promotion is committed", asy
 
   assert.equal(result.error, undefined);
   assert.deepEqual(remoteFiles.get(targetPath), payload);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")), false);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-backup-")), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), false);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")), false);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-backup-")), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), false);
 });
 
 test("SCP upload ignores cancellation after remote promotion is committed", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-commit-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-commit-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.from("payload");
@@ -255,8 +255,8 @@ test("SCP upload ignores cancellation after remote promotion is committed", asyn
     async chmod() {},
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   transferBridge.init({ sftpClients: new Map([["target", client]]) });
   const sender = createSender();
@@ -279,16 +279,16 @@ test("SCP upload ignores cancellation after remote promotion is committed", asyn
 
   assert.equal(result.error, undefined);
   assert.deepEqual(remoteFiles.get(targetPath), payload);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")), false);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-backup-")), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), false);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")), false);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-backup-")), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), false);
 });
 
 test("SCP upload streams the live local path without a pre-hash digest", async (t) => {
   // Industry consensus (FileZilla / WinSCP / OpenSSH): stream bytes immediately.
   // Content digests are not a precondition for SCP body transfer.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-direct-stream-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-direct-stream-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.alloc(16 * 1024, 57);
@@ -323,8 +323,8 @@ test("SCP upload streams the live local path without a pre-hash digest", async (
     async chmod() {},
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   transferBridge.init({ sftpClients: new Map([["target", client]]) });
 
@@ -348,7 +348,7 @@ test("SCP upload streams the live local path without a pre-hash digest", async (
 });
 
 test("SCP staged streaming preserves executable mode without a local snapshot", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-executable-mode-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-executable-mode-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "tool.sh");
   const payload = Buffer.from("#!/bin/sh\necho ok\n");
@@ -386,8 +386,8 @@ test("SCP staged streaming preserves executable mode without a local snapshot", 
     async chmod() {},
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   transferBridge.init({ sftpClients: new Map([["target", client]]) });
 
@@ -418,7 +418,7 @@ test("SCP staged streaming preserves executable mode without a local snapshot", 
 });
 
 test("SCP staged upload rechecks a deleted destination after mode setup", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-mode-target-race-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-mode-target-race-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.from("uploaded-data");
@@ -452,7 +452,7 @@ test("SCP staged upload rechecks a deleted destination after mode setup", async 
       remoteMeta.set(remotePath, { mode: 0o100644, modifyTime: 0 });
     },
     async chmod(remotePath) {
-      if (remotePath.includes(".netcatty-upload-")) {
+      if (remotePath.includes(".intelligent-terminal-upload-")) {
         remoteFiles.delete(targetPath);
         remoteMeta.delete(targetPath);
       }
@@ -468,8 +468,8 @@ test("SCP staged upload rechecks a deleted destination after mode setup", async 
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   transferBridge.init({ sftpClients: new Map([["target", client]]) });
 
@@ -487,13 +487,13 @@ test("SCP staged upload rechecks a deleted destination after mode setup", async 
   assert.match(result.error || "", /destination disappeared during upload/i);
   assert.equal(renameCalls, 0);
   assert.equal(remoteFiles.has(targetPath), false);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")), false);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")), false);
 });
 
 test("SCP staged upload does not promote when AbortSignal cancels mid-stream", async (t) => {
   // Size-based path has no final digest re-scan. Cancel during the body stream
   // must still prevent rename to the final target.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-scp-midstream-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-scp-midstream-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.alloc(16 * 1024, 91);
@@ -538,8 +538,8 @@ test("SCP staged upload does not promote when AbortSignal cancels mid-stream", a
     async chmod() {},
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   transferBridge.init({ sftpClients: new Map([["target", client]]) });
 
@@ -568,7 +568,7 @@ test("SCP staged upload does not promote when AbortSignal cancels mid-stream", a
 });
 
 test("in-place upload ignores cancellation during final size verification", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-in-place-commit-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-in-place-commit-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.from("payload");
@@ -581,7 +581,7 @@ test("in-place upload ignores cancellation during final size verification", asyn
   const finalStatStarted = new Promise((resolve) => { markFinalStatStarted = resolve; });
   const fastSftp = createFastSftp({
     lstat(remotePath, callback) {
-      if (String(remotePath).includes(".netcatty-backup-")) {
+      if (String(remotePath).includes(".intelligent-terminal-backup-")) {
         const error = new Error("ENOENT");
         error.code = 2;
         callback(error);
@@ -607,10 +607,10 @@ test("in-place upload ignores cancellation during final size verification", asyn
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: fastSftp,
     async stat(remotePath) {
-      if (String(remotePath).includes(".netcatty-backup-")) {
+      if (String(remotePath).includes(".intelligent-terminal-backup-")) {
         const error = new Error("ENOENT");
         error.code = "ENOENT";
         throw error;
@@ -644,17 +644,17 @@ test("in-place upload ignores cancellation during final size verification", asyn
 
   assert.equal(result.error, undefined);
   assert.deepEqual(remote, payload);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), false);
   assert.equal(sender.sent.some((entry) => (
-    entry.channel === "netcatty:transfer:progress"
+    entry.channel === "intelligent-terminal:transfer:progress"
     && entry.payload.transferred === payload.length
     && entry.payload.totalBytes === payload.length
   )), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), true);
 });
 
 test("in-place concurrent upload ignores cancellation while the remote handle closes", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-in-place-close-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-in-place-close-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "payload.bin");
   const payload = Buffer.from("payload");
@@ -665,7 +665,7 @@ test("in-place concurrent upload ignores cancellation while the remote handle cl
   const closeStarted = new Promise((resolve) => { markCloseStarted = resolve; });
   const fastSftp = createFastSftp({
     lstat(remotePath, callback) {
-      if (String(remotePath).includes(".netcatty-backup-")) {
+      if (String(remotePath).includes(".intelligent-terminal-backup-")) {
         const error = new Error("ENOENT");
         error.code = 2;
         callback(error);
@@ -692,10 +692,10 @@ test("in-place concurrent upload ignores cancellation while the remote handle cl
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: fastSftp,
     stat: async (remotePath) => {
-      if (String(remotePath).includes(".netcatty-backup-")) {
+      if (String(remotePath).includes(".intelligent-terminal-backup-")) {
         const error = new Error("ENOENT");
         error.code = "ENOENT";
         throw error;
@@ -724,12 +724,12 @@ test("in-place concurrent upload ignores cancellation while the remote handle cl
 
   assert.equal(result.error, undefined);
   assert.deepEqual(remote, payload);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), true);
 });
 
 test("SFTP download cancellation settles while initial metadata is stalled", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-download-stat-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-download-stat-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   let markStatStarted;
   const statStarted = new Promise((resolve) => { markStatStarted = resolve; });
@@ -761,12 +761,12 @@ test("SFTP download cancellation settles while initial metadata is stalled", asy
   ]);
 
   assert.match(result.error || "", /cancel/i);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("SFTP download cancellation settles while source snapshot metadata is stalled", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-download-snapshot-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-download-snapshot-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   let statCalls = 0;
   let markSnapshotStarted;
@@ -802,12 +802,12 @@ test("SFTP download cancellation settles while source snapshot metadata is stall
 
   assert.equal(statCalls, 2);
   assert.match(result.error || "", /cancel/i);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("SFTP upload cancellation settles while remote directory setup is stalled", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-dir-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-dir-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "source.bin");
   await fs.promises.writeFile(localPath, Buffer.from("payload"));
@@ -866,8 +866,8 @@ test("SFTP upload cancellation settles while remote directory setup is stalled",
   ]);
 
   assert.match(result.error || "", /cancel/i);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
   assert.deepEqual(createdDirectories, []);
   releaseStat();
   await new Promise((resolve) => setTimeout(resolve, 20));
@@ -875,7 +875,7 @@ test("SFTP upload cancellation settles while remote directory setup is stalled",
 });
 
 test("SFTP upload cancellation waits for an in-flight remote mkdir to settle", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-upload-mkdir-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-upload-mkdir-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "source.bin");
   await fs.promises.writeFile(localPath, Buffer.from("payload"));
@@ -928,8 +928,8 @@ test("SFTP upload cancellation waits for an in-flight remote mkdir to settle", a
   const result = await running;
   assert.match(result.error || "", /cancel/i);
   assert.deepEqual(createdDirectories, ["/stalled"]);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("cancelling one SFTP channel waiter does not cancel the shared reopen", async () => {
@@ -1024,12 +1024,12 @@ test("server-to-server resume cancellation settles while source identity verific
   ]);
 
   assert.match(result.error || "", /cancel/i);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("resumable SFTP uploads use the configured per-file request concurrency", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1115,7 +1115,7 @@ test("resumable SFTP uploads use the configured per-file request concurrency", a
 });
 
 test("fast resumable uploads pause only after in-flight ranges are durable", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-fast-upload-pause-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-fast-upload-pause-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1199,7 +1199,7 @@ test("fast resumable uploads pause only after in-flight ranges are durable", asy
 });
 
 test("pause soft-drains concurrent ranges but resume waits before truncating", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-pause-soft-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-pause-soft-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1307,7 +1307,7 @@ test("pause soft-drains concurrent ranges but resume waits before truncating", a
 });
 
 test("cancelling resume during soft-drain does not truncate the staged file", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-resume-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-resume-cancel-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1397,7 +1397,7 @@ test("cancelling resume during soft-drain does not truncate the staged file", as
 });
 
 test("resuming while a fast pause is pending settles the pause request", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-pause-resume-race-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-pause-resume-race-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1475,7 +1475,7 @@ test("pause acknowledges quickly then publishes a full source identity", async (
   // Pause acknowledgement must not wait for full-file SHA-256. The background
   // identity is nevertheless a complete digest so a later resume cannot mix
   // bytes from different source versions.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-late-pause-race-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-late-pause-race-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1552,12 +1552,12 @@ test("pause acknowledges quickly then publishes a full source identity", async (
     assert.equal(paused.success, true);
     assert.ok(pauseElapsed < 1500, `pause blocked too long: ${pauseElapsed}ms`);
     const fingerprintPublished = await waitUntil(() => sender.sent.some((entry) => (
-      entry.channel === "netcatty:transfer:progress"
+      entry.channel === "intelligent-terminal:transfer:progress"
       && /^sha256:[a-f0-9]{64}$/.test(entry.payload.sourceFingerprint || "")
     )));
     assert.equal(fingerprintPublished, true, "full pause identity must be published after pause acknowledgement");
     const fingerprintEntry = sender.sent.findLast((entry) => (
-        entry.channel === "netcatty:transfer:progress"
+        entry.channel === "intelligent-terminal:transfer:progress"
         && /^sha256:[a-f0-9]{64}$/.test(entry.payload.sourceFingerprint || "")
     ));
     assert.equal(
@@ -1576,7 +1576,7 @@ test("pause acknowledges quickly then publishes a full source identity", async (
 });
 
 test("remote resume identity rejects a same-size source rewrite", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-modifytime-id-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-modifytime-id-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1628,7 +1628,7 @@ test("remote resume identity rejects a same-size source rewrite", async (t) => {
 });
 
 test("legacy sampled identity restarts safely instead of resuming mixed content", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-meta-rewrite-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-meta-rewrite-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1685,7 +1685,7 @@ test("legacy sampled identity restarts safely instead of resuming mixed content"
 });
 
 test("resume rejects a rewrite beyond the first 256 KiB of the saved prefix", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-full-prefix-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-full-prefix-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const transferId = `full-prefix-${crypto.randomUUID()}`;
   const sourcePath = path.join(tempDir, "source.bin");
@@ -1718,7 +1718,7 @@ test("resume rejects a rewrite beyond the first 256 KiB of the saved prefix", as
 });
 
 test("local resume verification reports progress and destroys both readers on cancellation", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-verify-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-verify-cancel-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const transferId = `verify-cancel-${crypto.randomUUID()}`;
   const sourcePath = path.join(tempDir, "source.bin");
@@ -1771,7 +1771,7 @@ test("local resume verification reports progress and destroys both readers on ca
   await new Promise((resolve) => setTimeout(resolve, 220));
   for (const stream of verificationStreams) stream.write(Buffer.alloc(256 * 1024, 31));
   assert.equal(await waitUntil(() => sender.sent.some((entry) => (
-    entry.channel === "netcatty:transfer:progress"
+    entry.channel === "intelligent-terminal:transfer:progress"
     && entry.payload.phase === "verifying"
     && entry.payload.speed > 0
   ))), true, "resume verification progress must be visible");
@@ -1786,7 +1786,7 @@ test("local resume verification reports progress and destroys both readers on ca
 });
 
 test("remote resume verification destroys the SFTP reader on cancellation", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-remote-verify-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-remote-verify-cancel-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const transferId = `remote-verify-cancel-${crypto.randomUUID()}`;
   const targetPath = path.join(tempDir, "target.bin");
@@ -1839,7 +1839,7 @@ test("remote resume verification destroys the SFTP reader on cancellation", asyn
   await new Promise((resolve) => setTimeout(resolve, 220));
   verificationStream.write(Buffer.alloc(256 * 1024, 47));
   assert.equal(await waitUntil(() => sender.sent.some((entry) => (
-    entry.channel === "netcatty:transfer:progress"
+    entry.channel === "intelligent-terminal:transfer:progress"
     && entry.payload.phase === "verifying"
     && entry.payload.speed > 0
   ))), true);
@@ -1850,7 +1850,7 @@ test("remote resume verification destroys the SFTP reader on cancellation", asyn
 });
 
 test("remote resume verification cancellation does not wait for SFTP channel reopen", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-remote-verify-reopen-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-remote-verify-reopen-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const transferId = `remote-verify-reopen-${crypto.randomUUID()}`;
   const targetPath = path.join(tempDir, "target.bin");
@@ -1904,7 +1904,7 @@ test("remote resume verification cancellation does not wait for SFTP channel reo
 });
 
 test("failed resumable upload opens close their isolated channel", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-open-fail-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-open-fail-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -1967,7 +1967,7 @@ test("failed resumable upload opens close their isolated channel", async (t) => 
 
 test("SFTP upload does not create a local ranges.sha256 digest sidecar", async (t) => {
   // Size-based resume only — no whole-file content digest sidecar (industry default).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-no-digest-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-no-digest-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2037,7 +2037,7 @@ test("SFTP upload does not create a local ranges.sha256 digest sidecar", async (
 test("SFTP upload ignores leftover digest sidecars from older builds", async (t) => {
   // Older builds wrote ranges.sha256 next to the transfer id. Size-based uploads
   // must not require or recreate that sidecar.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-legacy-digest-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-legacy-digest-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const transferId = "upload-legacy-digest";
   const localPath = path.join(tempDir, "upload.bin");
@@ -2097,7 +2097,7 @@ test("SFTP upload ignores leftover digest sidecars from older builds", async (t)
 });
 
 test("digest baseline cancellation removes the sidecar before opening remote upload", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-digest-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-digest-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const transferId = "upload-digest-cancel";
   const localPath = path.join(tempDir, "upload.bin");
@@ -2164,7 +2164,7 @@ test("digest baseline cancellation removes the sidecar before opening remote upl
 });
 
 test("failed local open for resumable upload still ends the isolated channel", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-local-open-fail-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-local-open-fail-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2234,7 +2234,7 @@ test("failed local open for resumable upload still ends the isolated channel", a
 });
 
 test("cancel during stalled resumable upload OPEN ends the isolated channel", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-open-stall-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-open-stall-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2299,12 +2299,12 @@ test("cancel during stalled resumable upload OPEN ends the isolated channel", as
   const result = await running;
   assert.match(result.error || "", /cancel|closed/i);
   assert.ok(endedChannels >= 1, `expected isolated channel end on cancel, got ${endedChannels}`);
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"));
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"), false);
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"));
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"), false);
 });
 
 test("resumable SFTP uploads fail closed when pipelined strategies fail (no serial stream)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-fail-closed-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-fail-closed-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2372,7 +2372,7 @@ test("resumable SFTP uploads fail closed when pipelined strategies fail (no seri
 });
 
 test("resumable concurrent uploads reject a source that shrinks mid-transfer", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-source-change-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-source-change-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2533,7 +2533,7 @@ test("assertSourceMetadataUnchanged ignores ctime drift when content is verified
 });
 
 test("resumable upload succeeds when only source ctime drifts (pause/resume false positive)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-ctime-drift-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-ctime-drift-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2631,7 +2631,7 @@ test("resumable upload succeeds when only source ctime drifts (pause/resume fals
 });
 
 test("non-resumable shared range uploads stream without a content digest", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-nonresume-stream-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-nonresume-stream-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2653,7 +2653,7 @@ test("non-resumable shared range uploads stream without a content digest", async
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat: async () => ({ size: remoteBytes }),
     rename: async () => {},
@@ -2685,7 +2685,7 @@ test("non-resumable shared range uploads stream without a content digest", async
 });
 
 test("non-resumable isolated upload streams without a content digest sidecar", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-isolated-stream-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-isolated-stream-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2776,7 +2776,7 @@ test("non-resumable isolated upload streams without a content digest sidecar", a
 });
 
 test("fastPut streams the live local path without a content snapshot", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-fastput-live-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-fastput-live-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -2859,7 +2859,7 @@ test("fastPut streams the live local path without a content snapshot", async (t)
 test("failed local source open for non-resumable upload fails closed without digest sidecars", async (t) => {
   // Size-based uploads no longer create ranges.sha256 / snapshot.bin. A missing
   // or unreadable local source must still fail closed and leave no temp digest.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-local-open-fail-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-local-open-fail-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const localPath = path.join(tempDir, "upload.bin");
   const payload = Buffer.alloc(16 * 1024, 59);
@@ -2929,7 +2929,7 @@ test("failed local source open for non-resumable upload fails closed without dig
 });
 
 test("non-resumable shared range uploads remove their temporary digest after success", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-nonresume-cleanup-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-nonresume-cleanup-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const transferId = "upload-nonresume-cleanup";
   const payload = Buffer.alloc(TRANSFER_CHUNK_SIZE * 2, 61);
@@ -2955,7 +2955,7 @@ test("non-resumable shared range uploads remove their temporary digest after suc
   });
   transferBridge.init({
     sftpClients: new Map([["target", {
-      __netcattySudoMode: true,
+      __intelligentTerminalSudoMode: true,
       sftp: sharedSftp,
       stat: async () => ({ size: remoteBytes }),
       rename: async () => {},
@@ -2980,11 +2980,11 @@ test("non-resumable shared range uploads remove their temporary digest after suc
 
   assert.equal(result.error, undefined);
   assert.equal(fs.existsSync(digestPath), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), true);
 });
 
 test("non-resumable shared range uploads reject a source that grows and remove their digest", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-nonresume-growth-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-nonresume-growth-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const transferId = "upload-nonresume-growth";
   const payload = Buffer.alloc(TRANSFER_CHUNK_SIZE * 2, 62);
@@ -3015,7 +3015,7 @@ test("non-resumable shared range uploads reject a source that grows and remove t
   });
   transferBridge.init({
     sftpClients: new Map([["target", {
-      __netcattySudoMode: true,
+      __intelligentTerminalSudoMode: true,
       sftp: sharedSftp,
       stat: async () => ({ size: remoteBytes }),
     }]]),
@@ -3039,11 +3039,11 @@ test("non-resumable shared range uploads reject a source that grows and remove t
   assert.equal(sourceGrew, true);
   assert.match(result.error || "", /source size changed/i);
   assert.equal(fs.existsSync(digestPath), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("non-resumable digest creation cancellation removes the temporary digest", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-nonresume-digest-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-nonresume-digest-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const transferId = "upload-nonresume-digest-cancel";
   const localPath = path.join(tempDir, "upload.bin");
@@ -3068,7 +3068,7 @@ test("non-resumable digest creation cancellation removes the temporary digest", 
   });
   transferBridge.init({
     sftpClients: new Map([["target", {
-      __netcattySudoMode: true,
+      __intelligentTerminalSudoMode: true,
       sftp: sharedSftp,
       stat: async () => ({ size: 0 }),
     }]]),
@@ -3117,7 +3117,7 @@ test("non-resumable digest creation cancellation removes the temporary digest", 
 });
 
 test("non-resumable shared range cancellation drains in-flight writes", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-nonresume-write-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-nonresume-write-cancel-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const transferId = "upload-nonresume-write-cancel";
   const payload = Buffer.alloc(UPLOAD_TRANSFER_CONCURRENCY * TRANSFER_CHUNK_SIZE * 2, 64);
@@ -3137,7 +3137,7 @@ test("non-resumable shared range cancellation drains in-flight writes", async (t
   });
   transferBridge.init({
     sftpClients: new Map([["target", {
-      __netcattySudoMode: true,
+      __intelligentTerminalSudoMode: true,
       sftp: sharedSftp,
       stat: async () => ({ size: 0 }),
       rename: async () => {},
@@ -3190,13 +3190,13 @@ test("non-resumable shared range cancellation drains in-flight writes", async (t
   const result = await running;
 
   assert.match(result.error || "", /cancel|write cancelled/i);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"), false);
 });
 
 test("resumable fast uploads fail closed when isolated channel errors (no serial stream)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-channel-error-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-channel-error-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -3270,7 +3270,7 @@ test("resumable fast uploads fail closed when isolated channel errors (no serial
 });
 
 test("resumable concurrent range failure does not complete via serial stream", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-sparse-fail-closed-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-sparse-fail-closed-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -3358,7 +3358,7 @@ test("resumable concurrent range failure does not complete via serial stream", a
 });
 
 test("resumable fast uploads reject a source that grows during transfer", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-upload-source-growth-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-upload-source-growth-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -3424,7 +3424,7 @@ test("resumable fast uploads reject a source that grows during transfer", async 
 test("resumable uploads are size-based and do not require content digests", async (t) => {
   // WinSCP/FileZilla resume model: checkpoint = durable stage size. Source
   // rewrites mid-transfer are not blocked by a whole-file SHA baseline.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-size-resume-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-size-resume-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -3503,7 +3503,7 @@ test("resumable uploads are size-based and do not require content digests", asyn
 });
 
 test("resumable fast downloads clear staged data after a same-second source change", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-source-change-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-source-change-"));
   const transferId = "download-source-change";
   const targetPath = path.join(tempDir, "download.bin");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -3562,7 +3562,7 @@ test("resumable fast downloads clear staged data after a same-second source chan
 });
 
 test("growing-download prefix verification prefers a bounded remote digest", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-digest-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-digest-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(128 * 1024, 71);
@@ -3608,7 +3608,7 @@ test("growing-download prefix verification prefers a bounded remote digest", asy
 });
 
 test("growing-download prefix verification skips unprivileged digest for sudo SFTP", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-sudo-digest-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-sudo-digest-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(96 * 1024, 72);
@@ -3622,7 +3622,7 @@ test("growing-download prefix verification skips unprivileged digest for sudo SF
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: pipelined.sftp,
     client: {
       exec(_request, callback) {
@@ -3656,7 +3656,7 @@ test("growing-download prefix verification skips unprivileged digest for sudo SF
 });
 
 test("growing-download prefix verification falls back after digest command timeout", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-digest-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-digest-timeout-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(96 * 1024, 69);
@@ -3705,7 +3705,7 @@ test("growing-download prefix verification falls back after digest command timeo
 });
 
 test("growing-download prefix verification propagates digest open timeouts", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-digest-open-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-digest-open-timeout-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(32 * 1024, 68);
@@ -3752,7 +3752,7 @@ test("growing-download prefix verification propagates digest open timeouts", asy
 });
 
 test("growing-download prefix verification rejects empty remote digests", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-empty-digest-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-empty-digest-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(64 * 1024, 70);
@@ -3804,7 +3804,7 @@ test("growing-download prefix verification rejects empty remote digests", async 
 });
 
 test("growing-download prefix verification falls back to parallel SFTP reads", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-ranges-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-ranges-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(256 * 1024, 73);
@@ -3840,7 +3840,7 @@ test("growing-download prefix verification falls back to parallel SFTP reads", a
 });
 
 test("growing-download SFTP range hashing keeps a bounded read window", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-bound-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-bound-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const chunkSize = TRANSFER_CHUNK_SIZE;
@@ -3932,7 +3932,7 @@ test("growing-download SFTP range hashing keeps a bounded read window", async (t
 });
 
 test("growing-download SFTP range hashing resets inactivity on window progress", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-window-watchdog-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-window-watchdog-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const chunkSize = TRANSFER_CHUNK_SIZE;
@@ -3999,7 +3999,7 @@ test("growing-download SFTP range hashing resets inactivity on window progress",
 });
 
 test("growing-download SFTP range hashing drops channel when CLOSE stalls", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-close-stall-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-close-stall-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(64 * 1024, 81);
@@ -4048,7 +4048,7 @@ test("growing-download SFTP range hashing drops channel when CLOSE stalls", asyn
 });
 
 test("growing-download prefix verification times out a stalled SFTP READ", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-timeout-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(64 * 1024, 74);
@@ -4092,7 +4092,7 @@ test("growing-download prefix verification times out a stalled SFTP READ", async
 });
 
 test("growing-download prefix stream fallback times out without data", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-stream-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-stream-timeout-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(32 * 1024, 75);
@@ -4130,7 +4130,7 @@ test("growing-download prefix stream fallback times out without data", async (t)
 });
 
 test("resumable SFTP downloads succeed when the remote source only grows (live logs)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-growth-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-growth-"));
   const transferId = "download-source-growth";
   const targetPath = path.join(tempDir, "download.bin");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -4213,7 +4213,7 @@ test("resumable SFTP downloads succeed when the remote source only grows (live l
 });
 
 test("resumable SFTP downloads reject growth when the planned prefix was rewritten", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-rewrite-growth-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-rewrite-growth-"));
   const transferId = "download-source-rewrite-growth";
   const targetPath = path.join(tempDir, "download.bin");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -4304,7 +4304,7 @@ test("resumable SFTP downloads reject growth when the planned prefix was rewritt
 });
 
 test("checkpoint-complete resume verifies growth with bounded prefix ranges", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-complete-checkpoint-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-complete-checkpoint-"));
   const transferId = "download-complete-checkpoint-growth";
   const targetPath = path.join(tempDir, "download.bin");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -4357,7 +4357,7 @@ test("checkpoint-complete resume verifies growth with bounded prefix ranges", as
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -4396,7 +4396,7 @@ test("checkpoint-complete resume verifies growth with bounded prefix ranges", as
 });
 
 test("zero-byte snapshot is complete when remote has grown (no body open)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-empty-growth-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-empty-growth-"));
   const transferId = "download-empty-snapshot-growth";
   const targetPath = path.join(tempDir, "empty.log");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -4425,7 +4425,7 @@ test("zero-byte snapshot is complete when remote has grown (no body open)", asyn
     },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -4465,7 +4465,7 @@ test("zero-byte snapshot is complete when remote has grown (no body open)", asyn
 test("omitted totalBytes discovers remote size and downloads non-empty body", async (t) => {
   // Explicit totalBytes:0 is an empty snapshot; omitting totalBytes must STAT
   // and READ the remote (external-editor temp download path, #2787).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-omit-total-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-omit-total-"));
   const transferId = "download-omit-total-bytes";
   const targetPath = path.join(tempDir, "report.bin");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -4522,7 +4522,7 @@ test("omitted totalBytes discovers remote size and downloads non-empty body", as
 });
 
 test("SFTP uploads fail when remote size does not match local size", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-size-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-size-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -4574,12 +4574,12 @@ test("SFTP uploads fail when remote size does not match local size", async (t) =
   );
 
   assert.match(result.error || "", /Upload size mismatch/);
-  assert.match(String(deletedRemotePath), /\.netcatty-upload-.*archive\.zip\.part$/);
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"));
+  assert.match(String(deletedRemotePath), /\.intelligent-terminal-upload-.*archive\.zip\.part$/);
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"));
 });
 
 test("uploads prefer concurrent shared channel over serial WriteStream", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-concurrent-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-concurrent-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -4615,7 +4615,7 @@ test("uploads prefer concurrent shared channel over serial WriteStream", async (
 
   const client = {
     // Force the isolated-channel path to be unavailable (sudo / no secondary channel).
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({ size: payload.length });
@@ -4660,7 +4660,7 @@ test("cancel during stalled shared upload OPEN drains before remote cleanup", as
   // Codex P2 on a7f96c94: cancel rejected shared write OPEN immediately, so
   // runRemoteUploadTransaction cleaned up the stage before a late "w" OPEN
   // recreated it — leaving an orphan .part (or truncating an in-place target).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-open-drain-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-open-drain-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -4695,7 +4695,7 @@ test("cancel during stalled shared upload OPEN drains before remote cleanup", as
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat(remotePath) {
       const key = String(remotePath);
@@ -4757,7 +4757,7 @@ test("cancel during stalled shared upload OPEN drains before remote cleanup", as
 
   assert.match(result.error || "", /cancel/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended");
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"));
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"));
 
   const closeIdx = eventLog.indexOf("close");
   const deleteIdx = eventLog.findIndex((entry) => entry.startsWith("delete:"));
@@ -4765,7 +4765,7 @@ test("cancel during stalled shared upload OPEN drains before remote cleanup", as
   assert.ok(deleteIdx >= 0, `expected stage delete after CLOSE, log=${eventLog.join(",")}`);
   assert.ok(closeIdx < deleteIdx, `CLOSE must precede cleanup delete, log=${eventLog.join(",")}`);
   assert.equal(
-    [...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")),
+    [...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")),
     false,
     `expected no orphan staged upload, remaining=${[...remoteFiles.keys()].join(",")}`,
   );
@@ -4775,7 +4775,7 @@ test("shared upload OPEN drain force-completes when cancel has no OPEN callback"
   // Codex P2 on cd57d960: cancel settle without force-complete left
   // sharedWriteOpenDrain pending forever when OPEN never arrived and no
   // channel error fired, hanging the transfer and SFTP lease.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-open-cancel-no-callback-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-open-cancel-no-callback-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -4803,7 +4803,7 @@ test("shared upload OPEN drain force-completes when cancel has no OPEN callback"
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       const error = new Error("ENOENT");
@@ -4851,13 +4851,13 @@ test("shared upload OPEN drain force-completes when cancel has no OPEN callback"
 
   assert.match(result.error || "", /cancel/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("shared upload cancel settle does not hang when best-effort unlink never callbacks", async (t) => {
   // Codex P2 on 3f0f4608: cancel + OPEN "w" waited for unlink before finishCancel.
   // A dead shared channel that never invokes unlink left the transfer/lease active.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-unlink-hang-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-unlink-hang-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -4891,7 +4891,7 @@ test("shared upload cancel settle does not hang when best-effort unlink never ca
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       const error = new Error("ENOENT");
@@ -4949,7 +4949,7 @@ test("shared upload OPEN drain survives cancel settle timeout", async (t) => {
   // force-complete must not hang, and a late truncating OPEN on a generated
   // stage after that must close + unlink so stage cleanup cannot leave a
   // recreate orphan.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-open-drain-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-open-drain-timeout-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -4990,7 +4990,7 @@ test("shared upload OPEN drain survives cancel settle timeout", async (t) => {
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat(remotePath) {
       const key = String(remotePath);
@@ -5053,7 +5053,7 @@ test("shared upload OPEN drain survives cancel settle timeout", async (t) => {
   );
   assert.ok(lateCleanup, `expected late OPEN close+unlink, log=${eventLog.join(",")}`);
   assert.equal(
-    [...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")),
+    [...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")),
     false,
     `expected no orphan staged upload, remaining=${[...remoteFiles.keys()].join(",")}`,
   );
@@ -5062,7 +5062,7 @@ test("shared upload OPEN drain survives cancel settle timeout", async (t) => {
 test("in-place shared upload cancel does not unlink final target after late OPEN", async (t) => {
   // Codex P1 on a9f748c8: cancel+truncating "w" unlinked filePath unconditionally,
   // so late OPEN on an in-place/symlink destination could delete the final target.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-inplace-open-cancel-nounlink-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-inplace-open-cancel-nounlink-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5079,7 +5079,7 @@ test("in-place shared upload cancel does not unlink final target after late OPEN
   const sharedSftp = createFastSftp({
     lstat(remotePath, callback) {
       const key = String(remotePath);
-      if (key.includes(".netcatty-backup-") || key.includes(".netcatty-upload-")) {
+      if (key.includes(".intelligent-terminal-backup-") || key.includes(".intelligent-terminal-upload-")) {
         const error = new Error("ENOENT");
         error.code = 2;
         callback(error);
@@ -5127,7 +5127,7 @@ test("in-place shared upload cancel does not unlink final target after late OPEN
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     async stat(remotePath) {
       const key = String(remotePath);
@@ -5199,7 +5199,7 @@ test("in-place shared upload cancel does not unlink final target after late OPEN
 test("shared upload OPEN drain survives channel error before OPEN callback", async (t) => {
   // Codex P2 on 532cf6cc: channel error completed sharedWriteOpenDrain before the
   // OPEN callback, so cleanup could race a late truncating OPEN.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-open-channel-error-drain-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-open-channel-error-drain-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5234,7 +5234,7 @@ test("shared upload OPEN drain survives channel error before OPEN callback", asy
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat(remotePath) {
       const key = String(remotePath);
@@ -5311,7 +5311,7 @@ test("shared upload OPEN drain force-completes when channel error has no OPEN ca
   // Codex P2 on 90494c0c: channel error rejected OPEN but left sharedWriteOpenDrain
   // pending forever when the OPEN callback never arrived, hanging the transfer
   // and SFTP lease on a dead shared channel.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-open-channel-error-no-callback-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-open-channel-error-no-callback-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5339,7 +5339,7 @@ test("shared upload OPEN drain force-completes when channel error has no OPEN ca
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       const error = new Error("ENOENT");
@@ -5388,7 +5388,7 @@ test("shared upload OPEN drain force-completes when channel error has no OPEN ca
   assert.ok(result.error, "expected transfer to fail after channel error");
   assert.match(result.error, /shared SFTP channel died with no OPEN callback/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("fastPut fallback cancel settles while prior isolated write OPEN gate is unresolved", async (t) => {
@@ -5397,7 +5397,7 @@ test("fastPut fallback cancel settles while prior isolated write OPEN gate is un
   // stays unresolved by design. uploadFile then awaits that gate before
   // fastPut; uploadFileConcurrent already cleared transfer.abort, so Cancel
   // must still settle the transfer (not hang on the unconditional await).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-fastput-gate-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-fastput-gate-cancel-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5527,14 +5527,14 @@ test("fastPut fallback cancel settles while prior isolated write OPEN gate is un
   assert.match(result.error || "", /cancel/i);
   assert.equal(fastPutCalls, 0, "cancel must settle before fastPut runs on unresolved gate");
   assert.equal(reopenedEnded, 1, "cancel during gate wait must end the reopened isolated channel");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), true);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), true);
 });
 
 test("fastPut fallback fails closed when prior isolated write OPEN gate never settles", async (t) => {
   // #2755 companion: without cancel, a dead isolated OPEN that never callbacks
   // must not pin the transfer forever on pendingWriteOpenPathGate, and must not
   // fall through to another writer that races the still-pending truncate.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-fastput-gate-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-fastput-gate-timeout-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5665,7 +5665,7 @@ test("fastPut fallback fails closed when prior isolated write OPEN gate never se
   assert.equal(fastPutCalls, 0, "must not fastPut while prior OPEN gate is unresolved");
   assert.equal(sharedWriteOpens, 0, "must not fall through to shared write after gate timeout");
   assert.equal(reopenedEnded, 1, "gate timeout must end the reopened isolated channel");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("later same-path upload fails promptly after prior write OPEN gate is poisoned", async (t) => {
@@ -5675,7 +5675,7 @@ test("later same-path upload fails promptly after prior write OPEN gate is poiso
   // so both attempts OPEN the same final path (allowInPlaceFallback). Subsequent
   // waiters must fail promptly (noTransferFallback) while the barrier stays
   // fail-closed — they must not hang and must not issue another truncating OPEN.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-gate-fail-closed-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-gate-fail-closed-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5693,7 +5693,7 @@ test("later same-path upload fails promptly after prior write OPEN gate is poiso
   let laterWriteOpens = 0;
   const symlinkLstat = (remotePath, callback) => {
     const key = String(remotePath);
-    if (key.includes(".netcatty-backup-") || key.includes(".netcatty-upload-") || key.includes(".netcatty-")) {
+    if (key.includes(".intelligent-terminal-backup-") || key.includes(".intelligent-terminal-upload-") || key.includes(".intelligent-terminal-")) {
       const error = new Error("ENOENT");
       error.code = 2;
       callback(error);
@@ -5867,14 +5867,14 @@ test("later same-path upload fails promptly after prior write OPEN gate is poiso
     0,
     "fail-closed path gate must not allow a later truncating write OPEN",
   );
-  assert.equal(laterSender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(laterSender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("path gate poison survives a same-path waiter queued during fastPut timeout", async (t) => {
   // Codex P1 on 0292802c: if another upload replaces the map entry during the
   // 2s fastPut gate wait, fail() must still leave a fail-closed barrier so a
   // third upload cannot OPEN while the original truncating OPEN may land.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-gate-poison-successor-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-gate-poison-successor-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -5891,7 +5891,7 @@ test("path gate poison survives a same-path waiter queued during fastPut timeout
   let thirdWriteOpens = 0;
   const symlinkLstat = (remotePath, callback) => {
     const key = String(remotePath);
-    if (key.includes(".netcatty-backup-") || key.includes(".netcatty-upload-") || key.includes(".netcatty-")) {
+    if (key.includes(".intelligent-terminal-backup-") || key.includes(".intelligent-terminal-upload-") || key.includes(".intelligent-terminal-")) {
       const error = new Error("ENOENT");
       error.code = 2;
       callback(error);
@@ -6067,7 +6067,7 @@ test("path gate poison clears after late original OPEN settles past successor", 
   // owner's late callback must still be able to release the barrier. Successor
   // fail propagation must not steal the map slot, or every later upload stays
   // fail-closed forever even though the dangerous OPEN has settled.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-gate-poison-clear-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-gate-poison-clear-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -6085,7 +6085,7 @@ test("path gate poison clears after late original OPEN settles past successor", 
   let postClearWriteOpens = 0;
   const symlinkLstat = (remotePath, callback) => {
     const key = String(remotePath);
-    if (key.includes(".netcatty-backup-") || key.includes(".netcatty-upload-") || key.includes(".netcatty-")) {
+    if (key.includes(".intelligent-terminal-backup-") || key.includes(".intelligent-terminal-upload-") || key.includes(".intelligent-terminal-")) {
       const error = new Error("ENOENT");
       error.code = 2;
       callback(error);
@@ -6283,7 +6283,7 @@ test("path gate poison clears after late original OPEN settles past successor", 
 test("later same-path upload fails promptly after cancel during unresolved OPEN gate wait", async (t) => {
   // Codex P2 on 0292802c: cancel during the fastPut pending-gate wait must
   // poison the shared path gate, same as the idle timeout path.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-gate-cancel-poison-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-gate-cancel-poison-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -6300,7 +6300,7 @@ test("later same-path upload fails promptly after cancel during unresolved OPEN 
   let laterWriteOpens = 0;
   const symlinkLstat = (remotePath, callback) => {
     const key = String(remotePath);
-    if (key.includes(".netcatty-backup-") || key.includes(".netcatty-upload-") || key.includes(".netcatty-")) {
+    if (key.includes(".intelligent-terminal-backup-") || key.includes(".intelligent-terminal-upload-") || key.includes(".intelligent-terminal-")) {
       const error = new Error("ENOENT");
       error.code = 2;
       callback(error);
@@ -6447,7 +6447,7 @@ test("path gate poison clears after owning isolated transport ends", async (t) =
   // poison. Once the owning isolated channel has ended and a short grace
   // passes, clear the barrier so reconnect / later uploads are not
   // permanently fail-closed until process restart.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-gate-transport-clear-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-gate-transport-clear-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -6464,7 +6464,7 @@ test("path gate poison clears after owning isolated transport ends", async (t) =
   let postClearWriteOpens = 0;
   const symlinkLstat = (remotePath, callback) => {
     const key = String(remotePath);
-    if (key.includes(".netcatty-backup-") || key.includes(".netcatty-upload-") || key.includes(".netcatty-")) {
+    if (key.includes(".intelligent-terminal-backup-") || key.includes(".intelligent-terminal-upload-") || key.includes(".intelligent-terminal-")) {
       const error = new Error("ENOENT");
       error.code = 2;
       callback(error);
@@ -6656,8 +6656,8 @@ test("shared upload OPEN drain unlinks late staged OPEN after channel-error forc
   // Codex P2 on bd42c51c: late truncating OPEN after channel-error drain
   // force-complete is not a cancel (`transfer.cancelled` false). Non-resumable
   // staged uploads already cleaned the stage after the forced drain; the late
-  // "w" OPEN must still unlink the recreated `.netcatty-upload-*` orphan.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-upload-open-channel-error-late-unlink-"));
+  // "w" OPEN must still unlink the recreated `.intelligent-terminal-upload-*` orphan.
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-upload-open-channel-error-late-unlink-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -6698,7 +6698,7 @@ test("shared upload OPEN drain unlinks late staged OPEN after channel-error forc
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     async stat(remotePath) {
       const key = String(remotePath);
@@ -6764,7 +6764,7 @@ test("shared upload OPEN drain unlinks late staged OPEN after channel-error forc
   );
   assert.ok(lateCleanup, `expected late OPEN close+unlink after channel error, log=${eventLog.join(",")}`);
   assert.equal(
-    [...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")),
+    [...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")),
     false,
     `expected no orphan staged upload, remaining=${[...remoteFiles.keys()].join(",")}`,
   );
@@ -6773,10 +6773,10 @@ test("shared upload OPEN drain unlinks late staged OPEN after channel-error forc
 test("late shared OPEN unlink still cleans non-resumable stage under same-id retry", async (t) => {
   // Codex P2 on 7c446c7: retry ownership must not suppress unlink for every
   // generatedStagePath. Non-resumable uploads use a unique
-  // `.netcatty-upload-*` path per attempt; a stale late OPEN on attempt 1's
+  // `.intelligent-terminal-upload-*` path per attempt; a stale late OPEN on attempt 1's
   // path must still unlink so the orphan is not left behind when a same-id
   // retry already owns activeTransfers.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-open-late-unlink-nonresume-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-open-late-unlink-nonresume-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -6809,7 +6809,7 @@ test("late shared OPEN unlink still cleans non-resumable stage under same-id ret
       const generation = openGeneration;
       if (generation === 1) {
         firstStagePath = key;
-        assert.match(key, /\.netcatty-upload-.*\.part$/, "first attempt must OPEN unique non-resumable stage");
+        assert.match(key, /\.intelligent-terminal-upload-.*\.part$/, "first attempt must OPEN unique non-resumable stage");
         releaseFirstOpen = () => {
           if (!remoteFiles.has(key)) {
             remoteFiles.set(key, Buffer.alloc(0));
@@ -6820,7 +6820,7 @@ test("late shared OPEN unlink still cleans non-resumable stage under same-id ret
         return;
       }
       retryStagePath = key;
-      assert.match(key, /\.netcatty-upload-.*\.part$/, "retry must OPEN a fresh non-resumable stage");
+      assert.match(key, /\.intelligent-terminal-upload-.*\.part$/, "retry must OPEN a fresh non-resumable stage");
       assert.notEqual(key, firstStagePath, "non-resumable retry must not reuse first stage path");
       remoteFiles.set(key, Buffer.from("retry-stage"));
       eventLog.push(`open-created-${generation}:${key}`);
@@ -6855,7 +6855,7 @@ test("late shared OPEN unlink still cleans non-resumable stage under same-id ret
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     async stat(remotePath) {
       const key = String(remotePath);
@@ -6995,7 +6995,7 @@ test("late shared OPEN unlink skips same-id retry resume stage", async (t) => {
   //   already released the gate and the retry accepted its own OPEN, a late
   //   stale OPEN that re-truncates must invalidate the retry rather than allow
   //   a sparse promote.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-open-late-unlink-retry-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-open-late-unlink-retry-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -7004,7 +7004,7 @@ test("late shared OPEN unlink skips same-id retry resume stage", async (t) => {
   await fs.promises.writeFile(localPath, Buffer.alloc(TRANSFER_CHUNK_SIZE, 57));
   const targetPath = "/tmp/upload-late-unlink-retry.bin";
   const transferId = "upload-shared-open-late-unlink-retry";
-  const deterministicStagePath = `/tmp/.upload-late-unlink-retry.bin.netcatty-${transferId}.part`;
+  const deterministicStagePath = `/tmp/.upload-late-unlink-retry.bin.intelligent-terminal-${transferId}.part`;
 
   const remoteFiles = new Map();
   const eventLog = [];
@@ -7068,7 +7068,7 @@ test("late shared OPEN unlink skips same-id retry resume stage", async (t) => {
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     async stat(remotePath) {
       const key = String(remotePath);
@@ -7189,7 +7189,7 @@ test("truncating shared OPEN path gate serializes same-path retry until prior OP
   // Codex P1 on 42a27ef7: while attempt-1's truncating OPEN is still pending
   // (no force-complete yet), a same-id retry must not issue OPEN "w" on the
   // deterministic stage — wait for the prior gate.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-open-path-gate-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-open-path-gate-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -7198,7 +7198,7 @@ test("truncating shared OPEN path gate serializes same-path retry until prior OP
   await fs.promises.writeFile(localPath, Buffer.alloc(TRANSFER_CHUNK_SIZE, 61));
   const targetPath = "/tmp/upload-path-gate.bin";
   const transferId = "upload-shared-open-path-gate";
-  const deterministicStagePath = `/tmp/.upload-path-gate.bin.netcatty-${transferId}.part`;
+  const deterministicStagePath = `/tmp/.upload-path-gate.bin.intelligent-terminal-${transferId}.part`;
 
   const remoteFiles = new Map();
   const eventLog = [];
@@ -7256,7 +7256,7 @@ test("truncating shared OPEN path gate serializes same-path retry until prior OP
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     async stat(remotePath) {
       const key = String(remotePath);
@@ -7370,7 +7370,7 @@ test("remoteOpenPathMatchesStaged compares logical and encoded OPEN paths", () =
   // retry-owned stage.
   const match = transferBridge._remoteOpenPathMatchesStagedForTests;
   assert.equal(typeof match, "function");
-  const logical = "/tmp/.upload.bin.netcatty-tid.part";
+  const logical = "/tmp/.upload.bin.intelligent-terminal-tid.part";
   assert.equal(
     match(logical, { path: logical, sftpId: null }),
     true,
@@ -7411,8 +7411,8 @@ test("late shared OPEN unlink still cleans stage when same-id retry is in-place"
   // Codex P2 on 39e20bfa: skip late unlink only when active.stagedRemote.path
   // matches. A same-id in-place retry (symlink destination → writeInPlace)
   // keeps resumable + targetPath but stagedRemote is null; a stale late OPEN
-  // on the leftover `.netcatty-<id>.part` must still unlink the orphan.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-open-late-unlink-inplace-"));
+  // on the leftover `.intelligent-terminal-<id>.part` must still unlink the orphan.
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-open-late-unlink-inplace-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -7421,7 +7421,7 @@ test("late shared OPEN unlink still cleans stage when same-id retry is in-place"
   await fs.promises.writeFile(localPath, Buffer.alloc(TRANSFER_CHUNK_SIZE, 61));
   const targetPath = "/tmp/upload-late-unlink-inplace.bin";
   const transferId = "upload-shared-open-late-unlink-inplace";
-  const deterministicStagePath = `/tmp/.upload-late-unlink-inplace.bin.netcatty-${transferId}.part`;
+  const deterministicStagePath = `/tmp/.upload-late-unlink-inplace.bin.intelligent-terminal-${transferId}.part`;
 
   const remoteFiles = new Map();
   // After the first attempt fails, the destination appears as a symlink so the
@@ -7513,7 +7513,7 @@ test("late shared OPEN unlink still cleans stage when same-id retry is in-place"
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     async stat(remotePath) {
       const key = String(remotePath);
@@ -7642,7 +7642,7 @@ test("sudo SFTP downloads prefer concurrent shared READ over serial createReadSt
   // createReadStream (1-in-flight READs → hundreds of KB/s). Uploads already
   // keep pipelined WRITE fanout on the shared browse channel; downloads must
   // mirror that for the elevated SFTP path (#2719).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-download-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-download-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -7683,7 +7683,7 @@ test("sudo SFTP downloads prefer concurrent shared READ over serial createReadSt
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -7730,7 +7730,7 @@ test("non-sudo downloads use concurrent shared READ when isolated channel is una
   // Isolated-channel miss (pool full / open unavailable) must still pipeline
   // READs on the browse channel — same fail-closed contract as uploads (#2449).
   // Serial createReadStream is never a silent bulk-transfer fallback (#2719).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-nonsudo-shared-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-nonsudo-shared-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -7817,7 +7817,7 @@ test("second concurrent sudo download waits for shared fast slot (no serial stre
   // FAST_DOWNLOAD_CHANNELS_PER_SESSION (#1507) still caps concurrent fanout to
   // one file; a second download waits for the slot instead of crawling via
   // serial createReadStream (#2719 fail-closed alignment).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-slot-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-slot-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -7875,7 +7875,7 @@ test("second concurrent sudo download waits for shared fast slot (no serial stre
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat(remotePath) {
       const size = String(remotePath).includes("b.bin") ? payloadB.length : payloadA.length;
@@ -7973,7 +7973,7 @@ test("second concurrent sudo download waits for shared fast slot (no serial stre
 });
 
 test("cancel while waiting for session fast download slot settles without serial stream", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-slot-wait-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-slot-wait-cancel-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8008,7 +8008,7 @@ test("cancel while waiting for session fast download slot settles without serial
     end() { endCalls += 1; },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat(remotePath) {
       const size = String(remotePath).includes("b.bin") ? payloadB.length : payloadA.length;
@@ -8080,7 +8080,7 @@ test("cancel while waiting for session fast download slot settles without serial
 test("resumable concurrent download range failure fails closed (no serial stream)", async (t) => {
   // Mirror upload fail-closed: when concurrent strategies fail, never complete
   // via createReadStream crawl.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-fail-closed-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-fail-closed-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8159,7 +8159,7 @@ test("resumable concurrent download range failure fails closed (no serial stream
 });
 
 test("sudo concurrent READ failure fails closed (no createReadStream)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-fail-closed-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-fail-closed-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8184,7 +8184,7 @@ test("sudo concurrent READ failure fails closed (no createReadStream)", async (t
     end() { endCalls += 1; },
   });
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8221,7 +8221,7 @@ test("isolated download CLOSE timeout disposes channel instead of returning it t
   // Codex P2 on a3b11137: success-path CLOSE timeout with disposeChannel:true
   // only logged and left remoteCloseError unset, so downloadFile released the
   // isolated channel back to the pool without dispose.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-isolated-close-timeout-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-isolated-close-timeout-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8318,7 +8318,7 @@ test("isolated download CLOSE timeout disposes channel instead of returning it t
 test("cancel during stalled shared sudo download OPEN settles without sftp.end()", async (t) => {
   // Codex P2 on 2c369403: disposeChannel:false made pre-OPEN abort a no-op while
   // openSftpHandle had no cancel reject, so cancel hung forever and held the lease.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-open-stall-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-open-stall-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8351,7 +8351,7 @@ test("cancel during stalled shared sudo download OPEN settles without sftp.end()
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8395,8 +8395,8 @@ test("cancel during stalled shared sudo download OPEN settles without sftp.end()
   assert.match(result.error || "", /cancel/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended on cancel");
   assert.equal(createReadStreamCalls, 0, "cancel must not fall through to serial stream");
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"));
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"), false);
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"));
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"), false);
 
   // Late OPEN success after cancel should close the handle, not leave it open.
   releaseOpen?.();
@@ -8409,7 +8409,7 @@ test("shared sudo download OPEN rejects on channel error without hanging", async
   // post-await check. If the shared channel emitted error while sftp.open was
   // pending and never invoked the OPEN callback, the transfer hung forever and
   // held the SFTP lease. openSftpHandleForTransfer must reject on channel error.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-open-channel-error-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-open-channel-error-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8442,7 +8442,7 @@ test("shared sudo download OPEN rejects on channel error without hanging", async
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8493,7 +8493,7 @@ test("shared sudo download OPEN rejects on channel error without hanging", async
     /shared SFTP channel died during OPEN|pipelined download failed/i,
   );
   assert.equal(endCalls, 0, "shared sudo channel must not be ended on channel error");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), false);
   assert.equal(
     createReadStreamCalls,
     0,
@@ -8511,7 +8511,7 @@ test("cancel during stalled shared sudo READ settles without sftp.end()", async 
   // cancel while an sftp.read callback never arrives hung forever (abortChannel is
   // a no-op on shared channels). Downloads have no remote WRITEs to drain, so they
   // must force-settle on cancel without ending the sudo session.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-read-stall-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-read-stall-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8550,7 +8550,7 @@ test("cancel during stalled shared sudo READ settles without sftp.end()", async 
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8599,8 +8599,8 @@ test("cancel during stalled shared sudo READ settles without sftp.end()", async 
   assert.match(result.error || "", /cancel/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended on cancel during READ");
   assert.equal(createReadStreamCalls, 0, "cancel must not fall through to serial stream");
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"));
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"), false);
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"));
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"), false);
 
   // Late READ callbacks after settle must not crash the process.
   for (const release of pendingReadCallbacks.splice(0)) {
@@ -8613,7 +8613,7 @@ test("cancel during stalled shared verification READ settles without sftp.end()"
   // Codex P2 on cba714f3: after ranged READs finish, verifyFastDownloadSamples still
   // awaits bare sftp.read outside forceSettleOnError. Shared cancel cannot
   // sftp.end(), so a hung verification READ would hold the transfer and lease.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-verify-stall-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-verify-stall-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8656,7 +8656,7 @@ test("cancel during stalled shared verification READ settles without sftp.end()"
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8703,8 +8703,8 @@ test("cancel during stalled shared verification READ settles without sftp.end()"
   assert.match(result.error || "", /cancel/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended during verification cancel");
   assert.equal(createReadStreamCalls, 0, "cancel must not fall through to serial stream");
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"));
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"), false);
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"));
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"), false);
 
   for (const release of pendingVerifyCallbacks.splice(0)) {
     try { release(); } catch { /* ignore */ }
@@ -8716,7 +8716,7 @@ test("cancel during responsive last verification sample reports cancelled", asyn
   // Codex P2 on 74ae5e0a: cancel during the last sample can let the READ win the
   // race before the 2s force-settle fires. Without a post-race cancelled check,
   // verification returns successfully and sendComplete() reports done.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-verify-race-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-verify-race-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8769,7 +8769,7 @@ test("cancel during responsive last verification sample reports cancelled", asyn
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8817,16 +8817,16 @@ test("cancel during responsive last verification sample reports cancelled", asyn
 
   assert.match(result.error || "", /cancel/i);
   assert.equal(endCalls, 0, "shared sudo channel must not be ended");
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"));
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"), false);
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"));
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"), false);
 });
 
 test("shared verification channel error between samples fails without hanging", async (t) => {
   // Codex P2 on 14783168: channel error between sample races (after one sample
   // resolves, before the next rejectPending is installed) was dropped; the next
   // readSftpRange could hang forever on a dead shared channel.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-verify-gap-error-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-verify-gap-error-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8881,7 +8881,7 @@ test("shared verification channel error between samples fails without hanging", 
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({
@@ -8925,16 +8925,16 @@ test("shared verification channel error between samples fails without hanging", 
   assert.equal(endCalls, 0, "shared sudo channel must not be ended on verification error");
   assert.ok(
     sender.sent.some((entry) => (
-      entry.channel === "netcatty:transfer:complete"
-      || entry.channel === "netcatty:transfer:error"
-      || entry.channel === "netcatty:transfer:cancelled"
+      entry.channel === "intelligent-terminal:transfer:complete"
+      || entry.channel === "intelligent-terminal:transfer:error"
+      || entry.channel === "intelligent-terminal:transfer:cancelled"
     )),
     "expected a terminal transfer event after channel error between samples",
   );
 });
 
 test("shared upload errors wait for all in-flight WRITEs before returning", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-shared-error-drain-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-shared-error-drain-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -8971,7 +8971,7 @@ test("shared upload errors wait for all in-flight WRITEs before returning", asyn
   });
 
   const client = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: sharedSftp,
     stat() {
       return Promise.resolve({ size: 0 });
@@ -9010,7 +9010,7 @@ test("shared upload errors wait for all in-flight WRITEs before returning", asyn
 });
 
 test("sudo SFTP sessions without open/write fail closed (no serial WriteStream)", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sudo-fail-closed-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sudo-fail-closed-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9029,7 +9029,7 @@ test("sudo SFTP sessions without open/write fail closed (no serial WriteStream)"
 
   const client = {
     // Isolated channel skipped; shared sftp has only createWriteStream.
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: streamOnlySftp,
     stat() {
       return Promise.resolve({ size: 0 });
@@ -9060,11 +9060,11 @@ test("sudo SFTP sessions without open/write fail closed (no serial WriteStream)"
 
   assert.match(result.error || "", /pipelined upload failed|open\/write missing/i);
   assert.equal(createWriteStreamCalls, 0);
-  assert.ok(sender.sent.some((entry) => entry.channel === "netcatty:transfer:error"));
+  assert.ok(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:error"));
 });
 
 test("resumable SFTP downloads preserve a 2MB request window on high-latency paths", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9130,7 +9130,7 @@ test("resumable SFTP downloads preserve a 2MB request window on high-latency pat
 });
 
 test("fast resumable downloads pause only at a complete checkpoint", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-fast-pause-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-fast-pause-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9223,7 +9223,7 @@ test("fast resumable downloads pause only at a complete checkpoint", async (t) =
 test("fast resumable downloads fall back from the highest contiguous checkpoint", async (t) => {
   // Isolated concurrent ranges fail mid-file; concurrent-shared resumes from the
   // highest contiguous checkpoint (no serial createReadStream fallback).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-contiguous-fallback-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-contiguous-fallback-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9317,7 +9317,7 @@ test("fast resumable downloads fall back from the highest contiguous checkpoint"
 });
 
 test("resumable download fallback rejects a remote source changed during concurrent-shared", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-download-fallback-change-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-download-fallback-change-"));
   const transferId = "download-fallback-change";
   const targetPath = path.join(tempDir, "download.bin");
   const stagedPath = tempDirBridge.getTransferTempFilePath(transferId, path.basename(targetPath));
@@ -9393,7 +9393,7 @@ test("resumable download fallback rejects a remote source changed during concurr
 });
 
 test("range-failure fallback truncates sparse local tail before concurrent-shared", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-sparse-tail-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-sparse-tail-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9572,7 +9572,7 @@ test("S2S upload-phase concurrent failure does not truncate the complete local t
 });
 
 test("cancelled fast resumable downloads release their isolated channel", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-cancel-release-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-cancel-release-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9675,7 +9675,7 @@ test("cancelled fast resumable downloads release their isolated channel", async 
 test("SFTP downloads fall back to concurrent shared READ after fastGet fails", async (t) => {
   // Non-resumable fastGet failure must not crawl via serial createReadStream;
   // the next pipelined strategy is concurrent-shared READ on the browse channel.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-fallback-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-fallback-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9755,7 +9755,7 @@ test("SFTP downloads serialize concurrent files on the session fast-path slot", 
   // FAST_DOWNLOAD_CHANNELS_PER_SESSION caps concurrent 64-READ fanout to one
   // file per session. A second download waits for the slot (pipelined path)
   // instead of crawling via serial createReadStream (#2719 / #1507).
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-budget-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-budget-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9861,7 +9861,7 @@ test("SFTP downloads serialize concurrent files on the session fast-path slot", 
 });
 
 test("idle fast-download channels are discarded when a delayed error arrives", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-idle-error-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-idle-error-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9916,7 +9916,7 @@ test("idle fast-download channels are discarded when a delayed error arrives", a
 });
 
 test("SFTP downloads cancelled while opening do not block the session", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-open-cancel-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-open-cancel-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -9991,7 +9991,7 @@ test("SFTP downloads cancelled while opening do not block the session", async (t
 
 test("shared concurrent downloads fail closed when open/read are missing (no createReadStream)", async (t) => {
   // Code-level lock: bulk download must not reintroduce serial createReadStream.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-no-stream-body-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-no-stream-body-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -10031,7 +10031,7 @@ test("stream local-copy pause survives write-stream drain without auto-resuming 
   // on destination 'drain'. SFTP upload no longer uses serial WriteStream; cover
   // unpipe on local→local copies (same pauseTransfer path). Mock write stream
   // still persists bytes so pause checkpoint stat succeeds.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-pipe-pause-local-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-pipe-pause-local-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -10128,7 +10128,7 @@ test("stream local-copy pause survives write-stream drain without auto-resuming 
 });
 
 test("repeated resume does not double-pipe the same stream pair", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-double-resume-local-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-double-resume-local-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -10232,7 +10232,7 @@ test("repeated resume does not double-pipe the same stream pair", async (t) => {
 });
 
 test("resumable downloads never promote a partial staged file", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-partial-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-partial-test-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -10278,7 +10278,7 @@ test("resumable downloads never promote a partial staged file", async (t) => {
   const result = await running;
   assert.match(result.error || "", /full source|size mismatch|pipelined download failed/i);
   assert.equal(await fs.promises.readFile(targetPath, "utf8"), "original");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("old-style transfers explicitly reject pause", async () => {
@@ -10322,7 +10322,7 @@ test("server-to-server upload resume uses its own checkpoint instead of overall 
   });
   const sourceClient = { sftp: createFastSftp({}), stat: async () => ({ size: payload.length }) };
   const targetClient = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: targetSftp,
     stat: async () => ({ size: remote.length }),
     rename: async () => { promoted = true; },
@@ -10384,7 +10384,7 @@ test("server-to-server staged upload does not promote after AbortSignal-only can
   });
   const sourceClient = { sftp: createFastSftp({}), stat: async () => ({ size: payload.length }) };
   const targetClient = {
-    __netcattySudoMode: true,
+    __intelligentTerminalSudoMode: true,
     sftp: targetSftp,
     stat: async () => ({ size: remote.length }),
     rename: async () => { promoted = true; },
@@ -10410,7 +10410,7 @@ test("server-to-server staged upload does not promote after AbortSignal-only can
 
   assert.match(result.error || "", /cancel/i);
   assert.equal(promoted, false);
-  assert.ok(removed.some((remotePath) => remotePath.includes(".netcatty-")));
+  assert.ok(removed.some((remotePath) => remotePath.includes(".intelligent-terminal-")));
 });
 
 test("server-to-server SCP fallback uses the followed symlink content size", async (t) => {
@@ -10454,7 +10454,7 @@ test("server-to-server SCP fallback uses the followed symlink content size", asy
     },
     async rename(from, to) {
       if (!remoteFiles.has(from)) throw missing();
-      if (from.includes(".netcatty-upload-") && to === targetPath) {
+      if (from.includes(".intelligent-terminal-upload-") && to === targetPath) {
         markFinalRenameStarted();
         await new Promise((resolve) => { releaseFinalRename = resolve; });
       }
@@ -10467,12 +10467,12 @@ test("server-to-server SCP fallback uses the followed symlink content size", asy
     async chmod() {},
   };
   const sourceClient = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: sourceBackend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: sourceBackend,
   };
   const targetClient = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: targetBackend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: targetBackend,
   };
   transferBridge.init({
     sftpClients: new Map([["source-scp", sourceClient], ["target-scp", targetClient]]),
@@ -10497,12 +10497,12 @@ test("server-to-server SCP fallback uses the followed symlink content size", asy
 
   assert.equal(result.error, undefined, result.error);
   assert.deepEqual(remoteFiles.get(targetPath), payload);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-upload-")), false);
-  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".netcatty-backup-")), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:cancelled"), false);
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), true);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-upload-")), false);
+  assert.equal([...remoteFiles.keys()].some((key) => key.includes(".intelligent-terminal-backup-")), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:cancelled"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), true);
   const progress = sender.sent
-    .filter((entry) => entry.channel === "netcatty:transfer:progress")
+    .filter((entry) => entry.channel === "intelligent-terminal:transfer:progress")
     .map((entry) => entry.payload);
   for (let index = 1; index < progress.length; index += 1) {
     assert.ok(
@@ -10621,7 +10621,7 @@ test("server-to-server concurrent failure does not complete via serial stream", 
 test("upload recovery without a full source identity restarts from zero", async (t) => {
   // Simulates force-quit mid-upload: UI progress saved a high checkpoint, but
   // only a shorter prefix made it into the remote staged .part file.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-crash-resume-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-crash-resume-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -10669,7 +10669,7 @@ test("upload recovery without a full source identity restarts from zero", async 
     },
   });
   const client = {
-    __netcattySudoMode: true, // shared concurrent path only
+    __intelligentTerminalSudoMode: true, // shared concurrent path only
     sftp: concurrentSftp,
     // First stats clamp checkpoint from claimed 8 down to durable remote size 4.
     stat: async () => ({ size: remote.length }),
@@ -10699,7 +10699,7 @@ test("upload recovery without a full source identity restarts from zero", async 
 });
 
 test("local resume after hard quit clamps checkpoint to durable staged file size", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-local-crash-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-local-crash-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const transferId = `local-crash-${crypto.randomUUID()}`;
   const sourcePath = path.join(tempDir, "source.bin");
@@ -10727,7 +10727,7 @@ test("local resume after hard quit clamps checkpoint to durable staged file size
 });
 
 test("resume rejects a same-size temporary prefix that does not match the source", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-prefix-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-prefix-test-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const transferId = `prefix-${crypto.randomUUID()}`;
   const sourcePath = path.join(tempDir, "source.bin");
@@ -10755,7 +10755,7 @@ test("resume rejects a same-size temporary prefix that does not match the source
 });
 
 test("bridge admission applies one global concurrency limit across callers", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-admission-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-admission-test-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const pendingByPath = new Map();
   const payloads = {
@@ -10829,7 +10829,7 @@ test("bridge admission applies one global concurrency limit across callers", asy
 });
 
 test("bridge admission gives different remote sessions independent concurrency", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-per-session-test-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-per-session-test-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const makeClient = (label) => {
     const pending = [];
@@ -10889,7 +10889,7 @@ test("bridge admission gives different remote sessions independent concurrency",
 });
 
 test("clearPendingCancel allows intentional same-id start after a pre-start cancel", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-clear-pending-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-clear-pending-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const { sftp } = createPipelinedDownloadSftp(Buffer.from("a"));
   transferBridge.init({ sftpClients: new Map([["source", { sftp, stat: async () => ({ size: 1 }) }]]) });
@@ -10911,7 +10911,7 @@ test("clearPendingCancel allows intentional same-id start after a pre-start canc
 });
 
 test("cancel before skipAdmission start rejects the transfer without writing", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-pending-cancel-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-pending-cancel-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   let openCalls = 0;
   const { sftp } = createPipelinedDownloadSftp(Buffer.from("a"), {
@@ -10954,7 +10954,7 @@ test("pre-start cancel latches stay hard bounded when cancelled work never start
 });
 
 test("pausing a queued admission job preserves the payload checkpoint", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-queued-checkpoint-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-queued-checkpoint-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const pendingByPath = new Map();
   const payloads = { "/first": Buffer.from("a"), "/second": Buffer.from("b") };
@@ -11014,7 +11014,7 @@ test("pausing a queued admission job preserves the payload checkpoint", async (t
 });
 
 test("queued admission jobs can be paused, resumed, prioritized, and cancelled before opening a stream", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-transfer-queued-controls-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-transfer-queued-controls-"));
   t.after(async () => { await fs.promises.rm(tempDir, { recursive: true, force: true }); });
   const pendingByPath = new Map();
   let secondOpenCalls = 0;
@@ -11198,7 +11198,7 @@ test("a directory pool lease survives terminal close between child files", async
 });
 
 test("directory child lifecycle events preserve their parent id", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-child-event-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-child-event-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
   const sourcePath = path.join(tempDir, "child.txt");
   const targetPath = path.join(tempDir, "copied.txt");
@@ -11219,7 +11219,7 @@ test("directory child lifecycle events preserve their parent id", async (t) => {
   });
 
   assert.equal(result.error, undefined);
-  const started = sender.sent.find((entry) => entry.channel === "netcatty:transfer:started");
+  const started = sender.sent.find((entry) => entry.channel === "intelligent-terminal:transfer:started");
   assert.equal(started?.payload?.parentTaskId, "folder-root-event");
 });
 
@@ -11508,7 +11508,7 @@ test("same-host file cp cancellation releases the shared session lease", async (
 });
 
 test("local promotion restores concurrent replacement moved into the backup", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-promo-backup-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-promo-backup-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -11557,7 +11557,7 @@ test("local promotion restores concurrent replacement moved into the backup", as
 });
 
 test("local promotion does not restore mismatched backup over a recreated target", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-promo-mismatch-recreate-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-promo-mismatch-recreate-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -11607,7 +11607,7 @@ test("local promotion does not restore mismatched backup over a recreated target
 });
 
 test("local promotion does not clobber a target recreated after backup", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-promo-recreate-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-promo-recreate-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -11662,7 +11662,7 @@ test("local promotion does not clobber a target recreated after backup", async (
 });
 
 test("local promotion rollback does not clobber a concurrent post-publish target", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-promo-postpub-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-promo-postpub-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -11713,7 +11713,7 @@ test("local promotion rollback does not clobber a concurrent post-publish target
 });
 
 test("local promotion succeeds when backup still matches validated identity", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-promo-ok-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-promo-ok-"));
   t.after(async () => {
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
@@ -11749,7 +11749,7 @@ test("local promotion succeeds when backup still matches validated identity", as
 });
 
 test("preserveTransferredDestinationMtime stamps local targets from sourceSoftIdentity", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-preserve-mtime-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-preserve-mtime-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const targetPath = path.join(tempDir, "copied.bin");
@@ -11798,7 +11798,7 @@ test("preserveTransferredDestinationMtime times out hanging remote setStat", asy
 });
 
 test("local-to-local transfer preserves source mtime on the destination", async (t) => {
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-local-mtime-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-local-mtime-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const sourcePath = path.join(tempDir, "source.bin");
@@ -11852,7 +11852,7 @@ test("waitForPendingWriteOpenPathGate timeout fails closed without clearing pois
 test("in-place isolated OPEN channel error fails closed without waiting on shared fallback", async (t) => {
   // Codex P1 on 3d4cecfa: keeping in-place poison without force-release must not
   // fall through into concurrent-shared, which waits forever on the prior gate.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-inplace-open-terminal-poison-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-inplace-open-terminal-poison-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(TRANSFER_CHUNK_SIZE, 73);
@@ -11968,13 +11968,13 @@ test("in-place isolated OPEN channel error fails closed without waiting on share
   assert.ok(result.error, "expected fail-closed transfer");
   assert.match(result.error, /isolated channel died|pipelined upload failed/i);
   assert.equal(sharedOpenCalls, 0, "concurrent-shared must not wait on poisoned in-place gate");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
 });
 
 test("in-place isolated OPEN keeps path gate until late callback after channel error", async (t) => {
   // Codex P1 on e2cc8241: force-releasing an in-place truncating OPEN lets
   // fastPut complete, then a late OPEN truncates the reported-success file.
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-inplace-open-no-force-release-"));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-inplace-open-no-force-release-"));
   t.after(async () => fs.promises.rm(tempDir, { recursive: true, force: true }));
 
   const payload = Buffer.alloc(TRANSFER_CHUNK_SIZE, 71);
@@ -12110,6 +12110,6 @@ test("in-place isolated OPEN keeps path gate until late callback after channel e
   ]);
 
   assert.ok(result.error, "expected transfer to fail closed rather than report success after late truncate");
-  assert.equal(sender.sent.some((entry) => entry.channel === "netcatty:transfer:complete"), false);
+  assert.equal(sender.sent.some((entry) => entry.channel === "intelligent-terminal:transfer:complete"), false);
   assert.ok(eventLog.includes(`late-open-truncate:${targetPath}`) || eventLog.includes("close"));
 });

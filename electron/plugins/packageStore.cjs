@@ -28,7 +28,7 @@ const REMOVAL_METADATA_FILE = "remove.json";
 const REMOVED_PLUGIN_DIRECTORY = "plugin";
 
 async function loadPluginCli() {
-  return import("@netcatty/plugin-cli");
+  return import("@intelligent-terminal/plugin-cli");
 }
 
 async function syncDirectory(directory) {
@@ -138,7 +138,7 @@ class PackageStore {
   constructor(options) {
     this.paths = options.paths;
     this.database = options.database;
-    this.netcattyVersion = options.netcattyVersion;
+    this.intelligentTerminalVersion = options.intelligentTerminalVersion;
     this.apiVersion = options.apiVersion;
     this.supportedFeatures = [...(options.supportedFeatures ?? [])];
     this.logger = options.logger ?? console;
@@ -176,7 +176,7 @@ class PackageStore {
       await syncDirectoryTree(extractedDirectory);
       const manifest = validation.manifest;
       const compatibility = pluginCli.checkPluginCompatibility(manifest, {
-        netcattyVersion: this.netcattyVersion,
+        intelligentTerminalVersion: this.intelligentTerminalVersion,
         apiVersion: this.apiVersion,
         features: this.supportedFeatures,
       });

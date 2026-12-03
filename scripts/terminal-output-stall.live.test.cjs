@@ -23,10 +23,10 @@ const DEFAULT_STRESS_MS = 12_000;
 const MIN_EXPECTED_BYTES = 8 * 1024 * 1024;
 
 const parseTargets = () => {
-  if (!process.env.NETCATTY_TERMINAL_STRESS_TARGETS) return [];
-  const parsed = JSON.parse(process.env.NETCATTY_TERMINAL_STRESS_TARGETS);
+  if (!process.env.INTELLIGENT_TERMINAL_TERMINAL_STRESS_TARGETS) return [];
+  const parsed = JSON.parse(process.env.INTELLIGENT_TERMINAL_TERMINAL_STRESS_TARGETS);
   if (!Array.isArray(parsed)) {
-    throw new TypeError("NETCATTY_TERMINAL_STRESS_TARGETS must be a JSON array");
+    throw new TypeError("INTELLIGENT_TERMINAL_TERMINAL_STRESS_TARGETS must be a JSON array");
   }
   return parsed;
 };
@@ -95,7 +95,7 @@ try:
         frame += 1
         time.sleep(0.12)
 finally:
-    sys.stdout.write("\x1b[?2026l\x1b[?1049l\r\nNETCATTY_STRESS_DONE frames=%d\r\n" % frame)
+    sys.stdout.write("\x1b[?2026l\x1b[?1049l\r\nINTELLIGENT_TERMINAL_STRESS_DONE frames=%d\r\n" % frame)
     sys.stdout.flush()
 `;
 
@@ -292,7 +292,7 @@ const runRemoteStress = async (target) => {
       pipelinePending: hasPendingTerminalWrites(term),
       exitCode: closed.code,
       signal: closed.signal,
-      markerSeen: terminalText.includes("NETCATTY_STRESS_DONE"),
+      markerSeen: terminalText.includes("INTELLIGENT_TERMINAL_STRESS_DONE"),
     };
 
     assert.equal(stderr, "", `remote stderr: ${stderr}`);
@@ -317,13 +317,13 @@ const runRemoteStress = async (target) => {
 
 const targets = parseTargets();
 
-test("live SSH TUI output does not strand the Netcatty terminal pipeline", {
-  skip: targets.length === 0 ? "set NETCATTY_TERMINAL_STRESS_TARGETS" : false,
+test("live SSH TUI output does not strand the Intelligent Terminal terminal pipeline", {
+  skip: targets.length === 0 ? "set INTELLIGENT_TERMINAL_TERMINAL_STRESS_TARGETS" : false,
   timeout: Math.max(60_000, targets.length * 35_000),
 }, async () => {
   const results = [];
   for (const target of targets) {
     results.push(await runRemoteStress(target));
   }
-  console.log(`NETCATTY_STRESS_RESULTS=${JSON.stringify(results)}`);
+  console.log(`INTELLIGENT_TERMINAL_STRESS_RESULTS=${JSON.stringify(results)}`);
 });

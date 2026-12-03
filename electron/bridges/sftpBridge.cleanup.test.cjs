@@ -306,7 +306,7 @@ test("openSftpForSession honors session.sftpFileProtocol when payload omits file
   assert.equal(opened.ok, true);
   assert.equal(opened.fileProtocol, "sftp");
   assert.equal(sftpCalls, 1);
-  assert.equal(sftpClients.get(opened.sftpId)?.__netcattyFileProtocol, "sftp");
+  assert.equal(sftpClients.get(opened.sftpId)?.__intelligentTerminalFileProtocol, "sftp");
   await bridge.closeSftp(null, { sftpId: opened.sftpId });
 });
 
@@ -389,8 +389,8 @@ test("openSftpForSession falls back to standard SFTP when sudo sftp-server exits
   assert.equal(sudoCalls, 1);
   assert.equal(sftpCalls, 1);
   const client = sftpClients.get(opened.sftpId);
-  assert.equal(client?.__netcattyFileProtocol, "sftp");
-  assert.equal(client?.__netcattySudoMode, false);
+  assert.equal(client?.__intelligentTerminalFileProtocol, "sftp");
+  assert.equal(client?.__intelligentTerminalSudoMode, false);
   assert.equal(client?.sftp, fakeSftp);
   await bridge.closeSftp(null, { sftpId: opened.sftpId });
 });
@@ -464,7 +464,7 @@ test("openSftpForSession keeps sudo mode when connectSudoSftp succeeds", async (
   assert.equal(opened.ok, true);
   assert.equal(sftpCalls, 0);
   const client = sftpClients.get(opened.sftpId);
-  assert.equal(client?.__netcattySudoMode, true);
+  assert.equal(client?.__intelligentTerminalSudoMode, true);
   assert.equal(client?.sftp, sudoWrapper);
   assert.equal(closeBound, true);
   await bridge.closeSftp(null, { sftpId: opened.sftpId });

@@ -38,7 +38,7 @@ describe("SCP-mode session ops via fileOps entry points (AI/UI shared path)", ()
   let tmpDir;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-scp-session-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-scp-session-"));
     sftpClients = new Map();
     commands = [];
 
@@ -102,8 +102,8 @@ describe("SCP-mode session ops via fileOps entry points (AI/UI shared path)", ()
     const client = {
       client: { exec: () => {} },
       sftp: null,
-      __netcattyFileProtocol: "scp",
-      __netcattyScpBackend: backend,
+      __intelligentTerminalFileProtocol: "scp",
+      __intelligentTerminalScpBackend: backend,
       async end() {},
     };
     sftpClients.set("scp-session-1", client);

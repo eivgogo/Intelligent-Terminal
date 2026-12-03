@@ -26,7 +26,7 @@ type QuickSwitcherItemBase = {
   altCommand?: string;
   shortcut?: string;
   pluginId?: string;
-  icon?: NetcattyPluginIconReference;
+  icon?: IntelligentTerminalPluginIconReference;
 };
 
 type QuickSwitcherItem = QuickSwitcherItemBase & (
@@ -50,7 +50,7 @@ export function shouldUseQuickSwitcherPointerNavigation(
 }
 
 export function buildPluginPaletteItems(
-  plugins: NetcattyPluginContributionSnapshot['plugins'],
+  plugins: IntelligentTerminalPluginContributionSnapshot['plugins'],
   trimmedQuery: string,
 ): QuickSwitcherItem[] {
   return plugins.flatMap((plugin) => {
@@ -168,7 +168,7 @@ const QuickSwitcherInner: React.FC<QuickSwitcherProps> = ({
   const { t } = useI18n();
   const discoveredShells = useDiscoveredShells();
   const pluginContributions = usePluginContributions({
-    context: { 'netcatty.surface': 'commandPalette' },
+    context: { 'intelligent-terminal.surface': 'commandPalette' },
   });
   const quickSwitcherShells = useMemo(() => (
     buildQuickSwitcherShells(
@@ -233,11 +233,11 @@ const QuickSwitcherInner: React.FC<QuickSwitcherProps> = ({
       const target = e.target;
       if (!(target instanceof Node)) return;
       if (containerRef.current?.contains(target)) return;
-      // ContextMenuContent portals to #netcatty-context-menu-root; treat those
+      // ContextMenuContent portals to #intelligent-terminal-context-menu-root; treat those
       // clicks as inside so Connect / Edit host can run before unmount.
       if (
         target instanceof Element &&
-        target.closest("#netcatty-context-menu-root")
+        target.closest("#intelligent-terminal-context-menu-root")
       ) {
         return;
       }
@@ -436,13 +436,13 @@ const QuickSwitcherInner: React.FC<QuickSwitcherProps> = ({
           void pluginContributions.executeCommand(
             useAlternate && item.altCommand ? item.altCommand : item.commandId,
             undefined,
-            { 'netcatty.surface': 'commandPalette' },
+            { 'intelligent-terminal.surface': 'commandPalette' },
           ).catch(() => {});
           onClose();
         }
         break;
       case "plugin-view":
-        requestOpenPluginView({ viewId: item.id, context: { 'netcatty.surface': 'commandPalette' } });
+        requestOpenPluginView({ viewId: item.id, context: { 'intelligent-terminal.surface': 'commandPalette' } });
         onClose();
         break;
     }

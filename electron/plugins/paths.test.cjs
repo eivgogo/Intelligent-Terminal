@@ -12,7 +12,7 @@ const {
 } = require("./paths.cjs");
 
 test("plugin paths remain rooted under userData", () => {
-  const paths = createPluginPaths(path.resolve("/tmp/netcatty-user-data"));
+  const paths = createPluginPaths(path.resolve("/tmp/intelligent-terminal-user-data"));
   assert.equal(paths.database, path.join(paths.root, "plugins.sqlite"));
   assert.equal(
     resolveInstalledVersionDirectory(paths, "com.example.test", "1.0.0"),

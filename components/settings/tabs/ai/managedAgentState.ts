@@ -235,5 +235,6 @@ export function getInitialManagedAgentPaths(agents: ExternalAgentConfig[]) {
     codebuddy: getAutoManagedAgentStoredPath(agents, "codebuddy") ?? "",
     opencode: getAutoManagedAgentStoredPath(agents, "opencode") ?? "",
     grok: getAutoManagedAgentStoredPath(agents, "grok") ?? "",
+    pi: getAutoManagedAgentStoredPath(agents, "pi") ?? "",
   };
 }

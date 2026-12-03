@@ -87,7 +87,7 @@ test("buildModeRestores strips trailing slashes and dedupes duplicate basenames"
 });
 
 test("queued drag-drop upload keeps temp files until cancel", () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const tempPath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(tempPath, "payload");
 
@@ -111,7 +111,7 @@ test("queued drag-drop upload keeps temp files until cancel", () => {
 });
 
 test("queued drag-drop upload interrupts the remote command when cancelled before detect", () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const tempPath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(tempPath, "payload");
   const writes = [];
@@ -146,7 +146,7 @@ test("queued drag-drop upload interrupts the remote command when cancelled befor
 });
 
 test("queued drag-drop upload cleans temp files when rz never starts", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const tempPath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(tempPath, "payload");
   const writes = [];
@@ -199,7 +199,7 @@ test("queued drag-drop upload rejects a second pending upload", () => {
 });
 
 test("queued drag-drop upload cleans temp files when command write fails", () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const firstTempPath = path.join(tempDir, "first.txt");
   const secondTempPath = path.join(tempDir, "second.txt");
   fs.writeFileSync(firstTempPath, "first");
@@ -237,7 +237,7 @@ test("queued drag-drop upload cleans temp files when command write fails", () =>
 });
 
 test("handleUpload completes when the remote confirms after progress reaches 100 percent", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   const events = [];
@@ -273,14 +273,14 @@ test("handleUpload completes when the remote confirms after progress reaches 100
   assert.equal(endCalled, true);
   assert.equal(closed, true);
   assert.equal(
-    events.some((event) => event.channel === "netcatty:zmodem:progress" && event.data.finalizing === true),
+    events.some((event) => event.channel === "intelligent-terminal:zmodem:progress" && event.data.finalizing === true),
     true,
   );
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
 test("handleUpload does not read the next chunk until transport backpressure clears", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-drain-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-drain-"));
   const filePath = path.join(tempDir, "large-upload.bin");
   fs.writeFileSync(filePath, Buffer.alloc(UPLOAD_CHUNK_SIZE + 1, 0x5a));
   const sentChunkSizes = [];
@@ -308,7 +308,7 @@ test("handleUpload does not read the next chunk until transport backpressure cle
     getWebContents: () => ({
       isDestroyed: () => false,
       send(channel, data) {
-        if (channel === "netcatty:zmodem:progress") progress.push(data);
+        if (channel === "intelligent-terminal:zmodem:progress") progress.push(data);
       },
     }),
     takeDragDropUpload: () => ({
@@ -335,7 +335,7 @@ test("handleUpload does not read the next chunk until transport backpressure cle
 });
 
 test("handleUpload progress follows a display rebind during transfer", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-rebind-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-rebind-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   const events = [];
@@ -370,7 +370,7 @@ test("handleUpload progress follows a display rebind during transfer", async () 
   });
 
   const progressTargets = events
-    .filter((event) => event.channel === "netcatty:zmodem:progress")
+    .filter((event) => event.channel === "intelligent-terminal:zmodem:progress")
     .map((event) => event.target);
   assert.equal(progressTargets[0], "home");
   assert.deepEqual(progressTargets.slice(1), ["popup", "popup"]);
@@ -378,7 +378,7 @@ test("handleUpload progress follows a display rebind during transfer", async () 
 });
 
 test("handleUpload uses injected file picker when no drag-drop upload is queued", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "picker-upload.txt");
   fs.writeFileSync(filePath, "payload");
   let pickerCalled = false;
@@ -414,7 +414,7 @@ test("handleUpload uses injected file picker when no drag-drop upload is queued"
 });
 
 test("handleDownload uses injected directory picker before accepting remote files", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-download-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-download-"));
   let pickerCalled = false;
   const handlers = new Map();
   let startCalled = false;
@@ -447,7 +447,7 @@ test("handleDownload uses injected directory picker before accepting remote file
 });
 
 test("handleUpload times out when the remote never confirms after progress reaches 100 percent", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   let releaseEnd;
@@ -503,7 +503,7 @@ test("handleUpload times out when the remote never confirms after progress reach
 });
 
 test("handleUpload does not run timeout recovery when the remote rejects the final confirmation", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   const writes = [];
@@ -548,7 +548,7 @@ test("handleUpload does not run timeout recovery when the remote rejects the fin
 });
 
 test("handleUpload allows a longer final wait after upload backpressure", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   let closed = false;
@@ -588,7 +588,7 @@ test("handleUpload allows a longer final wait after upload backpressure", async 
 
 // Issue #2863: rz protect/skip must not look like a successful upload.
 test("handleUpload fails when the remote skips an offered file", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   let closed = false;
@@ -620,7 +620,7 @@ test("handleUpload fails when the remote skips an offered file", async () => {
 });
 
 test("drag-drop upload relies on rz overwrite without probing, prompting, or pre-deleting", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const filePath = path.join(tempDir, "upload.txt");
   fs.writeFileSync(filePath, "payload");
   let probed = false;
@@ -672,7 +672,7 @@ test("drag-drop upload relies on rz overwrite without probing, prompting, or pre
 });
 
 test("drag-drop offers duplicate remote names independently without pre-deleting", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const firstPath = path.join(tempDir, "first.txt");
   const secondPath = path.join(tempDir, "second.txt");
   fs.writeFileSync(firstPath, "first");
@@ -716,7 +716,7 @@ test("drag-drop offers duplicate remote names independently without pre-deleting
 });
 
 test("failed drag-drop offer does not delete any existing conflict targets", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const firstPath = path.join(tempDir, "a.txt");
   const secondPath = path.join(tempDir, "b.txt");
   fs.writeFileSync(firstPath, "a");
@@ -764,7 +764,7 @@ test("failed drag-drop offer does not delete any existing conflict targets", asy
 });
 
 test("handleUpload restores modes for accepted overwrites before partial ZSKIP failure", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const acceptedPath = path.join(tempDir, "a.sh");
   const skippedPath = path.join(tempDir, "b.txt");
   fs.writeFileSync(acceptedPath, "a");
@@ -814,7 +814,7 @@ test("handleUpload restores modes for accepted overwrites before partial ZSKIP f
 });
 
 test("mode restore tracks skipped offers by index for duplicate basenames", async () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-zmodem-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-zmodem-"));
   const firstDir = path.join(tempDir, "first");
   const secondDir = path.join(tempDir, "second");
   fs.mkdirSync(firstDir);
@@ -929,7 +929,7 @@ test("waitForWritableDrain rejects when the transport never drains", async () =>
 
   await assert.rejects(
     () => waitForWritableDrain(stream, { timeoutMs: 20 }),
-    (err) => err && err.code === "NETCATTY_ZMODEM_TIMEOUT",
+    (err) => err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT",
   );
   assert.equal((listeners.get("drain") || []).length, 0);
 });
@@ -989,7 +989,7 @@ test("waitForWritableDrain rejects when an SSH channel stops making progress", a
 
   await assert.rejects(
     () => waitForWritableDrain(stream, { timeoutMs: 20, progressIntervalMs: 5 }),
-    (err) => err && err.code === "NETCATTY_ZMODEM_TIMEOUT",
+    (err) => err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT",
   );
 });
 
@@ -1012,7 +1012,7 @@ test("waitForWritableDrain rejects when the transport closes before drain", asyn
   for (const cb of listeners.get("close") || []) cb();
   await assert.rejects(
     () => pending,
-    (err) => err && err.code === "NETCATTY_ZMODEM_TRANSPORT_CLOSED",
+    (err) => err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_TRANSPORT_CLOSED",
   );
   assert.equal((listeners.get("drain") || []).length, 0);
 });
@@ -1067,7 +1067,7 @@ test("waitForWritableDrain rejects promptly when the transfer AbortSignal aborts
   controller.abort();
   await assert.rejects(
     () => pending,
-    (err) => err && err.code === "NETCATTY_ZMODEM_CANCELLED",
+    (err) => err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_CANCELLED",
   );
   assert.equal((listeners.get("drain") || []).length, 0);
 });
@@ -1119,7 +1119,7 @@ test("createZmodemUploadDrainWaiter recovers remote rz on transport drain timeou
     },
     waitForTransportDrain: async () => {
       const err = new Error("Transport drain timeout");
-      err.code = "NETCATTY_ZMODEM_TIMEOUT";
+      err.code = "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT";
       throw err;
     },
     onUploadTimeout: () => {
@@ -1132,7 +1132,7 @@ test("createZmodemUploadDrainWaiter recovers remote rz on transport drain timeou
 
   await assert.rejects(
     () => waitForDrain(),
-    (err) => err && err.code === "NETCATTY_ZMODEM_TIMEOUT",
+    (err) => err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_TIMEOUT",
   );
 
   assert.equal(timeoutNotified, true);
@@ -1178,7 +1178,7 @@ test("createZmodemUploadDrainWaiter rejects on transfer cancel without timeout r
 
   await assert.rejects(
     () => pending,
-    (err) => err && err.code === "NETCATTY_ZMODEM_CANCELLED",
+    (err) => err && err.code === "INTELLIGENT_TERMINAL_ZMODEM_CANCELLED",
   );
   assert.equal(timeoutNotified, false);
   assert.equal(needsDrain, false);

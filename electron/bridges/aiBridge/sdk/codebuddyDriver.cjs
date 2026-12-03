@@ -6,17 +6,17 @@
  * - Spawns the user's system `codebuddy` binary (auto-discovered or via
  *   CODEBUDDY_CODE_PATH env var / pathToCodebuddyCode option).
  * - Bypasses the SDK's built-in permission system and routes all side effects
- *   through the injected netcatty MCP server (approval/scope/blocklist enforced
+ *   through the injected intelligent-terminal MCP server (approval/scope/blocklist enforced
  *   there).
  * - Translates SDK messages into the canonical renderer event protocol.
  * - Supports streaming text via includePartialMessages, multi-turn session
  *   resume, thinking mode config, and model listing.
  */
 const { mcpEnvPairsToObject } = require("./injectMcp.cjs");
-const { isLikelyNetcattyCliShellCommand } = require("./copilotDriver.cjs");
+const { isLikelyIntelligentTerminalCliShellCommand } = require("./copilotDriver.cjs");
 const { randomUUID } = require("node:crypto");
 
-// Built-in tools that need interactive UI netcatty doesn't provide — they would
+// Built-in tools that need interactive UI intelligent-terminal doesn't provide — they would
 // hang the turn waiting for a response, so they are blocked in BOTH modes.
 const UI_DISALLOWED_TOOLS = ["AskUserQuestion"];
 
@@ -62,12 +62,12 @@ function parseCodebuddyThinking(value) {
  */
 function buildCodebuddyThinkingEnv(thinking) {
   if (!thinking || typeof thinking !== "object") return {};
-  if (thinking.type === "adaptive") return { NETCATTY_CODEBUDDY_THINKING: "adaptive" };
+  if (thinking.type === "adaptive") return { INTELLIGENT_TERMINAL_CODEBUDDY_THINKING: "adaptive" };
   if (thinking.type === "enabled") {
     const budget = thinking.budgetTokens || 16000;
-    return { NETCATTY_CODEBUDDY_THINKING: budget === 16000 ? "enabled" : `enabled:${budget}` };
+    return { INTELLIGENT_TERMINAL_CODEBUDDY_THINKING: budget === 16000 ? "enabled" : `enabled:${budget}` };
   }
-  if (thinking.type === "disabled") return { NETCATTY_CODEBUDDY_THINKING: "disabled" };
+  if (thinking.type === "disabled") return { INTELLIGENT_TERMINAL_CODEBUDDY_THINKING: "disabled" };
   return {};
 }
 
@@ -121,7 +121,7 @@ async function createCodebuddySdkMcpServer(toolDefs) {
   const tools = (toolDefs || []).map((def) =>
     sdk.tool(def.name, def.description, def.inputSchema, def.handler),
   );
-  return sdk.createSdkMcpServer({ name: "netcatty-builtin", tools });
+  return sdk.createSdkMcpServer({ name: "intelligent-terminal-builtin", tools });
 }
 
 // ---------------------------------------------------------------------------
@@ -254,7 +254,7 @@ function buildCodebuddyQueryOptions({
   // CLI executable path (auto-discovery if omitted).
   if (pathToCodebuddyCode) options.pathToCodebuddyCode = pathToCodebuddyCode;
   // Thinking mode from env marker or explicit param.
-  const thinkingConfig = thinking || parseCodebuddyThinking(env?.NETCATTY_CODEBUDDY_THINKING);
+  const thinkingConfig = thinking || parseCodebuddyThinking(env?.INTELLIGENT_TERMINAL_CODEBUDDY_THINKING);
   if (thinkingConfig) {
     options.thinking = thinkingConfig;
   }
@@ -755,7 +755,7 @@ function isAllowedCodebuddySkillsBash(command, allowedCliCommandPrefix) {
   const prefix = String(allowedCliCommandPrefix || "").trim();
   if (!text || !prefix) return false;
   if (text !== prefix && !text.startsWith(`${prefix} `)) return false;
-  return isLikelyNetcattyCliShellCommand(text);
+  return isLikelyIntelligentTerminalCliShellCommand(text);
 }
 
 function buildCodebuddyHooks(
@@ -799,7 +799,7 @@ function buildCodebuddyHooks(
             decision: "block",
             reason:
               "Only Intelligent Terminal CLI commands are allowed in Skills mode. " +
-              "Use the netcatty-tool-cli command prefix provided by the host.",
+              "Use the intelligent-terminal-tool-cli command prefix provided by the host.",
           };
         }
         return { continue: true };

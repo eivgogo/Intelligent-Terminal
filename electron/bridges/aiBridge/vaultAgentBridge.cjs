@@ -7,7 +7,7 @@ const pendingVaultRequests = new Map();
 
 function createVaultAgentBridge({ getMainWindowFn, validateSender }) {
   function registerHandlers(ipcMain) {
-    ipcMain.handle("netcatty:ai:vault-agent:response", (event, { requestId, result }) => {
+    ipcMain.handle("intelligent-terminal:ai:vault-agent:response", (event, { requestId, result }) => {
       if (!validateSender(event)) {
         return { ok: false, error: "Unauthorized IPC sender" };
       }
@@ -47,7 +47,7 @@ function createVaultAgentBridge({ getMainWindowFn, validateSender }) {
 
       pendingVaultRequests.set(requestId, { resolve, timer });
       try {
-        mainWin.webContents.send("netcatty:ai:vault-agent:request", {
+        mainWin.webContents.send("intelligent-terminal:ai:vault-agent:request", {
           requestId,
           op,
           params,

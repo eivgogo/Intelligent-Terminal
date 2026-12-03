@@ -34,7 +34,7 @@ import { useAppThemeStyle } from './useAppThemeStyle';
 import { useMainWindowInputFocusRecovery } from '../state/useMainWindowInputFocusRecovery';
 import { useExternalMcpToggleState } from '../state/useExternalMcpToggleState';
 import { selectPluginThemeTokens } from '../state/pluginContributionEnvironment';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import { resolveEffectiveTerminalHost } from '../../domain/terminalHostResolution';
 import { pluginViewTabStore, usePluginViewTabs } from '../state/pluginViewTabStore';
 import { buildPluginSettingScopeCatalog } from '../state/usePluginSettingScopeCatalog';
@@ -66,7 +66,7 @@ const TextEditorTabFallback = ({ tabId }: { tabId: string }) => {
         zIndex: 20,
         left: hostTreeLayoutWidth,
       }}
-      className="netcatty-lazy-fade-in absolute top-0 right-0 bottom-0 min-h-0 flex flex-col bg-background"
+      className="intelligent-terminal-lazy-fade-in absolute top-0 right-0 bottom-0 min-h-0 flex flex-col bg-background"
       aria-hidden="true"
     />
   );
@@ -462,14 +462,14 @@ function AppViewInner({ domains }: AppViewProps) {
       sessions,
       deviceLabel: t('settings.plugins.thisDevice'),
     });
-    void netcattyBridge.get()?.setPluginScopeCatalog?.(catalog).catch(() => {});
+    void intelligentTerminalBridge.get()?.setPluginScopeCatalog?.(catalog).catch(() => {});
   }, [hosts, sessions, t, workspaces]);
 
   return (
     <SnippetExecutionProvider>
     <UnsavedChangesProvider>
       {() => (
-    <div className="flex flex-col h-screen text-foreground font-sans netcatty-shell" data-terminal-appearance-root onContextMenu={handleRootContextMenu}>
+    <div className="flex flex-col h-screen text-foreground font-sans intelligent-terminal-shell" data-terminal-appearance-root onContextMenu={handleRootContextMenu}>
       <TopTabs
         theme={resolvedTheme}
         themePreference={themePreference}
@@ -778,7 +778,7 @@ function AppViewInner({ domains }: AppViewProps) {
       </div>
 
       {/* Global "quick add / edit snippet" modal, triggered by the
-          netcatty:snippets:add and :edit window events (from ScriptsSidePanel
+          intelligent-terminal:snippets:add and :edit window events (from ScriptsSidePanel
           "+" button and right-click menu). Delete is handled by a sibling
           useEffect above — it does not need a dialog. */}
       <QuickAddSnippetDialog

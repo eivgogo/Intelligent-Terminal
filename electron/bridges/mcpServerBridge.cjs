@@ -1,7 +1,7 @@
 /**
  * MCP Server Bridge — TCP host in Electron main process
  *
- * Starts a local TCP server that the netcatty-mcp-server.cjs child process
+ * Starts a local TCP server that the intelligent-terminal-mcp-server.cjs child process
  * connects to. Handles JSON-RPC calls by dispatching to real terminal sessions.
  */
 "use strict";
@@ -21,7 +21,7 @@ const { EXTERNAL_MCP_CHAT_SESSION_ID } = require("../cli/externalMcpDiscoveryPat
 const sftpBridge = require("./sftpBridge.cjs");
 const portForwardingBridge = require("./portForwardingBridge.cjs");
 
-const DEBUG_MCP = process.env.NETCATTY_MCP_DEBUG === "1";
+const DEBUG_MCP = process.env.INTELLIGENT_TERMINAL_MCP_DEBUG === "1";
 
 /** Optional external-MCP activity / host-ready hooks (set by externalMcpController). */
 let externalMcpActivityHook = null;
@@ -53,8 +53,8 @@ const externalMcpSockets = new Set();
 function markExternalMcpSocket(socket) {
   if (!socket || socket.destroyed) return;
   externalMcpSockets.add(socket);
-  if (!socket.__netcattyExternalMcpCleanupBound) {
-    socket.__netcattyExternalMcpCleanupBound = true;
+  if (!socket.__intelligentTerminalExternalMcpCleanupBound) {
+    socket.__intelligentTerminalExternalMcpCleanupBound = true;
     const cleanup = () => {
       externalMcpSockets.delete(socket);
     };
@@ -161,7 +161,7 @@ function setMainWindowGetter(fn) {
  */
 // External SDK agents (for example Codex) may give up on MCP tool calls after
 // about 120 seconds; see openai/codex#6127 ("timed out awaiting tools/call
-// after 120s"). Keep the Netcatty-side approval window below that with a small
+// after 120s"). Keep the Intelligent Terminal-side approval window below that with a small
 // buffer so a stale approval cannot still be accepted after the agent has
 // already timed out and abandoned the call.
 const { MCP_APPROVAL_TIMEOUT_MS } = require("../shared/approvalConstants.cjs");
@@ -215,7 +215,7 @@ function requestApprovalFromRenderer(toolName, args, chatSessionId) {
       pendingApprovals.delete(approvalId);
       resolve(false);
       // Notify renderer(s) to remove the stale approval card
-      broadcastApprovalEvent('netcatty:ai:mcp:approval-cleared', { approvalIds: [approvalId] });
+      broadcastApprovalEvent('intelligent-terminal:ai:mcp:approval-cleared', { approvalIds: [approvalId] });
     };
 
     const clearTimer = () => {
@@ -250,7 +250,7 @@ function requestApprovalFromRenderer(toolName, args, chatSessionId) {
       idleCancelled: false,
       chatSessionId: chatSessionId || null,
     });
-    broadcastApprovalEvent('netcatty:ai:mcp:approval-request', {
+    broadcastApprovalEvent('intelligent-terminal:ai:mcp:approval-request', {
       approvalId,
       toolName,
       args,
@@ -286,7 +286,7 @@ function cancelApprovalTimeoutFromRenderer(approvalId) {
 
 function notifyRendererApprovalCleared(approvalIds) {
   if (!Array.isArray(approvalIds) || approvalIds.length === 0) return;
-  broadcastApprovalEvent("netcatty:ai:mcp:approval-cleared", { approvalIds });
+  broadcastApprovalEvent("intelligent-terminal:ai:mcp:approval-cleared", { approvalIds });
 }
 
 /**
@@ -408,7 +408,7 @@ function init(deps) {
 async function listActivePortForwards() {
   if (terminalWorkerManager?.request) {
     const tunnels = await terminalWorkerManager.request(
-      "netcatty:portforward:list",
+      "intelligent-terminal:portforward:list",
       {},
       {},
     );
@@ -484,7 +484,7 @@ function shutdownHost({ preserveScopedMetadata = false } = {}) {
 function echoCommandToSession(session, sessionId, command) {
   if (!electronModule || !session?.webContentsId || !command) return;
   const contents = electronModule.webContents?.fromId?.(session.webContentsId);
-  safeSend(contents, "netcatty:data", {
+  safeSend(contents, "intelligent-terminal:data", {
     sessionId,
     data: formatSyntheticEcho(command),
     syntheticEcho: true,
@@ -1600,7 +1600,7 @@ async function handleWorkerTerminalExec(params = {}) {
   }
 
   try {
-    return await terminalWorkerManager.request("netcatty:ai:exec", {
+    return await terminalWorkerManager.request("intelligent-terminal:ai:exec", {
       sessionId,
       command,
       chatSessionId,
@@ -1647,7 +1647,7 @@ async function handleWorkerJobStart(params = {}) {
   pendingForSession.add(pendingStart);
 
   try {
-    const result = await terminalWorkerManager.request("netcatty:ai:jobStart", {
+    const result = await terminalWorkerManager.request("intelligent-terminal:ai:jobStart", {
       sessionId,
       command,
       chatSessionId,
@@ -1656,7 +1656,7 @@ async function handleWorkerJobStart(params = {}) {
     }, {});
     if (result?.ok && result.jobId) {
       if (pendingStart.cancelled || closingTerminalSessions.has(sessionId)) {
-        await waitForWorkerCleanup(terminalWorkerManager.request("netcatty:ai:jobStop", {
+        await waitForWorkerCleanup(terminalWorkerManager.request("intelligent-terminal:ai:jobStop", {
           jobId: result.jobId,
           sessionId,
           chatSessionId,
@@ -1697,7 +1697,7 @@ async function handleWorkerJobPoll(params = {}) {
     const scopeErr = validateSessionScope(job.sessionId, chatSessionId || null, scopedSessionIds);
     if (scopeErr) return { ok: false, error: scopeErr };
   }
-  const result = await terminalWorkerManager.request("netcatty:ai:jobPoll", params, {});
+  const result = await terminalWorkerManager.request("intelligent-terminal:ai:jobPoll", params, {});
   if (result?.completed) {
     workerBackgroundJobs.delete(jobId);
   }
@@ -1714,7 +1714,7 @@ async function handleWorkerJobStop(params = {}) {
   if (Array.isArray(scopedSessionIds) && job.sessionId && !scopedSessionIds.includes(job.sessionId)) {
     return { ok: false, error: `Session "${job.sessionId}" is not in the current scope.` };
   }
-  const result = await terminalWorkerManager.request("netcatty:ai:jobStop", params, {});
+  const result = await terminalWorkerManager.request("intelligent-terminal:ai:jobStop", params, {});
   if (result?.completed) {
     workerBackgroundJobs.delete(jobId);
   }
@@ -1727,7 +1727,7 @@ async function hasActiveWorkerJobForTerminalSession(sessionId) {
   for (const [jobId, job] of matchingJobs) {
     if (!terminalWorkerManager?.request) return true;
     try {
-      const result = await terminalWorkerManager.request("netcatty:ai:jobPoll", {
+      const result = await terminalWorkerManager.request("intelligent-terminal:ai:jobPoll", {
         jobId,
         sessionId,
         chatSessionId: job.chatSessionId || null,
@@ -1759,7 +1759,7 @@ function cancelWorkerBackgroundJobsForSession(chatSessionId) {
     }
   }
   try {
-    terminalWorkerManager?.send?.("netcatty:ai:exec:cancel", { chatSessionId }, {});
+    terminalWorkerManager?.send?.("intelligent-terminal:ai:exec:cancel", { chatSessionId }, {});
   } catch {
     // Worker may already be gone while cancelling a torn-down chat/session.
   }
@@ -1787,7 +1787,7 @@ async function cancelWorkerBackgroundJobsForTerminalSession(sessionId) {
     if (job.sessionId !== sessionId) continue;
     matchingJobs.push(jobId);
     if (terminalWorkerManager?.request) {
-      pending.push(waitForWorkerCleanup(terminalWorkerManager.request("netcatty:ai:jobStop", {
+      pending.push(waitForWorkerCleanup(terminalWorkerManager.request("intelligent-terminal:ai:jobStop", {
         jobId,
         sessionId,
         chatSessionId: job.chatSessionId || null,
@@ -1831,7 +1831,7 @@ function getBuiltinRpcHandlerRegistry() {
 async function dispatch(method, params) {
   debugLog("dispatch", { method, params, permissionMode });
 
-  if (!method.startsWith("netcatty/")) {
+  if (!method.startsWith("intelligent-terminal/")) {
     const capabilityResult = await dispatchCapabilityRpc(method, params || {});
     if (capabilityResult !== UNROUTED) {
       return capabilityResult;
@@ -1860,7 +1860,7 @@ async function dispatch(method, params) {
   // Validate session scope *first* so out-of-scope callers cannot infer the
   // existence or activity of foreign sessions through busy-state error
   // messages, and so requests fail fast without blocking the write lock.
-  if (method !== "netcatty/getContext" && params?.sessionId) {
+  if (method !== "intelligent-terminal/getContext" && params?.sessionId) {
     const scopeErr = validateSessionScope(params.sessionId, params?.chatSessionId, params?.scopedSessionIds);
     if (scopeErr) return { ok: false, error: scopeErr };
   }
@@ -1903,7 +1903,7 @@ async function dispatch(method, params) {
 
   try {
     // Confirm mode: request user approval for write operations.
-    // netcatty/jobStop bypasses approval — it's a stop/cancel action that
+    // intelligent-terminal/jobStop bypasses approval — it's a stop/cancel action that
     // must remain available even if the renderer is unavailable; otherwise
     // a runaway terminal_start job could not be interrupted at all.
     if (permission.requiresApproval) {
@@ -1976,7 +1976,7 @@ async function handleGetContext(params) {
   if (chatSessionId === EXTERNAL_MCP_CHAT_SESSION_ID) {
     if (!externalMcpActivityHook?.isEnabled?.()) {
       return {
-        environment: "netcatty-terminal",
+        environment: "intelligent-terminal-terminal",
         description: "External MCP is disabled.",
         hosts: [],
         hostCount: 0,
@@ -2001,7 +2001,7 @@ async function handleGetContext(params) {
   // it as "no access" rather than falling back to all sessions.
   if (hasScopedContext && (!resolvedScopedIds || resolvedScopedIds.length === 0)) {
     return {
-      environment: "netcatty-terminal",
+      environment: "intelligent-terminal-terminal",
       description: "No hosts are available in the current scope.",
       hosts: [],
       hostCount: 0,
@@ -2054,7 +2054,7 @@ async function handleGetContext(params) {
   }
 
   return {
-    environment: "netcatty-terminal",
+    environment: "intelligent-terminal-terminal",
     description: appendVaultAgentGuidance(
       "You are operating inside Intelligent Terminal, a multi-session terminal manager. " +
       "The available sessions may be remote hosts, local terminals, Mosh-backed shells, or serial port connections (network devices, embedded systems). " +
@@ -2075,7 +2075,7 @@ async function handleGetContext(params) {
 function handleGetStatus() {
   return {
     ok: true,
-    environment: "netcatty-terminal",
+    environment: "intelligent-terminal-terminal",
     permissionMode,
     approvalTimeoutMs: APPROVAL_TIMEOUT_MS,
     commandTimeoutMs,
@@ -2135,7 +2135,7 @@ const sftpHandlerApi = createSftpHandlerApi({
   get terminalWorkerManager() { return terminalWorkerManager; },
   sftpBridge, registerSftpOp, setTimeout, clearTimeout, AbortController, Promise, Error,
   createTransferId: () => require("node:crypto").randomUUID(),
-  reportTransferEvent: (payload) => broadcastApprovalEvent("netcatty:sftp:global-transfer", payload),
+  reportTransferEvent: (payload) => broadcastApprovalEvent("intelligent-terminal:sftp:global-transfer", payload),
   get transferBridge() { return fileTransferBridge; },
 });
 const {

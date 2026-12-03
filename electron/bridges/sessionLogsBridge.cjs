@@ -262,7 +262,7 @@ const SESSION_LOG_TIMESTAMP_FILE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.(txt|l
 const SESSION_LOG_LABELED_FILE = /^.+_\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.(txt|log|html)$/i;
 
 /**
- * True when a basename matches a Netcatty session-log artifact filename.
+ * True when a basename matches a Intelligent Terminal session-log artifact filename.
  * Used so "clear all" never wipes unrelated files in a shared save directory.
  */
 function isSessionLogArtifactName(name) {
@@ -314,7 +314,7 @@ async function collectActiveLogPaths(terminalWorkerManager = null) {
 
   try {
     const result = await terminalWorkerManager.request(
-      "netcatty:sessionLogs:getActivePaths",
+      "intelligent-terminal:sessionLogs:getActivePaths",
       {},
       {},
     );
@@ -707,7 +707,7 @@ async function getManualSessionLogStatus(event, payload = {}) {
  * sessionLogStreamManager instance; main queries these paths before clear-all.
  */
 function registerWorkerHandlers(ipcMain) {
-  ipcMain.handle("netcatty:sessionLogs:getActivePaths", async () => getLocalActiveLogPaths());
+  ipcMain.handle("intelligent-terminal:sessionLogs:getActivePaths", async () => getLocalActiveLogPaths());
 }
 
 /**
@@ -716,20 +716,20 @@ function registerWorkerHandlers(ipcMain) {
 function registerHandlers(ipcMain, options = {}) {
   const terminalWorkerManager = options.terminalWorkerManager || null;
 
-  ipcMain.handle("netcatty:sessionLogs:export", exportSessionLog);
-  ipcMain.handle("netcatty:sessionLogs:selectDir", selectSessionLogsDir);
-  ipcMain.handle("netcatty:sessionLogs:autoSave", autoSaveSessionLog);
-  ipcMain.handle("netcatty:sessionLogs:openDir", openSessionLogsDir);
+  ipcMain.handle("intelligent-terminal:sessionLogs:export", exportSessionLog);
+  ipcMain.handle("intelligent-terminal:sessionLogs:selectDir", selectSessionLogsDir);
+  ipcMain.handle("intelligent-terminal:sessionLogs:autoSave", autoSaveSessionLog);
+  ipcMain.handle("intelligent-terminal:sessionLogs:openDir", openSessionLogsDir);
   ipcMain.handle(
-    "netcatty:sessionLogs:clear",
+    "intelligent-terminal:sessionLogs:clear",
     (event, payload) => clearSessionLogsDir(event, payload, terminalWorkerManager),
   );
   // Main can also answer this (manual / script streams) for symmetry / tests.
-  ipcMain.handle("netcatty:sessionLogs:getActivePaths", async () => getLocalActiveLogPaths());
-  ipcMain.handle("netcatty:sessionLog:manualChoosePath", chooseManualSessionLogPath);
-  ipcMain.handle("netcatty:sessionLog:manualStart", startManualSessionLog);
-  ipcMain.handle("netcatty:sessionLog:manualStop", stopManualSessionLog);
-  ipcMain.handle("netcatty:sessionLog:manualStatus", getManualSessionLogStatus);
+  ipcMain.handle("intelligent-terminal:sessionLogs:getActivePaths", async () => getLocalActiveLogPaths());
+  ipcMain.handle("intelligent-terminal:sessionLog:manualChoosePath", chooseManualSessionLogPath);
+  ipcMain.handle("intelligent-terminal:sessionLog:manualStart", startManualSessionLog);
+  ipcMain.handle("intelligent-terminal:sessionLog:manualStop", stopManualSessionLog);
+  ipcMain.handle("intelligent-terminal:sessionLog:manualStatus", getManualSessionLogStatus);
 
   // In the default terminal-worker runtime, sessions run in a utilityProcess
   // and call appendData() on the worker's own sessionLogStreamManager module

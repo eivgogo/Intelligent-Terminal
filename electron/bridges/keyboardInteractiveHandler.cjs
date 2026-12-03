@@ -102,7 +102,7 @@ function handleResponse(_event, payload) {
 function notifyCancellation(pending, requestId, reason) {
   try {
     if (!pending.sender?.isDestroyed?.()) {
-      pending.sender?.send?.("netcatty:keyboard-interactive-cancelled", {
+      pending.sender?.send?.("intelligent-terminal:keyboard-interactive-cancelled", {
         requestId,
         sessionId: pending.sessionId,
         reason,
@@ -143,7 +143,7 @@ function getRequests() {
  * Register IPC handler for keyboard-interactive responses
  */
 function registerHandler(ipcMain) {
-  ipcMain.handle("netcatty:keyboard-interactive:respond", handleResponse);
+  ipcMain.handle("intelligent-terminal:keyboard-interactive:respond", handleResponse);
 }
 
 module.exports = {

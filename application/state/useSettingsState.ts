@@ -98,7 +98,7 @@ import { getUiThemeById } from '../../infrastructure/config/uiThemes';
 import { DEFAULT_UI_FONT_ID, withWindowsEmojiFallback } from '../../infrastructure/config/uiFonts';
 import { uiFontStore, useUIFontsLoaded } from './uiFontStore';
 import { localStorageAdapter } from '../../infrastructure/persistence/localStorageAdapter';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import {
   resolveSftpTransferConcurrency,
   resolveSftpSkipUnchangedEnabled,
@@ -735,7 +735,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   const notifySettingsChanged = useCallback((key: string, value: unknown) => {
     if (!enableSettingsSync) return;
     try {
-      netcattyBridge.get()?.notifySettingsChanged?.({ key, value });
+      intelligentTerminalBridge.get()?.notifySettingsChanged?.({ key, value });
     } catch {
       // ignore - bridge may not be available
     }
@@ -778,7 +778,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   }, [notifySettingsChanged]);
 
   const setAppLockTimeoutMinutes = useCallback((timeoutMinutes: AppLockTimeoutMinutes) => {
-    void netcattyBridge.get()?.setAppLockTimeoutMinutes?.(normalizeAppLockTimeoutMinutes(timeoutMinutes))
+    void intelligentTerminalBridge.get()?.setAppLockTimeoutMinutes?.(normalizeAppLockTimeoutMinutes(timeoutMinutes))
       ?.then((next) => {
         if (next) setAppLockSettingsState(next);
       })
@@ -786,7 +786,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   }, []);
 
   const requestAppLockEnable = useCallback(async () => {
-    const next = await netcattyBridge.get()?.requestAppLockEnable?.();
+    const next = await intelligentTerminalBridge.get()?.requestAppLockEnable?.();
     if (next && !('ok' in next)) {
       setAppLockSettingsState(next);
     }
@@ -794,7 +794,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   }, [appLockSettings]);
 
   const requestAppLockDisable = useCallback(async (currentPassword: string) => {
-    const next = await netcattyBridge.get()?.requestAppLockDisable?.(currentPassword);
+    const next = await intelligentTerminalBridge.get()?.requestAppLockDisable?.(currentPassword);
     if (next && !('ok' in next)) {
       setAppLockSettingsState(next);
     }
@@ -805,7 +805,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     currentPassword?: string;
     nextPassword: string;
   }) => {
-    const next = await netcattyBridge.get()?.requestAppLockPasswordChange?.(input);
+    const next = await intelligentTerminalBridge.get()?.requestAppLockPasswordChange?.(input);
     if (next && !('ok' in next)) {
       setAppLockSettingsState(next);
     }
@@ -817,7 +817,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     currentPassword?: string;
     autoPromptEnabled?: boolean;
   }) => {
-    const next = await netcattyBridge.get()?.setAppLockSystemUnlockEnabled?.(input);
+    const next = await intelligentTerminalBridge.get()?.setAppLockSystemUnlockEnabled?.(input);
     if (next && !('ok' in next)) {
       setAppLockSettingsState(next);
     }
@@ -900,7 +900,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     const storedLang = readStoredString(STORAGE_KEY_UI_LANGUAGE);
     if (storedLang) setUiLanguage(storedLang as UILanguage);
 
-    void netcattyBridge.get()?.getAppLockSettings?.().then((next) => {
+    void intelligentTerminalBridge.get()?.getAppLockSettings?.().then((next) => {
       if (next) setAppLockSettingsState(next);
     }).catch(() => {});
 
@@ -1114,7 +1114,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   useLayoutEffect(() => {
     localStorageAdapter.writeString(STORAGE_KEY_UI_LANGUAGE, uiLanguage);
     document.documentElement.lang = uiLanguage;
-    netcattyBridge.get()?.setLanguage?.(uiLanguage);
+    intelligentTerminalBridge.get()?.setLanguage?.(uiLanguage);
     // Fix 1: Skip IPC broadcast on initial mount
     if (persistMountedRef.current) {
       notifySettingsChanged(STORAGE_KEY_UI_LANGUAGE, uiLanguage);
@@ -1179,7 +1179,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
 
   useEffect(() => {
     if (!enableSettingsSync) return;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.onLanguageChanged) return;
     const unsubscribe = bridge.onLanguageChanged((language) => {
       if (typeof language !== 'string' || !language.length) return;
@@ -1196,7 +1196,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   }, [enableSettingsSync]);
 
   useEffect(() => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     let sawPushedSettings = false;
 
     const unsubscribe = bridge?.onAppLockSettingsChanged?.((next) => {
@@ -1538,7 +1538,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   useEffect(() => {
     let cancelled = false;
     const requestIdAtStart = sshDeepLinkSetRequestIdRef.current;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.getSshDeepLinkEnabled) return;
     void bridge.getSshDeepLinkEnabled().then((enabled) => {
       if (cancelled || typeof enabled !== 'boolean') return;
@@ -1561,7 +1561,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     sshDeepLinkMutationSourceRef.current = 'local';
     setSshDeepLinkEnabledState(enabled);
 
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.setSshDeepLinkEnabled) return;
     void bridge.setSshDeepLinkEnabled(enabled).then((result) => {
       if (sshDeepLinkSetRequestIdRef.current !== requestId) return;
@@ -1598,7 +1598,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   useEffect(() => {
     let cancelled = false;
     const requestIdAtStart = jmsDeepLinkSetRequestIdRef.current;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.getJmsDeepLinkEnabled) return;
     void bridge.getJmsDeepLinkEnabled().then((enabled) => {
       if (cancelled || typeof enabled !== 'boolean') return;
@@ -1621,7 +1621,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     jmsDeepLinkMutationSourceRef.current = 'local';
     setJmsDeepLinkEnabledState(enabled);
 
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.setJmsDeepLinkEnabled) return;
     void bridge.setJmsDeepLinkEnabled(enabled).then((result) => {
       if (jmsDeepLinkSetRequestIdRef.current !== requestId) return;
@@ -1658,7 +1658,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
   useEffect(() => {
     let cancelled = false;
     const requestIdAtStart = explorerContextMenuSetRequestIdRef.current;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.getExplorerContextMenuEnabled) return;
     void bridge.getExplorerContextMenuEnabled().then((result) => {
       if (cancelled) return;
@@ -1689,7 +1689,7 @@ export const useSettingsState = (options: { enableSettingsSync?: boolean; enable
     explorerContextMenuMutationSourceRef.current = 'local';
     setExplorerContextMenuEnabledState(enabled);
 
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.setExplorerContextMenuEnabled) return;
     void bridge.setExplorerContextMenuEnabled(enabled).then((result) => {
       if (explorerContextMenuSetRequestIdRef.current !== requestId) return;

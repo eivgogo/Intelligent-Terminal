@@ -28,7 +28,7 @@ const {
 } = require("./portForwardingBridge.cjs");
 
 function createEncryptedKey(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-port-forward-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-port-forward-"));
   t.after(() => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -43,7 +43,7 @@ function createEncryptedKey(t) {
     "-f",
     keyPath,
     "-C",
-    "netcatty-test",
+    "intelligent-terminal-test",
   ], { encoding: "utf8" });
 
   if (result.status !== 0) {
@@ -255,7 +255,7 @@ test("port forwarding can be stopped while waiting for a key passphrase", async 
   const event = {
     sender: createCapturingSender((channel, payload) => {
       sent.push({ channel, payload });
-      if (channel === "netcatty:passphrase-request") {
+      if (channel === "intelligent-terminal:passphrase-request") {
         passphraseRequest(payload);
       }
     }),
@@ -290,7 +290,7 @@ test("port forwarding can be stopped while waiting for a key passphrase", async 
   const adoptedStatuses = [];
   const adoptedEvent = {
     sender: createCapturingSender((channel, payload) => {
-      if (channel === "netcatty:portforward:status") adoptedStatuses.push(payload);
+      if (channel === "intelligent-terminal:portforward:status") adoptedStatuses.push(payload);
     }, 2),
   };
   assert.deepEqual(await subscribePortForward(adoptedEvent, { tunnelId }), {
@@ -322,7 +322,7 @@ test("port forwarding can be stopped while waiting for a key passphrase", async 
     cancelled: true,
   });
   assert.ok(sent.some((event) =>
-    event.channel === "netcatty:passphrase-cancelled" &&
+    event.channel === "intelligent-terminal:passphrase-cancelled" &&
     event.payload.requestId === request.requestId
   ));
   assert.deepEqual(await getPortForwardStatus(event, { tunnelId }), {
@@ -436,7 +436,7 @@ test("concurrent starts reuse the existing tunnel for the same rule", async (t) 
   });
   const event = {
     sender: createCapturingSender((channel) => {
-      if (channel === "netcatty:passphrase-request") {
+      if (channel === "intelligent-terminal:passphrase-request") {
         promptCount++;
         firstPromptStarted();
       }
@@ -444,7 +444,7 @@ test("concurrent starts reuse the existing tunnel for the same rule", async (t) 
   };
   const secondEvent = {
     sender: createCapturingSender((channel) => {
-      if (channel === "netcatty:portforward:status") {
+      if (channel === "intelligent-terminal:portforward:status") {
         throw new Error("renderer closed during send");
       }
     }, 2),
@@ -505,7 +505,7 @@ test("concurrent starts reuse the existing tunnel for the same rule", async (t) 
 
   assert.equal((await stopPortForwardByRuleId(event, { ruleId: "shared-rule" })).stopped, 1);
   assert.ok(thirdWindowEvents.some(({ channel, payload }) => (
-    channel === "netcatty:portforward:status" &&
+    channel === "intelligent-terminal:portforward:status" &&
     payload.tunnelId === "pf-shared-rule-first" &&
     payload.status === "inactive"
   )));
@@ -526,7 +526,7 @@ test("stop by rule id only cancels the matching passphrase prompt", async (t) =>
   const event = {
     sender: createCapturingSender((channel, payload) => {
       sent.push({ channel, payload });
-      if (channel === "netcatty:passphrase-request") {
+      if (channel === "intelligent-terminal:passphrase-request") {
         requests.push(payload);
         if (requests.length === 2) {
           resolveBothPrompts();
@@ -581,11 +581,11 @@ test("stop by rule id only cancels the matching passphrase prompt", async (t) =>
     cancelled: true,
   });
   assert.ok(sent.some((event) =>
-    event.channel === "netcatty:passphrase-cancelled" &&
+    event.channel === "intelligent-terminal:passphrase-cancelled" &&
     event.payload.requestId === firstRequest.requestId
   ));
   assert.equal(sent.some((event) =>
-    event.channel === "netcatty:passphrase-cancelled" &&
+    event.channel === "intelligent-terminal:passphrase-cancelled" &&
     event.payload.requestId === secondRequest.requestId
   ), false);
   assert.deepEqual(await getPortForwardStatus(event, { tunnelId: secondTunnelId }), {
@@ -615,7 +615,7 @@ test("stop by rule id reports cleanup failures and keeps the tunnel retryable", 
   });
   const event = {
     sender: createCapturingSender((channel, payload) => {
-      if (channel === "netcatty:passphrase-request") passphraseRequest(payload);
+      if (channel === "intelligent-terminal:passphrase-request") passphraseRequest(payload);
     }),
   };
   const tunnelId = "pf-rule-cleanup-failure";

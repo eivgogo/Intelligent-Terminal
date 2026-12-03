@@ -495,51 +495,51 @@ function createSystemManagerBridge(deps) {
     const terminalWorkerManager = options.terminalWorkerManager || null;
     if (terminalWorkerManager) {
       [
-        "netcatty:system:probeCapabilities",
-        "netcatty:system:listProcesses",
-        "netcatty:system:signalProcess",
-        "netcatty:system:setupOsc7Tracking",
-        "netcatty:system:listTmuxSessions",
-        "netcatty:system:createTmuxSession",
-        "netcatty:system:listTmuxWindows",
-        "netcatty:system:listTmuxPanes",
-        "netcatty:system:listTmuxClients",
-        "netcatty:system:tmuxAction",
-        "netcatty:system:listDockerContainers",
-        "netcatty:system:listDockerImages",
-        "netcatty:system:dockerStats",
-        "netcatty:system:dockerInspect",
-        "netcatty:system:dockerImageInspect",
-        "netcatty:system:dockerAction",
-        "netcatty:system:dockerImageAction",
-        "netcatty:system:listAccelerators",
-        "netcatty:system:listListeningPorts",
-        "netcatty:system:listSystemServices",
-        "netcatty:system:systemServiceAction",
+        "intelligent-terminal:system:probeCapabilities",
+        "intelligent-terminal:system:listProcesses",
+        "intelligent-terminal:system:signalProcess",
+        "intelligent-terminal:system:setupOsc7Tracking",
+        "intelligent-terminal:system:listTmuxSessions",
+        "intelligent-terminal:system:createTmuxSession",
+        "intelligent-terminal:system:listTmuxWindows",
+        "intelligent-terminal:system:listTmuxPanes",
+        "intelligent-terminal:system:listTmuxClients",
+        "intelligent-terminal:system:tmuxAction",
+        "intelligent-terminal:system:listDockerContainers",
+        "intelligent-terminal:system:listDockerImages",
+        "intelligent-terminal:system:dockerStats",
+        "intelligent-terminal:system:dockerInspect",
+        "intelligent-terminal:system:dockerImageInspect",
+        "intelligent-terminal:system:dockerAction",
+        "intelligent-terminal:system:dockerImageAction",
+        "intelligent-terminal:system:listAccelerators",
+        "intelligent-terminal:system:listListeningPorts",
+        "intelligent-terminal:system:listSystemServices",
+        "intelligent-terminal:system:systemServiceAction",
       ].forEach((channel) => registerWorkerHandle(ipcMain, terminalWorkerManager, channel));
       return;
     }
-    ipcMain.handle("netcatty:system:probeCapabilities", probeCapabilities);
-    ipcMain.handle("netcatty:system:listProcesses", listProcesses);
-    ipcMain.handle("netcatty:system:signalProcess", signalProcess);
-    ipcMain.handle("netcatty:system:setupOsc7Tracking", setupOsc7Tracking);
-    ipcMain.handle("netcatty:system:listTmuxSessions", listTmuxSessions);
-    ipcMain.handle("netcatty:system:createTmuxSession", createTmuxSession);
-    ipcMain.handle("netcatty:system:listTmuxWindows", listTmuxWindows);
-    ipcMain.handle("netcatty:system:listTmuxPanes", listTmuxPanes);
-    ipcMain.handle("netcatty:system:listTmuxClients", listTmuxClients);
-    ipcMain.handle("netcatty:system:tmuxAction", tmuxAction);
-    ipcMain.handle("netcatty:system:listDockerContainers", listDockerContainers);
-    ipcMain.handle("netcatty:system:listDockerImages", listDockerImages);
-    ipcMain.handle("netcatty:system:dockerStats", dockerStats);
-    ipcMain.handle("netcatty:system:dockerInspect", dockerInspect);
-    ipcMain.handle("netcatty:system:dockerImageInspect", dockerImageInspect);
-    ipcMain.handle("netcatty:system:dockerAction", dockerAction);
-    ipcMain.handle("netcatty:system:dockerImageAction", dockerImageAction);
-    ipcMain.handle("netcatty:system:listAccelerators", listAccelerators);
-    ipcMain.handle("netcatty:system:listListeningPorts", listListeningPorts);
-    ipcMain.handle("netcatty:system:listSystemServices", listSystemServices);
-    ipcMain.handle("netcatty:system:systemServiceAction", systemServiceAction);
+    ipcMain.handle("intelligent-terminal:system:probeCapabilities", probeCapabilities);
+    ipcMain.handle("intelligent-terminal:system:listProcesses", listProcesses);
+    ipcMain.handle("intelligent-terminal:system:signalProcess", signalProcess);
+    ipcMain.handle("intelligent-terminal:system:setupOsc7Tracking", setupOsc7Tracking);
+    ipcMain.handle("intelligent-terminal:system:listTmuxSessions", listTmuxSessions);
+    ipcMain.handle("intelligent-terminal:system:createTmuxSession", createTmuxSession);
+    ipcMain.handle("intelligent-terminal:system:listTmuxWindows", listTmuxWindows);
+    ipcMain.handle("intelligent-terminal:system:listTmuxPanes", listTmuxPanes);
+    ipcMain.handle("intelligent-terminal:system:listTmuxClients", listTmuxClients);
+    ipcMain.handle("intelligent-terminal:system:tmuxAction", tmuxAction);
+    ipcMain.handle("intelligent-terminal:system:listDockerContainers", listDockerContainers);
+    ipcMain.handle("intelligent-terminal:system:listDockerImages", listDockerImages);
+    ipcMain.handle("intelligent-terminal:system:dockerStats", dockerStats);
+    ipcMain.handle("intelligent-terminal:system:dockerInspect", dockerInspect);
+    ipcMain.handle("intelligent-terminal:system:dockerImageInspect", dockerImageInspect);
+    ipcMain.handle("intelligent-terminal:system:dockerAction", dockerAction);
+    ipcMain.handle("intelligent-terminal:system:dockerImageAction", dockerImageAction);
+    ipcMain.handle("intelligent-terminal:system:listAccelerators", listAccelerators);
+    ipcMain.handle("intelligent-terminal:system:listListeningPorts", listListeningPorts);
+    ipcMain.handle("intelligent-terminal:system:listSystemServices", listSystemServices);
+    ipcMain.handle("intelligent-terminal:system:systemServiceAction", systemServiceAction);
   }
 
   return { registerHandlers, probeCapabilities, listProcesses, signalProcess, setupOsc7Tracking };

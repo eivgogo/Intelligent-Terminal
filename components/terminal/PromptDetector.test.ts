@@ -473,12 +473,12 @@ test("aligns themed prompt decorations when command echo lags", () => {
     { lineText: "➜  ~ git ", promptText: "➜  ~ " },
     { lineText: "➜  ~ git st", promptText: "➜  ~ " },
     {
-      lineText: "➜  netcatty git:(main) ✗ git ",
-      promptText: "➜  netcatty git:(main) ✗ ",
+      lineText: "➜  intelligent-terminal git:(main) ✗ git ",
+      promptText: "➜  intelligent-terminal git:(main) ✗ ",
     },
     {
-      lineText: "➜  netcatty git:(main) ✗ git st",
-      promptText: "➜  netcatty git:(main) ✗ ",
+      lineText: "➜  intelligent-terminal git:(main) ✗ git st",
+      promptText: "➜  intelligent-terminal git:(main) ✗ ",
     },
   ];
 
@@ -505,17 +505,17 @@ test("trims single-space themed prompt decorations out of the detected input", (
   const cases = [
     { lineText: "➜ ~/repo do", typedInput: "do", promptText: "➜ ~/repo " },
     {
-      lineText: "➜  netcatty git:(main) ✗ ls",
+      lineText: "➜  intelligent-terminal git:(main) ✗ ls",
       typedInput: "ls",
-      promptText: "➜  netcatty git:(main) ✗ ",
+      promptText: "➜  intelligent-terminal git:(main) ✗ ",
     },
     {
-      lineText: "➜  netcatty git:(main) ✗ + ls",
+      lineText: "➜  intelligent-terminal git:(main) ✗ + ls",
       typedInput: "ls",
-      promptText: "➜  netcatty git:(main) ✗ + ",
+      promptText: "➜  intelligent-terminal git:(main) ✗ + ",
     },
-    { lineText: "➜  netcatty ✗ $ ls", typedInput: "ls", promptText: "➜  netcatty ✗ $ " },
-    { lineText: "➜  netcatty $ ls", typedInput: "ls", promptText: "➜  netcatty $ " },
+    { lineText: "➜  intelligent-terminal ✗ $ ls", typedInput: "ls", promptText: "➜  intelligent-terminal ✗ $ " },
+    { lineText: "➜  intelligent-terminal $ ls", typedInput: "ls", promptText: "➜  intelligent-terminal $ " },
   ];
 
   for (const { lineText, typedInput, promptText } of cases) {

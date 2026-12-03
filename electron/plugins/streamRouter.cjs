@@ -8,7 +8,7 @@ const { assertStreamFrameSchema } = require("./contractValidator.cjs");
 
 let contractRuntimePromise;
 function loadContractRuntime() {
-  contractRuntimePromise ??= import("@netcatty/plugin-contract");
+  contractRuntimePromise ??= import("@intelligent-terminal/plugin-contract");
   return contractRuntimePromise;
 }
 

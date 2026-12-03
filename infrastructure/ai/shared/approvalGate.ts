@@ -285,13 +285,13 @@ export function cancelApprovalTimeout(toolCallId: string): void {
   // MCP cancel drops idle but keeps the absolute creation deadline.
   if (toolCallId.startsWith('mcp_approval_')) {
     const bridge = (window as unknown as {
-      netcatty?: { cancelMcpApprovalTimeout?: (id: string) => Promise<unknown> };
-    }).netcatty;
+      intelligentTerminal?: { cancelMcpApprovalTimeout?: (id: string) => Promise<unknown> };
+    }).intelligentTerminal;
     void bridge?.cancelMcpApprovalTimeout?.(toolCallId);
   } else if (toolCallId.startsWith('codex_interaction_')) {
     const bridge = (window as unknown as {
-      netcatty?: { cancelCodexAppServerInteractionTimeout?: (id: string) => Promise<unknown> };
-    }).netcatty;
+      intelligentTerminal?: { cancelCodexAppServerInteractionTimeout?: (id: string) => Promise<unknown> };
+    }).intelligentTerminal;
     void bridge?.cancelCodexAppServerInteractionTimeout?.(toolCallId);
   }
 }
@@ -343,7 +343,7 @@ export function resolveApproval(
 
   // MCP tool call: also forward response to main process via IPC
   if (toolCallId.startsWith('mcp_approval_')) {
-    const bridge = (window as unknown as { netcatty?: { respondMcpApproval?: (id: string, approved: boolean) => Promise<unknown> } }).netcatty;
+    const bridge = (window as unknown as { intelligentTerminal?: { respondMcpApproval?: (id: string, approved: boolean) => Promise<unknown> } }).intelligentTerminal;
     bridge?.respondMcpApproval?.(toolCallId, approved);
   }
 }
@@ -463,7 +463,7 @@ export function clearAllPendingApprovals(chatSessionId?: string): void {
  */
 export function setupMcpApprovalBridge(): () => void {
   const bridge = (window as unknown as {
-    netcatty?: {
+    intelligentTerminal?: {
       onMcpApprovalRequest?: (cb: (payload: {
         approvalId: string;
         toolName: string;
@@ -474,7 +474,7 @@ export function setupMcpApprovalBridge(): () => void {
         approvalIds: string[];
       }) => void) => () => void;
     };
-  }).netcatty;
+  }).intelligentTerminal;
   if (!bridge?.onMcpApprovalRequest) return () => {};
 
   const unsubRequest = bridge.onMcpApprovalRequest((payload) => {

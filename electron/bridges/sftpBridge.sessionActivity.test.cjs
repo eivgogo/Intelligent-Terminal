@@ -16,11 +16,11 @@ test("renderer SFTP operations keep their source terminal session active", async
   const terminalWorkerManager = {
     async request(channel, payload) {
       requests.push({ channel, payload });
-      if (channel === "netcatty:sftp:openForSession") {
+      if (channel === "intelligent-terminal:sftp:openForSession") {
         return { sftpId: "sftp-1", sourceSessionId: "terminal-2" };
       }
-      if (channel === "netcatty:sftp:list") return [];
-      if (channel === "netcatty:sftp:close") return { ok: true };
+      if (channel === "intelligent-terminal:sftp:list") return [];
+      if (channel === "intelligent-terminal:sftp:close") return { ok: true };
       throw new Error(`Unexpected channel: ${channel}`);
     },
   };
@@ -33,14 +33,14 @@ test("renderer SFTP operations keep their source terminal session active", async
   sftpBridge.registerHandlers(ipcMain, { terminalWorkerManager });
   const event = { sender: { id: 7 } };
 
-  await handlers.get("netcatty:sftp:openForSession")(event, { sessionId: "terminal-1" });
-  await handlers.get("netcatty:sftp:list")(event, { sftpId: "sftp-1", path: "/tmp" });
-  await handlers.get("netcatty:sftp:close")(event, { sftpId: "sftp-1" });
+  await handlers.get("intelligent-terminal:sftp:openForSession")(event, { sessionId: "terminal-1" });
+  await handlers.get("intelligent-terminal:sftp:list")(event, { sftpId: "sftp-1", path: "/tmp" });
+  await handlers.get("intelligent-terminal:sftp:close")(event, { sftpId: "sftp-1" });
 
   assert.deepEqual(requests.map((entry) => entry.channel), [
-    "netcatty:sftp:openForSession",
-    "netcatty:sftp:list",
-    "netcatty:sftp:close",
+    "intelligent-terminal:sftp:openForSession",
+    "intelligent-terminal:sftp:list",
+    "intelligent-terminal:sftp:close",
   ]);
   assert.deepEqual(activity, [
     { sessionId: "terminal-1", phase: "begin" },

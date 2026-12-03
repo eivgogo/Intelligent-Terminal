@@ -22,7 +22,7 @@ test("incoming stream credit is returned only after the consumer releases a chun
     },
   });
   await router.accept({ frame: { streamId: "input", sequence: 0, kind: "open", windowBytes: 1024 } });
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   await router.accept({
     frame: {
       streamId: "input",
@@ -55,7 +55,7 @@ test("incoming binary streams return their declared byte credit after release", 
       return true;
     },
   });
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const bytes = new Uint8Array([1, 2, 3, 4]);
 
   await router.accept({ frame: { streamId: "binary", sequence: 0, kind: "open", windowBytes: 1024 } });
@@ -111,7 +111,7 @@ test("outgoing JSON stream chunks preserve the exact contract shape", async () =
   const router = new PluginStreamRouter({ send(message) { sent.push(message); } });
   const stream = await router.openOutgoing("json-output", 1024);
   const value = { nested: ["value", 1] };
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
 
   await stream.write(value);
 
@@ -124,7 +124,7 @@ test("ended outgoing streams accept final receive credit before retiring", async
   const sent = [];
   const router = new PluginStreamRouter({ send(message) { sent.push(message); } });
   const stream = await router.openOutgoing("ended-output", 1024);
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const chunk = contract.createJsonStreamChunk({ final: true });
   await stream.write({ final: true });
 
@@ -276,7 +276,7 @@ test("transport failure while returning credit closes the incoming stream", asyn
       return true;
     },
   });
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   await router.accept({ frame: { streamId: "failed-credit", sequence: 0, kind: "open", windowBytes: 1024 } });
   await router.accept({
     frame: {
@@ -393,7 +393,7 @@ test("closing a router invalidates retained incoming release callbacks", async (
       return true;
     },
   });
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   await router.accept({ frame: { streamId: "closing", sequence: 0, kind: "open", windowBytes: 1024 } });
   const accepting = router.accept({
     frame: {
@@ -418,7 +418,7 @@ test("closing a router invalidates retained incoming release callbacks", async (
 test("oversized binary writes fail before consuming stream credit", async () => {
   const sent = [];
   const router = new PluginStreamRouter({ send(message) { sent.push(message); } });
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   const stream = await router.openOutgoing("oversized", contract.PLUGIN_STREAM_MAX_WINDOW_BYTES);
   await assert.rejects(
     stream.write(new Uint8Array(contract.PLUGIN_STREAM_MAX_CHUNK_BYTES + 1)),

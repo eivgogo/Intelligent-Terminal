@@ -65,7 +65,7 @@ test("raw message guards must remain synchronous", async () => {
 test("RPC correlation validates initialize results against the reserved contract", async () => {
   const fixture = createRouter();
   const resultPromise = fixture.router.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });
@@ -83,7 +83,7 @@ test("RPC correlation validates initialize results against the reserved contract
   assert.equal((await resultPromise).pluginId, "com.example.test");
 
   const invalidPromise = fixture.router.request("plugin.initialize", {
-    netcattyVersion: "1.0.0",
+    intelligentTerminalVersion: "1.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
   });
@@ -164,7 +164,7 @@ test("a stalled stream consumer does not block frames for another stream", async
       return true;
     },
   });
-  const contract = await import("@netcatty/plugin-contract");
+  const contract = await import("@intelligent-terminal/plugin-contract");
   await fixture.router.accept({
     frame: { streamId: "slow", sequence: 0, kind: "open", windowBytes: 1024 },
   });

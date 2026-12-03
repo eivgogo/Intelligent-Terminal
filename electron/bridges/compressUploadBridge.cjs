@@ -38,8 +38,8 @@ function buildAtomicRemoteExtractionCommand({
     .update(`${targetDir}\0${normalizedFolderName}`)
     .digest("hex")
     .slice(0, 16);
-  const stageDir = path.posix.join(targetDir, `.netcatty-compress-${suffix}.stage`);
-  const backupDir = path.posix.join(targetDir, `.netcatty-compress-${suffix}.backup`);
+  const stageDir = path.posix.join(targetDir, `.intelligent-terminal-compress-${suffix}.stage`);
+  const backupDir = path.posix.join(targetDir, `.intelligent-terminal-compress-${suffix}.backup`);
   const finalDir = path.posix.join(targetDir, normalizedFolderName);
   const stagedFinalDir = path.posix.join(stageDir, normalizedFolderName);
 
@@ -169,8 +169,8 @@ function buildCompressionTargetKey(connectionIdentity, targetPath, folderName) {
 
 function resolveCompressionTargetKey(sftpId, targetPath, folderName) {
   const client = sftpClients?.get?.(sftpId);
-  const connectionIdentity = client?.__netcattyEndpointKey
-    || client?.__netcattyRefHolder?.connRef?.endpointKey;
+  const connectionIdentity = client?.__intelligentTerminalEndpointKey
+    || client?.__intelligentTerminalRefHolder?.connRef?.endpointKey;
   return buildCompressionTargetKey(connectionIdentity, targetPath, folderName);
 }
 
@@ -344,7 +344,7 @@ function buildRemoteArchivePath(targetPath, folderName, compressionId) {
     .update(String(compressionId || 'compression'))
     .digest('hex')
     .slice(0, 16);
-  return path.posix.join(targetPath, `.${base}.netcatty-${suffix}.tar.gz`);
+  return path.posix.join(targetPath, `.${base}.intelligent-terminal-${suffix}.tar.gz`);
 }
 
 function waitWhilePaused(compression) {
@@ -654,7 +654,7 @@ async function startCompressedUpload(event, payload) {
     if (compression.cancelled) return;
     const ratio = total > 0 ? Math.max(0, Math.min(1, transferred / total)) : 0;
     const transferredBytes = Math.floor(ratio * totalBytes);
-    sender.send("netcatty:compress:progress", {
+    sender.send("intelligent-terminal:compress:progress", {
       compressionId,
       phase,
       transferred,
@@ -689,14 +689,14 @@ async function startCompressedUpload(event, payload) {
       transferred: totalBytes,
       totalBytes,
     })) return;
-    sender.send("netcatty:compress:complete", { compressionId });
+    sender.send("intelligent-terminal:compress:complete", { compressionId });
   };
 
   const sendError = (error) => {
     if (!settleCompressionTerminal(compression, 'failed', {
       error: error.message || String(error),
     })) return;
-    sender.send("netcatty:compress:error", {
+    sender.send("intelligent-terminal:compress:error", {
       compressionId,
       error: error.message || String(error),
     });
@@ -704,7 +704,7 @@ async function startCompressedUpload(event, payload) {
 
   const sendCancelled = () => {
     if (!settleCompressionTerminal(compression, 'cancelled')) return;
-    sender.send("netcatty:compress:cancelled", { compressionId });
+    sender.send("intelligent-terminal:compress:cancelled", { compressionId });
   };
 
   // Declare tempArchivePath in outer scope for cleanup access
@@ -912,7 +912,7 @@ async function cancelCompression(event, payload) {
   if (compression && !compression.terminalState) {
     compression.cancelled = true;
     settleCompressionTerminal(compression, 'cancelled');
-    event?.sender?.send?.("netcatty:compress:cancelled", { compressionId });
+    event?.sender?.send?.("intelligent-terminal:compress:cancelled", { compressionId });
     releasePausedCompression(compression);
     try {
       compression.remoteExecAbortController?.abort(new Error('Upload cancelled'));
@@ -1056,7 +1056,7 @@ function registerHandlers(ipcMain, options = {}) {
       if (entry) entry.epoch = next;
       return next;
     };
-    ipcMain.handle("netcatty:compress:start", (event, payload) => {
+    ipcMain.handle("intelligent-terminal:compress:start", (event, payload) => {
       let lifecycleEntry = null;
       if (payload?.compressionId) {
         lifecycleEntry = {
@@ -1073,14 +1073,14 @@ function registerHandlers(ipcMain, options = {}) {
         }
       };
       try {
-        return Promise.resolve(workerRequest(event, "netcatty:compress:start", payload))
+        return Promise.resolve(workerRequest(event, "intelligent-terminal:compress:start", payload))
           .finally(releaseLifecycleEntry);
       } catch (error) {
         releaseLifecycleEntry();
         throw error;
       }
     });
-    ipcMain.handle("netcatty:compress:pause", async (event, payload) => {
+    ipcMain.handle("intelligent-terminal:compress:pause", async (event, payload) => {
       const lifecycleEpoch = nextEpoch(payload?.compressionId);
       broadcastCompressionEvent({
         type: 'pausing',
@@ -1089,7 +1089,7 @@ function registerHandlers(ipcMain, options = {}) {
         lifecycleState: 'pausing',
       });
       try {
-        const result = await workerRequest(event, "netcatty:compress:pause", payload);
+        const result = await workerRequest(event, "intelligent-terminal:compress:pause", payload);
         if (!result?.success) {
           const rollbackEpoch = nextEpoch(payload?.compressionId);
           broadcastCompressionEvent({
@@ -1119,8 +1119,8 @@ function registerHandlers(ipcMain, options = {}) {
         throw error;
       }
     });
-    ipcMain.handle("netcatty:compress:resume", async (event, payload) => {
-      const result = await workerRequest(event, "netcatty:compress:resume", payload);
+    ipcMain.handle("intelligent-terminal:compress:resume", async (event, payload) => {
+      const result = await workerRequest(event, "intelligent-terminal:compress:resume", payload);
       if (result?.success) {
         const lifecycleEpoch = nextEpoch(payload?.compressionId, result.lifecycleEpoch);
         broadcastCompressionEvent({
@@ -1133,16 +1133,16 @@ function registerHandlers(ipcMain, options = {}) {
       return result;
     });
     [
-      "netcatty:compress:cancel",
-      "netcatty:compress:checkSupport",
+      "intelligent-terminal:compress:cancel",
+      "intelligent-terminal:compress:checkSupport",
     ].forEach((channel) => registerWorkerHandle(ipcMain, terminalWorkerManager, channel));
     return;
   }
-  ipcMain.handle("netcatty:compress:start", startCompressedUpload);
-  ipcMain.handle("netcatty:compress:cancel", cancelCompression);
-  ipcMain.handle("netcatty:compress:pause", pauseCompression);
-  ipcMain.handle("netcatty:compress:resume", resumeCompression);
-  ipcMain.handle("netcatty:compress:checkSupport", checkCompressedUploadSupport);
+  ipcMain.handle("intelligent-terminal:compress:start", startCompressedUpload);
+  ipcMain.handle("intelligent-terminal:compress:cancel", cancelCompression);
+  ipcMain.handle("intelligent-terminal:compress:pause", pauseCompression);
+  ipcMain.handle("intelligent-terminal:compress:resume", resumeCompression);
+  ipcMain.handle("intelligent-terminal:compress:checkSupport", checkCompressedUploadSupport);
 }
 
 module.exports = {

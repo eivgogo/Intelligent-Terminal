@@ -1,15 +1,15 @@
-type PluginRuntimeBridge = Pick<NetcattyBridge, "getPluginRuntimeStatus">;
+type PluginRuntimeBridge = Pick<IntelligentTerminalBridge, "getPluginRuntimeStatus">;
 
 interface StatusCacheEntry {
-  value?: NetcattyPluginRuntimeStatus;
-  pending?: Promise<NetcattyPluginRuntimeStatus>;
+  value?: IntelligentTerminalPluginRuntimeStatus;
+  pending?: Promise<IntelligentTerminalPluginRuntimeStatus>;
 }
 
 let statusByBridge = new WeakMap<object, StatusCacheEntry>();
 
 export async function getSharedPluginRuntimeStatus(
   bridge: PluginRuntimeBridge,
-): Promise<NetcattyPluginRuntimeStatus> {
+): Promise<IntelligentTerminalPluginRuntimeStatus> {
   const key = bridge as object;
   let entry = statusByBridge.get(key);
   if (!entry) {

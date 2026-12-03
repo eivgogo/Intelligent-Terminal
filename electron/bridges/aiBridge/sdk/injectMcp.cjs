@@ -1,11 +1,11 @@
 "use strict";
 
 /**
- * Build the netcatty-mcp-server config to inject into an SDK agent as an
+ * Build the intelligent-terminal-mcp-server config to inject into an SDK agent as an
  * EXTERNAL MCP server. Reuses mcpServerBridge.buildMcpServerConfig (unchanged)
  * so the approval/scope/blocklist layer is identical across integrations.
  *
- * Returns an array of netcatty MCP server configs (0 or 1 entry):
+ * Returns an array of intelligent-terminal MCP server configs (0 or 1 entry):
  *   { name, type:'stdio', command, args, env:[{name,value}, ...] }
  * Each driver converts this neutral shape into its SDK's MCP format.
  */
@@ -15,24 +15,24 @@ async function buildInjectedMcpServers({
   toolIntegrationMode,
 }) {
   try {
-    // Start the netcatty control host for BOTH modes. getOrCreateHost binds the
-    // TCP server and writes the netcatty-tool-cli discovery file on bind:
+    // Start the intelligent-terminal control host for BOTH modes. getOrCreateHost binds the
+    // TCP server and writes the intelligent-terminal-tool-cli discovery file on bind:
     //   - mcp mode: the host is injected below as an MCP server.
     //   - skills mode: the agent reaches the host through that discovery file via
-    //     the netcatty CLI. Skipping this in skills mode left no host for the CLI
-    //     to find, so every `netcatty-tool-cli` call failed with APP_NOT_RUNNING.
+    //     the intelligent-terminal CLI. Skipping this in skills mode left no host for the CLI
+    //     to find, so every `intelligent-terminal-tool-cli` call failed with APP_NOT_RUNNING.
     const mcpPort = await mcpServerBridge.getOrCreateHost();
-    // Skills mode drives the netcatty CLI, not an injected MCP server.
+    // Skills mode drives the intelligent-terminal CLI, not an injected MCP server.
     if (toolIntegrationMode !== "mcp") return [];
     const scopedIds = mcpServerBridge.getScopedSessionIds(chatSessionId);
-    const netcattyMcpConfig = mcpServerBridge.buildMcpServerConfig(
+    const intelligentTerminalMcpConfig = mcpServerBridge.buildMcpServerConfig(
       mcpPort,
       scopedIds,
       chatSessionId,
     );
-    return [netcattyMcpConfig];
+    return [intelligentTerminalMcpConfig];
   } catch (err) {
-    console.error("[sdk] Failed to ensure netcatty host / inject MCP server:", err?.message || err);
+    console.error("[sdk] Failed to ensure intelligent-terminal host / inject MCP server:", err?.message || err);
     return [];
   }
 }

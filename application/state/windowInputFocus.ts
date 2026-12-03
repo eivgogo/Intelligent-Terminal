@@ -1,8 +1,8 @@
-import { netcattyBridge } from "../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../infrastructure/services/intelligentTerminalBridge";
 
 export const requestWindowInputFocus = (): void => {
   try {
-    const result = netcattyBridge.get()?.windowFocus?.();
+    const result = intelligentTerminalBridge.get()?.windowFocus?.();
     void result?.catch?.(() => undefined);
   } catch {
     // Browser preview or a disposed Electron bridge.

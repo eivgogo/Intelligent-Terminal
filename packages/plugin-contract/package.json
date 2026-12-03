@@ -1,5 +1,5 @@
 {
-  "name": "@netcatty/plugin-contract",
+  "name": "@intelligent-terminal/plugin-contract",
   "version": "0.1.0-internal",
   "private": true,
   "type": "module",

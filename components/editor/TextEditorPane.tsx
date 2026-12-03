@@ -26,7 +26,7 @@ import { useI18n } from '../../application/i18n/I18nProvider';
 import { useClipboardBackend } from '../../application/state/useClipboardBackend';
 import { HotkeyScheme, KeyBinding, matchesKeyBinding } from '../../domain/models';
 import { pasteForMonacoEditorCommand } from '../../infrastructure/monaco/monacoClipboardPaste';
-import { useNetcattyMonacoTheme } from '../../infrastructure/monaco/useNetcattyMonacoTheme';
+import { useIntelligentTerminalMonacoTheme } from '../../infrastructure/monaco/useIntelligentTerminalMonacoTheme';
 import { getLanguageName, getSupportedLanguages } from '../../lib/sftpFileUtils';
 import { Button } from '../ui/button';
 import { Combobox } from '../ui/combobox';
@@ -160,7 +160,7 @@ const TextEditorPaneInner: React.FC<TextEditorPaneProps> = ({
   const { t } = useI18n();
   const { readClipboardText: readClipboardTextFromBridge } = useClipboardBackend();
   const monaco = useMonaco();
-  const customThemeName = useNetcattyMonacoTheme(monaco);
+  const customThemeName = useIntelligentTerminalMonacoTheme(monaco);
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
 
   // Ref to store the latest save function to avoid stale closure in keyboard shortcut
@@ -233,7 +233,7 @@ const TextEditorPaneInner: React.FC<TextEditorPaneProps> = ({
     const distribute = selections.length > 1 && lines.length === selections.length;
 
     editor.executeEdits(
-      'netcatty-paste',
+      'intelligent-terminal-paste',
       selections.map((selection, i) => ({
         range: selection,
         text: distribute ? lines[i] : text,

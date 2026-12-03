@@ -42,7 +42,7 @@ import type { CloudAdapter } from '../adapters';
 import type { SyncManagerState } from '../CloudSyncManager';
 import { getConvergentSyncLocalConfig } from '../convergentSyncConfig';
 
-const SYNC_HISTORY_STORAGE_KEY = 'netcatty_sync_history_v1';
+const SYNC_HISTORY_STORAGE_KEY = 'intelligent_terminal_sync_history_v1';
 
 /** Ensure per-provider sequence counters exist (dynamic plugins arrive late). */
 function ensureProviderSeqCounters(manager: any, provider: CloudProvider): void {
@@ -620,8 +620,8 @@ export function handleStorageEventImpl(this: any, event: StorageEvent): void {
       [SYNC_STORAGE_KEYS.PROVIDER_S3]: 's3',
     };
     let provider = providerByKey[key] as CloudProvider | undefined;
-    if (!provider && key.startsWith('netcatty_provider_plugin_v1:')) {
-      provider = key.slice('netcatty_provider_plugin_v1:'.length) as CloudProvider;
+    if (!provider && key.startsWith('intelligent_terminal_provider_plugin_v1:')) {
+      provider = key.slice('intelligent_terminal_provider_plugin_v1:'.length) as CloudProvider;
     }
     if (provider) {
       // Dynamic plugin providers may receive their first storage event before

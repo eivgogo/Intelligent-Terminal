@@ -46,7 +46,7 @@ test("utility runtime dispatches dedicated terminal ports to the exact registere
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -92,7 +92,7 @@ test("utility runtime dispatches dedicated terminal ports to the exact registere
     true,
   );
   dataPort.emit(createTerminalInterceptorEnvelope({
-    type: "netcatty:terminal-interceptor:ready",
+    type: "intelligent-terminal:terminal-interceptor:ready",
     sessionId: "session-1",
     direction: "input",
     windowBytes: 64 * 1024,
@@ -100,7 +100,7 @@ test("utility runtime dispatches dedicated terminal ports to the exact registere
   assert.equal(dataPort.closed, false);
   const data = Uint8Array.from(Buffer.from("hello")).buffer;
   dataPort.emit(createTerminalInterceptorEnvelope({
-    type: "netcatty:terminal-interceptor:chunk",
+    type: "intelligent-terminal:terminal-interceptor:chunk",
     sequence: 1,
     direction: "input",
     creditBytes: 64 * 1024,
@@ -127,7 +127,7 @@ test("utility runtime closes a terminal port when provider ownership or kind is 
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -173,7 +173,7 @@ test("utility runtime closes the transferred terminal port when the provider bel
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -219,7 +219,7 @@ test("utility runtime closes unexpected transferred ports on every lifecycle req
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -258,7 +258,7 @@ test("utility runtime rejects the retired private terminal attachment protocol",
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -268,7 +268,7 @@ test("utility runtime rejects the retired private terminal attachment protocol",
   });
   const dataPort = new FakePort();
   control.emit({
-    type: "netcatty-plugin:terminal-interceptor:attach",
+    type: "intelligent-terminal-plugin:terminal-interceptor:attach",
     attachmentId: 1,
     descriptor: { providerId: "com.example.input", direction: "input" },
   }, [dataPort]);
@@ -287,7 +287,7 @@ test("terminal ports convert synchronous throws to failures and stop using dispo
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -330,7 +330,7 @@ test("terminal ports convert synchronous throws to failures and stop using dispo
   const send = (sequence) => {
     const data = Uint8Array.from([sequence]).buffer;
     dataPort.emit(createTerminalInterceptorEnvelope({
-      type: "netcatty:terminal-interceptor:chunk",
+      type: "intelligent-terminal:terminal-interceptor:chunk",
       sequence,
       direction: "input",
       creditBytes: 64 * 1024,
@@ -358,7 +358,7 @@ test("the utility peer closes a port whose chunk bypasses the canonical terminal
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},
@@ -397,7 +397,7 @@ test("the utility peer closes a port whose chunk bypasses the canonical terminal
   const data = Uint8Array.from(Buffer.from("unsafe")).buffer;
   dataPort.emit({
     frame: {
-      type: "netcatty:terminal-interceptor:chunk",
+      type: "intelligent-terminal:terminal-interceptor:chunk",
       sequence: 1,
       direction: "input",
       creditBytes: 64 * 1024,
@@ -421,7 +421,7 @@ test("utility runtime disposal closes a terminal port while its transport helper
     config: {
       pluginId: "com.example",
       pluginVersion: "1.0.0",
-      netcattyVersion: "1.0.0",
+      intelligentTerminalVersion: "1.0.0",
       apiVersion: "1.0.0",
       enabledFeatures: [],
       environment: {},

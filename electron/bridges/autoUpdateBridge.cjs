@@ -160,7 +160,7 @@ function setupGlobalListeners() {
       version: null,
       isChecking: false,
     };
-    broadcastToAllWindows("netcatty:update:update-not-available", {});
+    broadcastToAllWindows("intelligent-terminal:update:update-not-available", {});
   });
 
   updater.on("update-available", (info) => {
@@ -177,7 +177,7 @@ function setupGlobalListeners() {
       version: info.version || null,
       isChecking: false,
     };
-    broadcastToAllWindows("netcatty:update:update-available", {
+    broadcastToAllWindows("intelligent-terminal:update:update-available", {
       version: info.version || "",
       releaseNotes:
         typeof info.releaseNotes === "string" ? info.releaseNotes : "",
@@ -187,7 +187,7 @@ function setupGlobalListeners() {
 
   updater.on("download-progress", (info) => {
     _lastStatus.percent = Math.round(info.percent ?? 0);
-    broadcastToAllWindows("netcatty:update:download-progress", {
+    broadcastToAllWindows("intelligent-terminal:update:download-progress", {
       percent: info.percent ?? 0,
       bytesPerSecond: info.bytesPerSecond ?? 0,
       transferred: info.transferred ?? 0,
@@ -198,7 +198,7 @@ function setupGlobalListeners() {
   updater.on("update-downloaded", () => {
     _isDownloading = false;
     _lastStatus = { ..._lastStatus, status: "ready", percent: 100 };
-    broadcastToAllWindows("netcatty:update:downloaded");
+    broadcastToAllWindows("intelligent-terminal:update:downloaded");
   });
 
   updater.on("error", (err) => {
@@ -224,7 +224,7 @@ function setupGlobalListeners() {
       setQuittingForUpdate(false);
     }
     _lastStatus = { ..._lastStatus, status: "error", error: errorMsg };
-    broadcastToAllWindows("netcatty:update:error", {
+    broadcastToAllWindows("intelligent-terminal:update:error", {
       error: errorMsg,
     });
   });
@@ -342,7 +342,7 @@ function getDirtyEditorWebContentsList() {
  * "save first" notice so it lands wherever the user is.
  */
 function notifyNeedsSave() {
-  broadcastToAllWindows("netcatty:update:needs-save");
+  broadcastToAllWindows("intelligent-terminal:update:needs-save");
 }
 
 /** Max time to wait for the renderer's unsaved-editors reply before the install
@@ -466,7 +466,7 @@ function broadcastToAllWindows(channel, payload) {
 
 function registerHandlers(ipcMain) {
   // ---- Check for updates ------------------------------------------------
-  ipcMain.handle("netcatty:update:check", async () => {
+  ipcMain.handle("intelligent-terminal:update:check", async () => {
     // Cancel any pending auto-check to prevent concurrent checkForUpdates()
     // calls — electron-updater rejects them and surfaces false errors.
     cancelAutoCheck();
@@ -560,7 +560,7 @@ function registerHandlers(ipcMain) {
   });
 
   // ---- Download update ---------------------------------------------------
-  ipcMain.handle("netcatty:update:download", async () => {
+  ipcMain.handle("intelligent-terminal:update:download", async () => {
     if (_isDownloading) {
       return { success: true };
     }
@@ -593,12 +593,12 @@ function registerHandlers(ipcMain) {
   });
 
   // ---- Get current update status (for late-opening windows) ---------------
-  ipcMain.handle("netcatty:update:getStatus", () => {
+  ipcMain.handle("intelligent-terminal:update:getStatus", () => {
     return { ..._lastStatus };
   });
 
   // ---- Install (quit & install) ------------------------------------------
-  ipcMain.handle("netcatty:update:install", async () => {
+  ipcMain.handle("intelligent-terminal:update:install", async () => {
     const updater = getAutoUpdater();
     if (!updater) return;
     if (_isInstalling) return;
@@ -685,13 +685,13 @@ function registerHandlers(ipcMain) {
   });
 
   // ---- Get auto-update preference -----------------------------------------
-  ipcMain.handle("netcatty:update:getAutoUpdate", () => {
+  ipcMain.handle("intelligent-terminal:update:getAutoUpdate", () => {
     return { enabled: readAutoUpdatePreference() };
   });
 
   // ---- Enable/disable auto-update ----------------------------------------
   let _prevAutoDownloadEnabled = readAutoUpdatePreference();
-  ipcMain.handle("netcatty:update:setAutoUpdate", (_event, { enabled }) => {
+  ipcMain.handle("intelligent-terminal:update:setAutoUpdate", (_event, { enabled }) => {
     const wasEnabled = _prevAutoDownloadEnabled;
     _prevAutoDownloadEnabled = !!enabled;
     const updater = getAutoUpdater();

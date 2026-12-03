@@ -44,7 +44,7 @@ export const ruAiMessages: Messages = {
   'ai.codex.connectedCustomConfig': 'Подключено через ~/.codex/config.toml',
   'ai.codex.customConfigIncomplete': 'Обнаружен пользовательский конфиг (отсутствует переменная окружения)',
   'ai.codex.customConfigHint': 'Используется пользовательский провайдер "{provider}", настроенный в ~/.codex/config.toml — вход через ChatGPT не требуется.',
-  'ai.codex.customConfigMissingEnvKey': 'Предупреждение: {envKey} не задана в переменных окружения вашей оболочки. Экспортируйте её (или запустите netcatty из оболочки, где она задана), чтобы Codex мог пройти аутентификацию.',
+  'ai.codex.customConfigMissingEnvKey': 'Предупреждение: {envKey} не задана в переменных окружения вашей оболочки. Экспортируйте её (или запустите intelligent-terminal из оболочки, где она задана), чтобы Codex мог пройти аутентификацию.',
   'ai.codex.notConnected': 'Не подключено',
   'ai.codex.statusUnknown': 'Статус неизвестен',
   'ai.codex.path': 'Путь:',
@@ -186,6 +186,18 @@ export const ruAiMessages: Messages = {
   'ai.grok.runtime.streamingJson.hint':
     'Режим headless streaming-json (grok -p --output-format streaming-json). MCP внедряется через .grok/config.toml проекта.',
 
+  // AI Pi (pi coding agent)
+  'ai.pi.title': 'Pi',
+  'ai.pi.description': 'CLI агента программирования Pi (@earendil-works/pi-coding-agent). Войдите через `pi auth login <provider>` или задайте API-ключ провайдера, затем выберите его как внешний агент.',
+  'ai.pi.detecting': 'Проверка...',
+  'ai.pi.detected': 'Обнаружено',
+  'ai.pi.notFound': 'Не найдено',
+  'ai.pi.path': 'Путь:',
+  'ai.pi.notFoundHint': 'pi не найден в PATH. Установите его командой `npm install -g @earendil-works/pi-coding-agent` или укажите путь к исполняемому файлу ниже.',
+  'ai.pi.customPathPlaceholder': 'например ~/.local/bin/pi',
+  'ai.pi.check': 'Проверить',
+  'ai.pi.resetPath': 'Сбросить',
+
   // AI Default Agent
   'ai.defaultAgent': 'Агент по умолчанию',
   'ai.defaultAgent.description': 'Агент, который будет использоваться при запуске новой AI-сессии',
@@ -248,7 +260,7 @@ export const ruAiMessages: Messages = {
   'ai.externalMcp.installCodex': 'Сначала установите Codex, затем нажмите Обновить.',
   'ai.externalMcp.installClaude': 'Сначала установите Claude Code, затем нажмите Обновить.',
   'ai.externalMcp.installGrok': 'Сначала установите Grok CLI, затем нажмите Обновить.',
-  'ai.externalMcp.conflict.description': 'Запись netcatty-external уже существует и указывает в другое место. Удалите или измените её вручную.',
+  'ai.externalMcp.conflict.description': 'Запись intelligent-terminal-external уже существует и указывает в другое место. Удалите или измените её вручную.',
   'ai.externalMcp.enableForLauncher': 'Включите External MCP, чтобы получить путь launcher.',
   'ai.externalMcp.cursor.title': 'Cursor / другие клиенты',
   'ai.externalMcp.cursor.description': 'Объедините с MCP-конфигом (например ~/.cursor/mcp.json). Не заменяйте весь файл, если там уже есть другие серверы.',

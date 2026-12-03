@@ -20,10 +20,10 @@ export const SHELL_PROMPT_END_REGEX = /(?:~[#$]\s*|[@][^\n]{0,120}[:][^\n]{0,120
 /** Minimal smoke script for verifying manual run and onOutput triggers. */
 export const SCRIPT_SMOKE_TEST = `// === Smoke test ===
 // Manual:  trigger=manual, pick a target host, click "Run now"
-// onOutput: trigger=onOutput, pattern=NETCATTY_SMOKE, save, connect to target host, then run: echo NETCATTY_SMOKE
+// onOutput: trigger=onOutput, pattern=INTELLIGENT_TERMINAL_SMOKE, save, connect to target host, then run: echo INTELLIGENT_TERMINAL_SMOKE
 //
 await nct.screen.waitForPrompt(30000);
-await nct.screen.sendLine('echo netcatty-smoke-ok');
+await nct.screen.sendLine('echo intelligent-terminal-smoke-ok');
 nct.log('Smoke test passed');
 await nct.dialog.alert('Intelligent Terminal script smoke test OK');
 `;
@@ -112,7 +112,7 @@ async function main() {
 
   if (CONFIG.RUN_SESSION_LOG) {
     nct.log('[10/12] startLog / stopLog');
-    await nct.session.startLog(\`./netcatty-it-\${tag}.log\`);
+    await nct.session.startLog(\`./intelligent-terminal-it-\${tag}.log\`);
     await nct.screen.sendLine(\`echo "\${tag}_LOGGED"\`);
     await nct.screen.waitForText(\`\${tag}_LOGGED\`, CONFIG.STEP_TIMEOUT_MS);
     await nct.session.stopLog();

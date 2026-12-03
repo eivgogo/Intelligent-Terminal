@@ -334,8 +334,8 @@ test("SCP expected symlink delete stays non-recursive after the type check", asy
     },
   };
   const client = {
-    __netcattyFileProtocol: "scp",
-    __netcattyScpBackend: backend,
+    __intelligentTerminalFileProtocol: "scp",
+    __intelligentTerminalScpBackend: backend,
   };
   const api = createFileOpsApi({
     sftpClients: new Map([["scp-1", client]]),

@@ -1,7 +1,7 @@
 import type { ShellHistoryEntry } from './models';
 import {
-  isNetcattyAiHistoryCommand,
-  isNetcattyManagedStartupHistoryCommand,
+  isIntelligentTerminalAiHistoryCommand,
+  isIntelligentTerminalManagedStartupHistoryCommand,
 } from './remoteHistory';
 
 const makeId = (): string => {
@@ -15,8 +15,8 @@ const makeId = (): string => {
 export function shouldRecordGlobalHistoryCommand(command: string): boolean {
   const cmd = command.trim();
   if (!cmd) return false;
-  if (isNetcattyAiHistoryCommand(cmd)) return false;
-  if (isNetcattyManagedStartupHistoryCommand(cmd)) return false;
+  if (isIntelligentTerminalAiHistoryCommand(cmd)) return false;
+  if (isIntelligentTerminalManagedStartupHistoryCommand(cmd)) return false;
   return true;
 }
 

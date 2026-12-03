@@ -121,7 +121,7 @@ async function withMocks(
 /**
  * A fake BrowserWindow for broadcastToAllWindows() (used by the needs-save
  * notice). Records every channel sent to its webContents so a test can assert
- * whether netcatty:update:needs-save was broadcast.
+ * whether intelligent-terminal:update:needs-save was broadcast.
  */
 function makeBroadcastWindow() {
   const sentChannels = [];
@@ -261,7 +261,7 @@ async function withLinuxPackageEnvironment({ packageType, appImage }, fn) {
       configurable: true,
     });
     if (appImage) {
-      process.env.APPIMAGE = path.join(packageDir, "Netcatty.AppImage");
+      process.env.APPIMAGE = path.join(packageDir, "Intelligent Terminal.AppImage");
     } else {
       delete process.env.APPIMAGE;
     }
@@ -343,7 +343,7 @@ test("allows the update check to reach electron-updater for a packaged Linux deb
       const ipcMain = makeIpcMain();
       bridge.registerHandlers(ipcMain);
 
-      const result = await ipcMain.invoke("netcatty:update:check");
+      const result = await ipcMain.invoke("intelligent-terminal:update:check");
       assert.equal(checkCalls, 1);
       assert.equal(result.supported, true);
       assert.equal(result.available, true);
@@ -396,7 +396,7 @@ test("install handler marks quitting-for-update before quitAndInstall", async ()
     async ({ bridge, fakeGlobalShortcut }) => {
       const ipcMain = makeIpcMain();
       bridge.registerHandlers(ipcMain);
-      await ipcMain.invoke("netcatty:update:install");
+      await ipcMain.invoke("intelligent-terminal:update:install");
 
       // The flag must be set with `true`...
       assert.deepEqual(fakeWindowManager.calls, [true]);
@@ -432,7 +432,7 @@ test("install handler is a no-op when the updater fails to load", async () => {
     async ({ bridge, fakeGlobalShortcut }) => {
       const ipcMain = makeIpcMain();
       bridge.registerHandlers(ipcMain);
-      await ipcMain.invoke("netcatty:update:install");
+      await ipcMain.invoke("intelligent-terminal:update:install");
 
       assert.deepEqual(fakeWindowManager.calls, []);
       assert.equal(fakeGlobalShortcut.cleanupCount, 0);
@@ -465,7 +465,7 @@ test("install handler rolls back quitting-for-update when quitAndInstall throws"
     async ({ bridge }) => {
       const ipcMain = makeIpcMain();
       bridge.registerHandlers(ipcMain);
-      await ipcMain.invoke("netcatty:update:install");
+      await ipcMain.invoke("intelligent-terminal:update:install");
 
       // First set true (commit), then reset to false on the synchronous throw so
       // the app doesn't get stuck bypassing the quit guard (#1215).
@@ -513,18 +513,18 @@ test("install handler reports package-manager failures and restores the app stat
         listeners.get("update-available")({ version: "1.1.18" });
         listeners.get("update-downloaded")();
         assert.equal(
-          (await ipcMain.invoke("netcatty:update:getStatus")).status,
+          (await ipcMain.invoke("intelligent-terminal:update:getStatus")).status,
           "ready",
         );
 
-        await ipcMain.invoke("netcatty:update:install");
+        await ipcMain.invoke("intelligent-terminal:update:install");
 
         assert.deepEqual(fakeWindowManager.calls, [true, false]);
         assert.equal(fakeWindowManager.isQuittingForUpdate(), false);
         // Global-shortcut cleanup runs on every platform so the app can exit
         // cleanly (the system tray was removed).
         assert.equal(fakeGlobalShortcut.cleanupCount, 1);
-        assert.deepEqual(await ipcMain.invoke("netcatty:update:getStatus"), {
+        assert.deepEqual(await ipcMain.invoke("intelligent-terminal:update:getStatus"), {
           status: "error",
           percent: 100,
           error: "authorization cancelled",
@@ -532,7 +532,7 @@ test("install handler reports package-manager failures and restores the app stat
           isChecking: false,
         });
         assert.equal(
-          broadcastWindow.sentChannels.includes("netcatty:update:error"),
+          broadcastWindow.sentChannels.includes("intelligent-terminal:update:error"),
           true,
         );
       },
@@ -576,8 +576,8 @@ test("install handler ignores concurrent install requests", async () => {
         const ipcMain = makeIpcMain();
         bridge.registerHandlers(ipcMain);
 
-        const firstInstall = ipcMain.invoke("netcatty:update:install");
-        const secondInstall = ipcMain.invoke("netcatty:update:install");
+        const firstInstall = ipcMain.invoke("intelligent-terminal:update:install");
+        const secondInstall = ipcMain.invoke("intelligent-terminal:update:install");
         assert.equal(dirtyResolvers.length, 2);
 
         dirtyResolvers.forEach((resolve) => resolve(false));
@@ -626,7 +626,7 @@ test("cancelPendingInstall releases the install guard for an immediate retry", a
         const ipcMain = makeIpcMain();
         bridge.registerHandlers(ipcMain);
 
-        await ipcMain.invoke("netcatty:update:install");
+        await ipcMain.invoke("intelligent-terminal:update:install");
         assert.equal(installCalls, 1);
         assert.deepEqual(fakeWindowManager.calls, [true]);
 
@@ -634,7 +634,7 @@ test("cancelPendingInstall releases the install guard for an immediate retry", a
         bridge.cancelPendingInstall();
         assert.deepEqual(fakeWindowManager.calls, [true, false]);
 
-        await ipcMain.invoke("netcatty:update:install");
+        await ipcMain.invoke("intelligent-terminal:update:install");
         assert.equal(installCalls, 2);
         assert.deepEqual(fakeWindowManager.calls, [true, false, true]);
       },
@@ -680,7 +680,7 @@ test("install handler watchdog clears quitting-for-update if the app never quits
       async ({ bridge }) => {
         const ipcMain = makeIpcMain();
         bridge.registerHandlers(ipcMain);
-        await ipcMain.invoke("netcatty:update:install");
+        await ipcMain.invoke("intelligent-terminal:update:install");
 
         // Committed to quit, watchdog scheduled but not yet fired.
         assert.deepEqual(fakeWindowManager.calls, [true]);
@@ -746,7 +746,7 @@ test("install handler aborts and notifies when the renderer reports dirty editor
     async ({ bridge, fakeGlobalShortcut }) => {
       const ipcMain = makeIpcMain();
       bridge.registerHandlers(ipcMain);
-      await ipcMain.invoke("netcatty:update:install");
+      await ipcMain.invoke("intelligent-terminal:update:install");
 
       // Dirty editors → the install must be fully aborted:
       // - no quitAndInstall, no setQuittingForUpdate, no bridge cleanup
@@ -756,11 +756,11 @@ test("install handler aborts and notifies when the renderer reports dirty editor
       assert.equal(fakeGlobalShortcut.cleanupCount, 0);
       // - every window is told to prompt the user to save (broadcast needs-save)
       assert.equal(
-        win1.sentChannels.includes("netcatty:update:needs-save"),
+        win1.sentChannels.includes("intelligent-terminal:update:needs-save"),
         true,
       );
       assert.equal(
-        win2.sentChannels.includes("netcatty:update:needs-save"),
+        win2.sentChannels.includes("intelligent-terminal:update:needs-save"),
         true,
       );
       // - the dirty check ran first, against the main window's webContents
@@ -838,7 +838,7 @@ test("install handler checks every registered dirty-editor window before install
     async ({ bridge, fakeGlobalShortcut }) => {
       const ipcMain = makeIpcMain();
       bridge.registerHandlers(ipcMain);
-      await ipcMain.invoke("netcatty:update:install");
+      await ipcMain.invoke("intelligent-terminal:update:install");
 
       assert.deepEqual(
         queriedWebContents,
@@ -850,7 +850,7 @@ test("install handler checks every registered dirty-editor window before install
       assert.deepEqual(fakeWindowManager.calls, []);
       assert.equal(fakeGlobalShortcut.cleanupCount, 0);
       assert.equal(
-        win.sentChannels.includes("netcatty:update:needs-save"),
+        win.sentChannels.includes("intelligent-terminal:update:needs-save"),
         true,
       );
     },
@@ -897,7 +897,7 @@ test("install handler proceeds to quitAndInstall when there are no dirty editors
       async ({ bridge, fakeGlobalShortcut }) => {
         const ipcMain = makeIpcMain();
         bridge.registerHandlers(ipcMain);
-        await ipcMain.invoke("netcatty:update:install");
+        await ipcMain.invoke("intelligent-terminal:update:install");
 
         // Clean editors → install runs as before:
         // dirty check first, then commit-to-quit, then quitAndInstall.
@@ -914,7 +914,7 @@ test("install handler proceeds to quitAndInstall when there are no dirty editors
         );
         // No needs-save broadcast when nothing is dirty.
         assert.equal(
-          win.sentChannels.includes("netcatty:update:needs-save"),
+          win.sentChannels.includes("intelligent-terminal:update:needs-save"),
           false,
         );
       },
@@ -954,7 +954,7 @@ test("install handler installs directly when no main window is reachable", async
       async ({ bridge, fakeWindowManager }) => {
         const ipcMain = makeIpcMain();
         bridge.registerHandlers(ipcMain);
-        await ipcMain.invoke("netcatty:update:install");
+        await ipcMain.invoke("intelligent-terminal:update:install");
 
         assert.equal(dirtyCheckCalled, false);
         assert.deepEqual(fakeWindowManager.calls, [true]);

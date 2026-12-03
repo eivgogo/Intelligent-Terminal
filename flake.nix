@@ -1,5 +1,5 @@
 {
-  description = "Netcatty packages";
+  description = "Intelligent Terminal packages";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -22,17 +22,17 @@
           pkgs = import nixpkgs { inherit system; };
         in
         rec {
-          netcatty = pkgs.callPackage ./nix/package.nix { };
-          default = netcatty;
+          intelligent-terminal = pkgs.callPackage ./nix/package.nix { };
+          default = intelligent-terminal;
         }
       );
 
       apps = forAllSystems (system: {
-        netcatty = {
+        intelligent-terminal = {
           type = "app";
-          program = "${nixpkgs.lib.getExe self.packages.${system}.netcatty}";
+          program = "${nixpkgs.lib.getExe self.packages.${system}.intelligent-terminal}";
         };
-        default = self.apps.${system}.netcatty;
+        default = self.apps.${system}.intelligentTerminal;
       });
     };
 }

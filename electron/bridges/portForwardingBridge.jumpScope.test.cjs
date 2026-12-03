@@ -297,7 +297,7 @@ test("jump-host startup failures clear pending keyboard-interactive prompts", as
   );
   assert.equal(
     sent.some(({ channel, payload }) =>
-      channel === "netcatty:keyboard-interactive-cancelled" &&
+      channel === "intelligent-terminal:keyboard-interactive-cancelled" &&
       payload.sessionId === "pf-jump-failure" &&
       payload.reason === "connection-ended"),
     true,

@@ -8,7 +8,7 @@ const { mcpEnvPairsToObject } = require("./injectMcp.cjs");
 const {
   buildOpenCodeNativeSkillsPermissionRules,
   buildOpenCodeSkillsPermissionRules,
-} = require("./netcattySkillsOpenCodePermissions.cjs");
+} = require("./intelligentTerminalSkillsOpenCodePermissions.cjs");
 
 const OPENCODE_IMAGE_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 const DEFAULT_OPENCODE_PORT = 4096;

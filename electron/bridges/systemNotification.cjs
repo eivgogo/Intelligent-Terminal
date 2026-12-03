@@ -47,7 +47,7 @@ function showSystemNotification({
       win.focus();
     }
     if (safeSessionId && sender && typeof sender.isDestroyed === "function" && !sender.isDestroyed()) {
-      sender.send("netcatty:tray:focusSession", safeSessionId);
+      sender.send("intelligent-terminal:tray:focusSession", safeSessionId);
     }
   });
 
@@ -56,7 +56,7 @@ function showSystemNotification({
 }
 
 function registerSystemNotificationHandlers(ipcMain, { electronModule, BrowserWindow }) {
-  ipcMain.handle("netcatty:notification:show", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:notification:show", async (event, payload) => {
     try {
       return showSystemNotification({
         Notification: electronModule?.Notification,

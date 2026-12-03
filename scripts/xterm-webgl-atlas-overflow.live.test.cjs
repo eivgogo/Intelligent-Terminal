@@ -13,7 +13,7 @@ if (!process.versions.electron) {
   const electron = require("electron");
 
   const appRoot = path.resolve(__dirname, "..");
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-xterm-webgl-overflow-"));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-xterm-webgl-overflow-"));
   electron.app.setPath("userData", userData);
   electron.app.commandLine.appendSwitch("use-angle", "swiftshader");
   electron.app.commandLine.appendSwitch("enable-unsafe-swiftshader");

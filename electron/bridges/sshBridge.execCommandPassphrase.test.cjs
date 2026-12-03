@@ -81,7 +81,7 @@ class SuccessfulSshClient extends EventEmitter {
 SuccessfulSshClient.instances = [];
 
 function createEncryptedIdentityFile(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-ssh-exec-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-ssh-exec-"));
   t.after(() => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
@@ -111,7 +111,7 @@ test("execCommand stops when an identity file passphrase prompt is cancelled", a
     on() {},
   };
   bridge.registerHandlers(ipcMain);
-  const execHandler = ipcMain.handlers.get("netcatty:ssh:exec");
+  const execHandler = ipcMain.handlers.get("intelligent-terminal:ssh:exec");
 
   await assert.rejects(
     () => execHandler(
@@ -146,7 +146,7 @@ test("execCommand applies separate host connection timeouts", async (t) => {
   };
   bridge.registerHandlers(ipcMain);
 
-  const execHandler = ipcMain.handlers.get("netcatty:ssh:exec");
+  const execHandler = ipcMain.handlers.get("intelligent-terminal:ssh:exec");
   const result = await execHandler(
     { sender: { isDestroyed: () => false, send: () => {} } },
     {

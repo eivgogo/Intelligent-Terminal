@@ -86,7 +86,7 @@ function createPluginHostService(options) {
     const packageStore = new PackageStore({
       paths,
       database,
-      netcattyVersion: options.app.getVersion(),
+      intelligentTerminalVersion: options.app.getVersion(),
       apiVersion: PLUGIN_API_VERSION,
       supportedFeatures: options.supportedFeatures ?? [],
     });
@@ -215,7 +215,7 @@ function createPluginHostService(options) {
       packageStore,
       protocol,
       paths,
-      netcattyVersion: options.app.getVersion(),
+      intelligentTerminalVersion: options.app.getVersion(),
       apiVersion: PLUGIN_API_VERSION,
       supportedFeatures: options.supportedFeatures ?? [],
       runtimeDirectory,

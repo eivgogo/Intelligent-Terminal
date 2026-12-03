@@ -8,7 +8,7 @@ function emitAppLockReopen(windows) {
       const id = win.webContents?.id;
       if (id && seen.has(id)) continue;
       if (id) seen.add(id);
-      win.webContents?.send?.("netcatty:app-lock:reopen");
+      win.webContents?.send?.("intelligent-terminal:app-lock:reopen");
     } catch {
       // ignore
     }

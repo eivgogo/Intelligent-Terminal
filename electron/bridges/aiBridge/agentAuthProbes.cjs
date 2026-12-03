@@ -269,6 +269,42 @@ function probeGrokAuth({ env, fileExists, homeDir } = {}) {
   return { authenticated: false, authSource: null };
 }
 
+// ── Pi (pi coding agent) ──
+// Credentials live in <configDir>/auth.json (PI_CODING_AGENT_DIR, default
+// ~/.pi/agent). Provider API keys in the environment also work because Pi
+// resolves them per model, so either signal counts as "authenticated".
+const PI_PROVIDER_ENV_KEYS = [
+  "ANTHROPIC_API_KEY",
+  "OPENAI_API_KEY",
+  "GOOGLE_API_KEY",
+  "GEMINI_API_KEY",
+  "XAI_API_KEY",
+  "OPENROUTER_API_KEY",
+  "DEEPSEEK_API_KEY",
+  "ZAI_API_KEY",
+  "MISTRAL_API_KEY",
+  "GROQ_API_KEY",
+];
+
+function probePiAuth({ env, fileExists, homeDir } = {}) {
+  const e = env || process.env;
+  const fx = fileExists || defaultFileExists;
+  const home = homeDir || os.homedir();
+
+  for (const key of PI_PROVIDER_ENV_KEYS) {
+    const value = typeof e[key] === "string" ? e[key].trim() : "";
+    if (value) return { authenticated: true, authSource: "env" };
+  }
+
+  const configuredDir = typeof e.PI_CODING_AGENT_DIR === "string" && e.PI_CODING_AGENT_DIR.trim()
+    ? e.PI_CODING_AGENT_DIR.trim()
+    : path.join(home, ".pi", "agent");
+  if (fx(path.join(configuredDir, "auth.json"))) {
+    return { authenticated: true, authSource: "auth-file" };
+  }
+  return { authenticated: false, authSource: null };
+}
+
 module.exports = {
   probeClaudeAuth,
   probeCopilotAuth,
@@ -276,6 +312,7 @@ module.exports = {
   probeCodebuddyAuth,
   probeCursorCliAuth,
   probeGrokAuth,
+  probePiAuth,
   CURSOR_CLI_BINARY_CANDIDATES,
   defaultRunSecurity,
   defaultRunGhAuthStatus,

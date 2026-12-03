@@ -1,7 +1,7 @@
-import { netcattyBridge } from "../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../infrastructure/services/intelligentTerminalBridge";
 
 const requireBridge = () => {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (!bridge) throw new Error("Intelligent Terminal desktop bridge is unavailable");
   return bridge;
 };
@@ -39,12 +39,12 @@ export const pluginExtensionBridge = Object.freeze({
     credentialCatalogListeners.add(listener);
     return () => credentialCatalogListeners.delete(listener);
   },
-  async detectImporter(request: Parameters<NonNullable<NetcattyBridge["detectPluginImporter"]>>[0]) {
+  async detectImporter(request: Parameters<NonNullable<IntelligentTerminalBridge["detectPluginImporter"]>>[0]) {
     const bridge = requireBridge();
     if (!bridge.detectPluginImporter) return null;
     return bridge.detectPluginImporter(request);
   },
-  async parseImporterFile(request: Parameters<NonNullable<NetcattyBridge["parsePluginImporterFile"]>>[0]) {
+  async parseImporterFile(request: Parameters<NonNullable<IntelligentTerminalBridge["parsePluginImporterFile"]>>[0]) {
     const bridge = requireBridge();
     if (!bridge.parsePluginImporterFile) throw new Error("Plugin importer bridge is unavailable");
     return bridge.parsePluginImporterFile(request);
@@ -60,17 +60,17 @@ export const pluginExtensionBridge = Object.freeze({
   async releaseImporterFile(selectionToken: string) {
     return requireBridge().releasePluginImporterFile?.(selectionToken) ?? false;
   },
-  onImporterProgress(listener: Parameters<NonNullable<NetcattyBridge["onPluginImporterProgress"]>>[0]) {
-    return netcattyBridge.get()?.onPluginImporterProgress?.(listener) ?? (() => {});
+  onImporterProgress(listener: Parameters<NonNullable<IntelligentTerminalBridge["onPluginImporterProgress"]>>[0]) {
+    return intelligentTerminalBridge.get()?.onPluginImporterProgress?.(listener) ?? (() => {});
   },
-  onAuthenticationChallenge(listener: Parameters<NonNullable<NetcattyBridge["onPluginAuthenticationChallenge"]>>[0]) {
-    return netcattyBridge.get()?.onPluginAuthenticationChallenge?.(listener) ?? (() => {});
+  onAuthenticationChallenge(listener: Parameters<NonNullable<IntelligentTerminalBridge["onPluginAuthenticationChallenge"]>>[0]) {
+    return intelligentTerminalBridge.get()?.onPluginAuthenticationChallenge?.(listener) ?? (() => {});
   },
-  onContributionsChanged(listener: Parameters<NonNullable<NetcattyBridge["onPluginContributionsChanged"]>>[0]) {
-    return netcattyBridge.get()?.onPluginContributionsChanged?.(listener) ?? (() => {});
+  onContributionsChanged(listener: Parameters<NonNullable<IntelligentTerminalBridge["onPluginContributionsChanged"]>>[0]) {
+    return intelligentTerminalBridge.get()?.onPluginContributionsChanged?.(listener) ?? (() => {});
   },
   async respondAuthenticationChallenge(
-    response: Parameters<NonNullable<NetcattyBridge["respondPluginAuthenticationChallenge"]>>[0],
+    response: Parameters<NonNullable<IntelligentTerminalBridge["respondPluginAuthenticationChallenge"]>>[0],
   ) {
     const bridge = requireBridge();
     if (!bridge.respondPluginAuthenticationChallenge) throw new Error("Plugin authentication bridge is unavailable");

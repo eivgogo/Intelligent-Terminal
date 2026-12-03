@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://netcatty.com/schemas/plugins/0.1.0-internal/plugin-contract.schema.json",
-  "title": "Netcatty Plugin Contract",
-  "description": "Canonical public contract for Netcatty plugin manifests and host RPC messages.",
+  "title": "Intelligent Terminal Plugin Contract",
+  "description": "Canonical public contract for Intelligent Terminal plugin manifests and host RPC messages.",
   "$ref": "#/$defs/PluginManifest",
   "$defs": {
     "JsonPrimitive": {
@@ -157,7 +157,7 @@
       "additionalProperties": false
     },
     "CredentialRef": {
-      "description": "An opaque host-issued reference to a Netcatty-owned credential. The host validates ownership and provider-operation scope before issuing a plaintext lease.",
+      "description": "An opaque host-issued reference to a Intelligent Terminal-owned credential. The host validates ownership and provider-operation scope before issuing a plaintext lease.",
       "type": "object",
       "required": ["kind", "id"],
       "properties": {
@@ -369,18 +369,18 @@
     },
     "PluginEngines": {
       "type": "object",
-      "required": ["netcatty", "api"],
+      "required": ["intelligent-terminal", "api"],
       "properties": {
-        "netcatty": { "$ref": "#/$defs/SemverRange" },
+        "intelligent-terminal": { "$ref": "#/$defs/SemverRange" },
         "api": { "$ref": "#/$defs/SemverRange" }
       },
       "additionalProperties": false
     },
     "PluginEngineHeader": {
       "type": "object",
-      "required": ["netcatty", "api"],
+      "required": ["intelligent-terminal", "api"],
       "properties": {
-        "netcatty": { "$ref": "#/$defs/SemverRange" },
+        "intelligent-terminal": { "$ref": "#/$defs/SemverRange" },
         "api": { "$ref": "#/$defs/SemverRange" }
       },
       "additionalProperties": true
@@ -952,13 +952,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256,
-          "description": "Source id of an identity or key draft in the same import. Netcatty maps it to the newly persisted host-owned credential id."
+          "description": "Source id of an identity or key draft in the same import. Intelligent Terminal maps it to the newly persisted host-owned credential id."
         }
       },
       "additionalProperties": false
     },
     "ImporterHostDraft": {
-      "description": "A host draft normalized by Netcatty before Vault persistence. Executable startup commands and plaintext built-in credentials are intentionally not part of this public importer shape.",
+      "description": "A host draft normalized by Intelligent Terminal before Vault persistence. Executable startup commands and plaintext built-in credentials are intentionally not part of this public importer shape.",
       "type": "object",
       "anyOf": [
         {
@@ -1824,7 +1824,7 @@
       "type": "object",
       "required": ["type", "sessionId", "direction", "windowBytes"],
       "properties": {
-        "type": { "const": "netcatty:terminal-interceptor:ready" },
+        "type": { "const": "intelligent-terminal:terminal-interceptor:ready" },
         "sessionId": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^\\u0000]+$" },
         "direction": { "$ref": "#/$defs/TerminalInterceptorDirection" },
         "windowBytes": { "$ref": "#/$defs/TerminalInterceptorWindowBytes" }
@@ -1835,7 +1835,7 @@
       "type": "object",
       "required": ["type", "sequence", "direction", "creditBytes", "byteLength"],
       "properties": {
-        "type": { "const": "netcatty:terminal-interceptor:chunk" },
+        "type": { "const": "intelligent-terminal:terminal-interceptor:chunk" },
         "sequence": { "$ref": "#/$defs/SafePositiveInteger" },
         "direction": { "$ref": "#/$defs/TerminalInterceptorDirection" },
         "creditBytes": { "$ref": "#/$defs/TerminalInterceptorCreditBytes" },
@@ -1847,7 +1847,7 @@
       "type": "object",
       "required": ["type", "sequence", "status", "creditBytes", "byteLength"],
       "properties": {
-        "type": { "const": "netcatty:terminal-interceptor:result" },
+        "type": { "const": "intelligent-terminal:terminal-interceptor:result" },
         "sequence": { "$ref": "#/$defs/SafePositiveInteger" },
         "status": { "const": "ok" },
         "creditBytes": { "$ref": "#/$defs/TerminalInterceptorChunkByteLength" },
@@ -1859,7 +1859,7 @@
       "type": "object",
       "required": ["type", "sequence", "status"],
       "properties": {
-        "type": { "const": "netcatty:terminal-interceptor:result" },
+        "type": { "const": "intelligent-terminal:terminal-interceptor:result" },
         "sequence": { "$ref": "#/$defs/SafePositiveInteger" },
         "status": { "const": "failed" }
       },
@@ -1875,9 +1875,9 @@
     },
     "RuntimeInitializeParams": {
       "type": "object",
-      "required": ["netcattyVersion", "apiVersion", "supportedFeatures"],
+      "required": ["intelligentTerminalVersion", "apiVersion", "supportedFeatures"],
       "properties": {
-        "netcattyVersion": { "$ref": "#/$defs/SemanticVersion" },
+        "intelligentTerminalVersion": { "$ref": "#/$defs/SemanticVersion" },
         "apiVersion": { "$ref": "#/$defs/SemanticVersion" },
         "supportedFeatures": {
           "type": "array",

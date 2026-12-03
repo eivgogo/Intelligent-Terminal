@@ -268,7 +268,7 @@ test("clearSessionLogsDir unions worker-owned active paths with main-process str
 
     const result = await clearSessionLogsDir(null, { directory }, terminalWorkerManager);
 
-    assert.equal(requestedChannel, "netcatty:sessionLogs:getActivePaths");
+    assert.equal(requestedChannel, "intelligent-terminal:sessionLogs:getActivePaths");
     assert.equal(result.success, true);
     assert.equal(result.failedCount, 0);
     assert.equal(result.deletedCount, 2); // stale sibling + pure stale host
@@ -719,7 +719,7 @@ test("registerHandlers taps terminal worker output into main-process manual sess
   assert.equal(typeof outputTap, "function");
 
   try {
-    const startResult = await handlers.get("netcatty:sessionLog:manualStart")(null, {
+    const startResult = await handlers.get("intelligent-terminal:sessionLog:manualStart")(null, {
       sessionId,
       sessionName: "worker host",
       preferredDirectory: directory,
@@ -734,7 +734,7 @@ test("registerHandlers taps terminal worker output into main-process manual sess
     outputTap("other-session", "ignored\r\n");
     outputTap(sessionId, undefined);
 
-    const stopResult = await handlers.get("netcatty:sessionLog:manualStop")(null, { sessionId });
+    const stopResult = await handlers.get("intelligent-terminal:sessionLog:manualStop")(null, { sessionId });
     assert.equal(stopResult.success, true);
     assert.equal(stopResult.stopped, true);
     assert.equal(fs.readFileSync(filePath, "utf8"), "root@host:~# ls\r\nfile\r\n");

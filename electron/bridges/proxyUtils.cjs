@@ -74,7 +74,7 @@ function createProcessSocket(child) {
     socket.setNoDelay = () => socket;
     socket.setKeepAlive = () => socket;
     socket.setTimeout = () => socket;
-    socket.__netcattyOnProxyReady = (callback) => {
+    socket.__intelligentTerminalOnProxyReady = (callback) => {
         if (proxyReady) queueMicrotask(callback);
         else proxyReadyCallbacks.add(callback);
     };
@@ -91,8 +91,8 @@ function createProcessSocket(child) {
 }
 
 function runWhenProxyConnectionReady(socket, callback) {
-    if (typeof socket?.__netcattyOnProxyReady === "function") {
-        socket.__netcattyOnProxyReady(callback);
+    if (typeof socket?.__intelligentTerminalOnProxyReady === "function") {
+        socket.__intelligentTerminalOnProxyReady(callback);
         return;
     }
     callback();

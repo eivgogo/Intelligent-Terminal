@@ -50,25 +50,25 @@ test("terminal worker mode proxies all terminal starts and control commands", as
   terminalBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
   for (const channel of [
-    "netcatty:local:start",
-    "netcatty:telnet:start",
-    "netcatty:mosh:start",
-    "netcatty:et:start",
-    "netcatty:serial:start",
-    "netcatty:close:await",
+    "intelligent-terminal:local:start",
+    "intelligent-terminal:telnet:start",
+    "intelligent-terminal:mosh:start",
+    "intelligent-terminal:et:start",
+    "intelligent-terminal:serial:start",
+    "intelligent-terminal:close:await",
   ]) {
     assert.equal(ipcMain.handlers.has(channel), true, `${channel} should be proxied as a request`);
     await ipcMain.handlers.get(channel)(fakeEvent, { sessionId: channel });
   }
 
   for (const channel of [
-    "netcatty:write",
-    "netcatty:interrupt",
-    "netcatty:resize",
-    "netcatty:pty:clear",
-    "netcatty:flow",
-    "netcatty:flow:ack",
-    "netcatty:close",
+    "intelligent-terminal:write",
+    "intelligent-terminal:interrupt",
+    "intelligent-terminal:resize",
+    "intelligent-terminal:pty:clear",
+    "intelligent-terminal:flow",
+    "intelligent-terminal:flow:ack",
+    "intelligent-terminal:close",
   ]) {
     assert.equal(ipcMain.listeners.has(channel), true, `${channel} should be proxied as a send`);
     ipcMain.listeners.get(channel)(fakeEvent, { sessionId: channel });
@@ -77,24 +77,24 @@ test("terminal worker mode proxies all terminal starts and control commands", as
   assert.deepEqual(
     terminalWorkerManager.requests.map((entry) => entry.channel),
     [
-      "netcatty:local:start",
-      "netcatty:telnet:start",
-      "netcatty:mosh:start",
-      "netcatty:et:start",
-      "netcatty:serial:start",
-      "netcatty:close:await",
+      "intelligent-terminal:local:start",
+      "intelligent-terminal:telnet:start",
+      "intelligent-terminal:mosh:start",
+      "intelligent-terminal:et:start",
+      "intelligent-terminal:serial:start",
+      "intelligent-terminal:close:await",
     ],
   );
   assert.deepEqual(
     terminalWorkerManager.sends.map((entry) => entry.channel),
     [
-      "netcatty:write",
-      "netcatty:interrupt",
-      "netcatty:resize",
-      "netcatty:pty:clear",
-      "netcatty:flow",
-      "netcatty:flow:ack",
-      "netcatty:close",
+      "intelligent-terminal:write",
+      "intelligent-terminal:interrupt",
+      "intelligent-terminal:resize",
+      "intelligent-terminal:pty:clear",
+      "intelligent-terminal:flow",
+      "intelligent-terminal:flow:ack",
+      "intelligent-terminal:close",
     ],
   );
 });
@@ -106,15 +106,15 @@ test("terminal worker mode proxies SSH session and remote helper requests", asyn
   sshBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
   for (const channel of [
-    "netcatty:start",
-    "netcatty:ssh:exec",
-    "netcatty:ssh:pwd",
-    "netcatty:ssh:remoteInfo",
-    "netcatty:ssh:distroInfo",
-    "netcatty:ssh:readRemoteHistory",
-    "netcatty:ssh:listdir",
-    "netcatty:ssh:stats",
-    "netcatty:ssh:setEncoding",
+    "intelligent-terminal:start",
+    "intelligent-terminal:ssh:exec",
+    "intelligent-terminal:ssh:pwd",
+    "intelligent-terminal:ssh:remoteInfo",
+    "intelligent-terminal:ssh:distroInfo",
+    "intelligent-terminal:ssh:readRemoteHistory",
+    "intelligent-terminal:ssh:listdir",
+    "intelligent-terminal:ssh:stats",
+    "intelligent-terminal:ssh:setEncoding",
   ]) {
     assert.equal(ipcMain.handlers.has(channel), true, `${channel} should be proxied`);
     await ipcMain.handlers.get(channel)(fakeEvent, { sessionId: "ssh-1" });
@@ -123,15 +123,15 @@ test("terminal worker mode proxies SSH session and remote helper requests", asyn
   assert.deepEqual(
     terminalWorkerManager.requests.map((entry) => entry.channel),
     [
-      "netcatty:start",
-      "netcatty:ssh:exec",
-      "netcatty:ssh:pwd",
-      "netcatty:ssh:remoteInfo",
-      "netcatty:ssh:distroInfo",
-      "netcatty:ssh:readRemoteHistory",
-      "netcatty:ssh:listdir",
-      "netcatty:ssh:stats",
-      "netcatty:ssh:setEncoding",
+      "intelligent-terminal:start",
+      "intelligent-terminal:ssh:exec",
+      "intelligent-terminal:ssh:pwd",
+      "intelligent-terminal:ssh:remoteInfo",
+      "intelligent-terminal:ssh:distroInfo",
+      "intelligent-terminal:ssh:readRemoteHistory",
+      "intelligent-terminal:ssh:listdir",
+      "intelligent-terminal:ssh:stats",
+      "intelligent-terminal:ssh:setEncoding",
     ],
   );
   assert.equal(
@@ -157,7 +157,7 @@ test("terminal worker mode keeps main-process keyboard-interactive responses in 
   );
   sshBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
-  const result = await ipcMain.handlers.get("netcatty:keyboard-interactive:respond")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:keyboard-interactive:respond")(
     fakeEvent,
     { requestId, responses: ["123456"], cancelled: false },
   );
@@ -196,14 +196,14 @@ test("terminal worker mode keeps main-process passphrase responses in the main p
   const requestId = sent[0].payload.requestId;
   sshBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
-  const wrongResult = await ipcMain.handlers.get("netcatty:passphrase:respond")(
+  const wrongResult = await ipcMain.handlers.get("intelligent-terminal:passphrase:respond")(
     { sender: { id: fakeEvent.sender.id + 1 } },
     { requestId, passphrase: "stolen", cancelled: false },
   );
   assert.deepEqual(wrongResult, { success: false, error: "Wrong sender" });
   assert.equal(passphraseHandler.getRequests().has(requestId), true);
 
-  const result = await ipcMain.handlers.get("netcatty:passphrase:respond")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:passphrase:respond")(
     fakeEvent,
     { requestId, passphrase: "secret", cancelled: false },
   );
@@ -232,14 +232,14 @@ test("terminal worker mode keeps main-process host-key responses in the main pro
   const requestId = sent[0].payload.requestId;
   sshBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
-  const wrongResult = await ipcMain.handlers.get("netcatty:host-key:respond")(
+  const wrongResult = await ipcMain.handlers.get("intelligent-terminal:host-key:respond")(
     { sender: { id: fakeEvent.sender.id + 1 } },
     { requestId, accept: true, addToKnownHosts: false },
   );
   assert.deepEqual(wrongResult, { success: false, error: "Wrong sender" });
   assert.equal(hostKeyVerifier.getRequests().has(requestId), true);
 
-  const result = await ipcMain.handlers.get("netcatty:host-key:respond")(
+  const result = await ipcMain.handlers.get("intelligent-terminal:host-key:respond")(
     fakeEvent,
     { requestId, accept: true, addToKnownHosts: false },
   );
@@ -256,9 +256,9 @@ test("terminal worker mode forwards worker-owned authentication responses", asyn
   sshBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
   for (const channel of [
-    "netcatty:keyboard-interactive:respond",
-    "netcatty:passphrase:respond",
-    "netcatty:host-key:respond",
+    "intelligent-terminal:keyboard-interactive:respond",
+    "intelligent-terminal:passphrase:respond",
+    "intelligent-terminal:host-key:respond",
   ]) {
     const result = await ipcMain.handlers.get(channel)(fakeEvent, { requestId: `worker-${channel}` });
     assert.deepEqual(result, { ok: true, channel });
@@ -267,9 +267,9 @@ test("terminal worker mode forwards worker-owned authentication responses", asyn
   assert.deepEqual(
     terminalWorkerManager.requests.map((entry) => entry.channel),
     [
-      "netcatty:keyboard-interactive:respond",
-      "netcatty:passphrase:respond",
-      "netcatty:host-key:respond",
+      "intelligent-terminal:keyboard-interactive:respond",
+      "intelligent-terminal:passphrase:respond",
+      "intelligent-terminal:host-key:respond",
     ],
   );
 });
@@ -284,20 +284,20 @@ test("terminal worker mode proxies SFTP and surrounding file operations", async 
   fileWatcherBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
   for (const channel of [
-    "netcatty:sftp:openForSession",
-    "netcatty:sftp:list",
-    "netcatty:sftp:write",
-    "netcatty:sftp:downloadToLocal",
-    "netcatty:sftp:uploadLocal",
-    "netcatty:sftp:close",
-    "netcatty:transfer:start",
-    "netcatty:transfer:retain-sftp-session",
-    "netcatty:transfer:release-sftp-session",
-    "netcatty:transfer:cancel",
-    "netcatty:compress:start",
-    "netcatty:compress:checkSupport",
-    "netcatty:filewatch:start",
-    "netcatty:filewatch:registerTempFile",
+    "intelligent-terminal:sftp:openForSession",
+    "intelligent-terminal:sftp:list",
+    "intelligent-terminal:sftp:write",
+    "intelligent-terminal:sftp:downloadToLocal",
+    "intelligent-terminal:sftp:uploadLocal",
+    "intelligent-terminal:sftp:close",
+    "intelligent-terminal:transfer:start",
+    "intelligent-terminal:transfer:retain-sftp-session",
+    "intelligent-terminal:transfer:release-sftp-session",
+    "intelligent-terminal:transfer:cancel",
+    "intelligent-terminal:compress:start",
+    "intelligent-terminal:compress:checkSupport",
+    "intelligent-terminal:filewatch:start",
+    "intelligent-terminal:filewatch:registerTempFile",
   ]) {
     assert.equal(ipcMain.handlers.has(channel), true, `${channel} should be proxied`);
     await ipcMain.handlers.get(channel)(fakeEvent, { sessionId: "ssh-1", sftpId: "sftp-1" });
@@ -306,20 +306,20 @@ test("terminal worker mode proxies SFTP and surrounding file operations", async 
   assert.deepEqual(
     terminalWorkerManager.requests.map((entry) => entry.channel),
     [
-      "netcatty:sftp:openForSession",
-      "netcatty:sftp:list",
-      "netcatty:sftp:write",
-      "netcatty:sftp:downloadToLocal",
-      "netcatty:sftp:uploadLocal",
-      "netcatty:sftp:close",
-      "netcatty:transfer:start",
-      "netcatty:transfer:retain-sftp-session",
-      "netcatty:transfer:release-sftp-session",
-      "netcatty:transfer:cancel",
-      "netcatty:compress:start",
-      "netcatty:compress:checkSupport",
-      "netcatty:filewatch:start",
-      "netcatty:filewatch:registerTempFile",
+      "intelligent-terminal:sftp:openForSession",
+      "intelligent-terminal:sftp:list",
+      "intelligent-terminal:sftp:write",
+      "intelligent-terminal:sftp:downloadToLocal",
+      "intelligent-terminal:sftp:uploadLocal",
+      "intelligent-terminal:sftp:close",
+      "intelligent-terminal:transfer:start",
+      "intelligent-terminal:transfer:retain-sftp-session",
+      "intelligent-terminal:transfer:release-sftp-session",
+      "intelligent-terminal:transfer:cancel",
+      "intelligent-terminal:compress:start",
+      "intelligent-terminal:compress:checkSupport",
+      "intelligent-terminal:filewatch:start",
+      "intelligent-terminal:filewatch:registerTempFile",
     ],
   );
 });
@@ -337,12 +337,12 @@ test("terminal worker mode proxies system management requests", async () => {
   systemManagerBridge.registerHandlers(ipcMain, { terminalWorkerManager });
 
   for (const channel of [
-    "netcatty:system:probeCapabilities",
-    "netcatty:system:listProcesses",
-    "netcatty:system:setupOsc7Tracking",
-    "netcatty:system:listTmuxSessions",
-    "netcatty:system:listDockerContainers",
-    "netcatty:system:listAccelerators",
+    "intelligent-terminal:system:probeCapabilities",
+    "intelligent-terminal:system:listProcesses",
+    "intelligent-terminal:system:setupOsc7Tracking",
+    "intelligent-terminal:system:listTmuxSessions",
+    "intelligent-terminal:system:listDockerContainers",
+    "intelligent-terminal:system:listAccelerators",
   ]) {
     assert.equal(ipcMain.handlers.has(channel), true, `${channel} should be proxied`);
     await ipcMain.handlers.get(channel)(fakeEvent, { sessionId: "ssh-1" });
@@ -351,12 +351,12 @@ test("terminal worker mode proxies system management requests", async () => {
   assert.deepEqual(
     terminalWorkerManager.requests.map((entry) => entry.channel),
     [
-      "netcatty:system:probeCapabilities",
-      "netcatty:system:listProcesses",
-      "netcatty:system:setupOsc7Tracking",
-      "netcatty:system:listTmuxSessions",
-      "netcatty:system:listDockerContainers",
-      "netcatty:system:listAccelerators",
+      "intelligent-terminal:system:probeCapabilities",
+      "intelligent-terminal:system:listProcesses",
+      "intelligent-terminal:system:setupOsc7Tracking",
+      "intelligent-terminal:system:listTmuxSessions",
+      "intelligent-terminal:system:listDockerContainers",
+      "intelligent-terminal:system:listAccelerators",
     ],
   );
 });

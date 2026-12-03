@@ -335,14 +335,14 @@ terminalUrgentInputPorts.register();
 // (disposed on unmount); delivery is gated by closedTerminalDataSessions so
 // events stop after exit/close and resume automatically when a session
 // restarts with the same id.
-ipcRenderer.on("netcatty:zmodem:detect", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:zmodem:detect", (_event, payload) => {
   if (closedTerminalDataSessions.has(payload.sessionId)) return;
   const set = zmodemListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => { try { cb({ type: "detect", ...payload }); } catch {} });
 });
 
-ipcRenderer.on("netcatty:window:terminalPopupConfig", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:window:terminalPopupConfig", (_event, payload) => {
   // Always retain last config so a late/remounted subscriber (AppLockGate delay,
   // React Strict Mode remount) still receives it via lastPayload replay.
   terminalPopupConfigState.lastPayload = payload;
@@ -359,31 +359,31 @@ ipcRenderer.on("netcatty:window:terminalPopupConfig", (_event, payload) => {
     }
   });
 });
-ipcRenderer.on("netcatty:zmodem:progress", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:zmodem:progress", (_event, payload) => {
   if (closedTerminalDataSessions.has(payload.sessionId)) return;
   const set = zmodemListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => { try { cb({ type: "progress", ...payload }); } catch {} });
 });
-ipcRenderer.on("netcatty:zmodem:complete", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:zmodem:complete", (_event, payload) => {
   if (closedTerminalDataSessions.has(payload.sessionId)) return;
   const set = zmodemListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => { try { cb({ type: "complete", ...payload }); } catch {} });
 });
-ipcRenderer.on("netcatty:zmodem:error", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:zmodem:error", (_event, payload) => {
   if (closedTerminalDataSessions.has(payload.sessionId)) return;
   const set = zmodemListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => { try { cb({ type: "error", ...payload }); } catch {} });
 });
-ipcRenderer.on("netcatty:zmodem:overwrite-request", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:zmodem:overwrite-request", (_event, payload) => {
   if (closedTerminalDataSessions.has(payload.sessionId)) return;
   const set = zmodemOverwriteListeners.get(payload.sessionId);
   if (set) set.forEach((cb) => cb(payload));
 });
 
-ipcRenderer.on("netcatty:data", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:data", (_event, payload) => {
   deliverTerminalData(payload?.sessionId, payload?.data, {
     syntheticEcho: payload?.syntheticEcho,
     meta: payload?.meta,
@@ -394,7 +394,7 @@ ipcRenderer.on("netcatty:data", (_event, payload) => {
 // subscribers and disposed on unmount. Delivery is gated by
 // closedTerminalDataSessions (see zmodem handlers above), so events stop after
 // exit/close and resume when a session restarts with the same id.
-ipcRenderer.on("netcatty:exit", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:exit", (_event, payload) => {
   const sessionId = payload?.sessionId;
   if (!sessionId) return;
   const wasClosed = closedTerminalDataSessions.has(sessionId);
@@ -420,7 +420,7 @@ ipcRenderer.on("netcatty:exit", (_event, payload) => {
 });
 
 // Chain progress events (for jump host connections)
-ipcRenderer.on("netcatty:chain:progress", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:chain:progress", (_event, payload) => {
   const { sessionId, hop, total, label, status, error } = payload;
   // Notify all registered chain progress listeners
   chainProgressListeners.forEach((cb) => {
@@ -432,7 +432,7 @@ ipcRenderer.on("netcatty:chain:progress", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:connection-reuse:fallback", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:connection-reuse:fallback", (_event, payload) => {
   connectionReuseFallbackListeners.forEach((cb) => {
     try {
       cb(payload.sessionId, payload.sourceSessionId);
@@ -443,7 +443,7 @@ ipcRenderer.on("netcatty:connection-reuse:fallback", (_event, payload) => {
 });
 
 // SFTP connection progress events (auth method logs)
-ipcRenderer.on("netcatty:sftp:connection-progress", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:sftp:connection-progress", (_event, payload) => {
   sftpConnectionProgressListeners.forEach((cb) => {
     try {
       cb(payload.sessionId, payload.label, payload.status, payload.detail);
@@ -453,7 +453,7 @@ ipcRenderer.on("netcatty:sftp:connection-progress", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:languageChanged", (_event, language) => {
+ipcRenderer.on("intelligent-terminal:languageChanged", (_event, language) => {
   languageChangeListeners.forEach((cb) => {
     try {
       cb(language);
@@ -463,7 +463,7 @@ ipcRenderer.on("netcatty:languageChanged", (_event, language) => {
   });
 });
 
-ipcRenderer.on("netcatty:window:fullscreen-changed", (_event, isFullscreen) => {
+ipcRenderer.on("intelligent-terminal:window:fullscreen-changed", (_event, isFullscreen) => {
   fullscreenChangeListeners.forEach((cb) => {
     try {
       cb(isFullscreen);
@@ -473,7 +473,7 @@ ipcRenderer.on("netcatty:window:fullscreen-changed", (_event, isFullscreen) => {
   });
 });
 
-ipcRenderer.on("netcatty:window:shown", () => {
+ipcRenderer.on("intelligent-terminal:window:shown", () => {
   windowShownListeners.forEach((cb) => {
     try {
       cb();
@@ -483,7 +483,7 @@ ipcRenderer.on("netcatty:window:shown", () => {
   });
 });
 
-ipcRenderer.on("netcatty:window:focus-requested", () => {
+ipcRenderer.on("intelligent-terminal:window:focus-requested", () => {
   windowFocusRequestedListeners.forEach((cb) => {
     try {
       cb();
@@ -493,7 +493,7 @@ ipcRenderer.on("netcatty:window:focus-requested", () => {
   });
 });
 
-ipcRenderer.on("netcatty:window:will-hide", () => {
+ipcRenderer.on("intelligent-terminal:window:will-hide", () => {
   windowWillHideListeners.forEach((cb) => {
     try {
       cb();
@@ -506,7 +506,7 @@ ipcRenderer.on("netcatty:window:will-hide", () => {
 
 
 // Authentication failed events
-ipcRenderer.on("netcatty:auth:failed", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:auth:failed", (_event, payload) => {
   const set = authFailedListeners.get(payload.sessionId);
   if (set) {
     set.forEach((cb) => {
@@ -519,7 +519,7 @@ ipcRenderer.on("netcatty:auth:failed", (_event, payload) => {
   }
 });
 
-ipcRenderer.on("netcatty:telnet:auto-login-complete", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:telnet:auto-login-complete", (_event, payload) => {
   const set = telnetAutoLoginCompleteListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => {
@@ -531,7 +531,7 @@ ipcRenderer.on("netcatty:telnet:auto-login-complete", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:telnet:auto-login-cancelled", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:telnet:auto-login-cancelled", (_event, payload) => {
   const set = telnetAutoLoginCancelledListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => {
@@ -543,7 +543,7 @@ ipcRenderer.on("netcatty:telnet:auto-login-cancelled", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:mosh:ready", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:mosh:ready", (_event, payload) => {
   const set = moshSessionReadyListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => {
@@ -555,7 +555,7 @@ ipcRenderer.on("netcatty:mosh:ready", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:telnet:echo-mode", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:telnet:echo-mode", (_event, payload) => {
   const set = telnetEchoModeListeners.get(payload.sessionId);
   if (!set) return;
   set.forEach((cb) => {
@@ -568,7 +568,7 @@ ipcRenderer.on("netcatty:telnet:echo-mode", (_event, payload) => {
 });
 
 // Keyboard-interactive authentication events (2FA/MFA)
-ipcRenderer.on("netcatty:keyboard-interactive", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:keyboard-interactive", (_event, payload) => {
   keyboardInteractiveListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -578,7 +578,7 @@ ipcRenderer.on("netcatty:keyboard-interactive", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:keyboard-interactive-cancelled", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:keyboard-interactive-cancelled", (_event, payload) => {
   keyboardInteractiveCancelledListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -588,7 +588,7 @@ ipcRenderer.on("netcatty:keyboard-interactive-cancelled", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:host-key:verify", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:host-key:verify", (_event, payload) => {
   hostKeyVerificationListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -599,7 +599,7 @@ ipcRenderer.on("netcatty:host-key:verify", (_event, payload) => {
 });
 
 // Passphrase request events for encrypted SSH keys
-ipcRenderer.on("netcatty:passphrase-request", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:passphrase-request", (_event, payload) => {
   passphraseListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -610,7 +610,7 @@ ipcRenderer.on("netcatty:passphrase-request", (_event, payload) => {
 });
 
 // Passphrase timeout events (request expired)
-ipcRenderer.on("netcatty:passphrase-timeout", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:passphrase-timeout", (_event, payload) => {
   passphraseTimeoutListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -621,7 +621,7 @@ ipcRenderer.on("netcatty:passphrase-timeout", (_event, payload) => {
 });
 
 // Passphrase cancelled events (request ended because the owning operation stopped)
-ipcRenderer.on("netcatty:passphrase-cancelled", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:passphrase-cancelled", (_event, payload) => {
   passphraseCancelledListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -632,7 +632,7 @@ ipcRenderer.on("netcatty:passphrase-cancelled", (_event, payload) => {
 });
 
 // Passphrase auth failed events (saved passphrase was wrong)
-ipcRenderer.on("netcatty:passphrase-auth-failed", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:passphrase-auth-failed", (_event, payload) => {
   passphraseAuthFailedListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -643,7 +643,7 @@ ipcRenderer.on("netcatty:passphrase-auth-failed", (_event, payload) => {
 });
 
 // Auto-update events
-ipcRenderer.on("netcatty:update:update-available", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:update:update-available", (_event, payload) => {
   updateAvailableListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -653,7 +653,7 @@ ipcRenderer.on("netcatty:update:update-available", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:update:update-not-available", () => {
+ipcRenderer.on("intelligent-terminal:update:update-not-available", () => {
   updateNotAvailableListeners.forEach((cb) => {
     try {
       cb();
@@ -663,7 +663,7 @@ ipcRenderer.on("netcatty:update:update-not-available", () => {
   });
 });
 
-ipcRenderer.on("netcatty:update:download-progress", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:update:download-progress", (_event, payload) => {
   updateDownloadProgressListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -673,7 +673,7 @@ ipcRenderer.on("netcatty:update:download-progress", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:update:downloaded", () => {
+ipcRenderer.on("intelligent-terminal:update:downloaded", () => {
   updateDownloadedListeners.forEach((cb) => {
     try {
       cb();
@@ -683,7 +683,7 @@ ipcRenderer.on("netcatty:update:downloaded", () => {
   });
 });
 
-ipcRenderer.on("netcatty:update:error", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:update:error", (_event, payload) => {
   updateErrorListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -694,7 +694,7 @@ ipcRenderer.on("netcatty:update:error", (_event, payload) => {
 });
 
 // Update can't install yet because there are unsaved editors (#1215).
-ipcRenderer.on("netcatty:update:needs-save", () => {
+ipcRenderer.on("intelligent-terminal:update:needs-save", () => {
   updateNeedsSaveListeners.forEach((cb) => {
     try {
       cb();
@@ -704,11 +704,11 @@ ipcRenderer.on("netcatty:update:needs-save", () => {
   });
 });
 
-ipcRenderer.on("netcatty:sftp:global-transfer", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:sftp:global-transfer", (_event, payload) => {
   dispatchGlobalSftpTransferEvent(payload);
 });
 
-ipcRenderer.on("netcatty:plugins:contributions-changed", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:plugins:contributions-changed", (_event, payload) => {
   dispatchPluginContributionsChanged(payload);
 });
 
@@ -716,7 +716,7 @@ ipcRenderer.on("netcatty:plugins:contributions-changed", (_event, payload) => {
 const portForwardStatusListeners = new Map();
 const portForwardRuntimeListeners = new Set();
 
-ipcRenderer.on("netcatty:portforward:status", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:portforward:status", (_event, payload) => {
   const { tunnelId, status, error } = payload;
   const callbacks = portForwardStatusListeners.get(tunnelId);
   if (callbacks) {
@@ -730,7 +730,7 @@ ipcRenderer.on("netcatty:portforward:status", (_event, payload) => {
   }
 });
 
-ipcRenderer.on("netcatty:portforward:runtime", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:portforward:runtime", (_event, payload) => {
   portForwardRuntimeListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -745,7 +745,7 @@ const fileWatchSyncedListeners = new Set();
 const fileWatchErrorListeners = new Set();
 const fileWatchStoppedListeners = new Set();
 
-ipcRenderer.on("netcatty:filewatch:synced", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:filewatch:synced", (_event, payload) => {
   fileWatchSyncedListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -755,7 +755,7 @@ ipcRenderer.on("netcatty:filewatch:synced", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:filewatch:error", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:filewatch:error", (_event, payload) => {
   fileWatchErrorListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -765,7 +765,7 @@ ipcRenderer.on("netcatty:filewatch:error", (_event, payload) => {
   });
 });
 
-ipcRenderer.on("netcatty:filewatch:stopped", (_event, payload) => {
+ipcRenderer.on("intelligent-terminal:filewatch:stopped", (_event, payload) => {
   fileWatchStoppedListeners.forEach((cb) => {
     try {
       cb(payload);
@@ -829,16 +829,16 @@ const api = createPreloadApi({
 
 // Fig autocomplete spec loading via main process
 const figSpecApi = {
-  listFigSpecs: () => ipcRenderer.invoke("netcatty:figspec:list"),
-  loadFigSpec: (commandName) => ipcRenderer.invoke("netcatty:figspec:load", commandName),
-  listAutocompleteRemoteDir: (sessionId, dirPath, foldersOnly, filterPrefix, limit) => ipcRenderer.invoke("netcatty:ssh:listdir", {
+  listFigSpecs: () => ipcRenderer.invoke("intelligent-terminal:figspec:list"),
+  loadFigSpec: (commandName) => ipcRenderer.invoke("intelligent-terminal:figspec:load", commandName),
+  listAutocompleteRemoteDir: (sessionId, dirPath, foldersOnly, filterPrefix, limit) => ipcRenderer.invoke("intelligent-terminal:ssh:listdir", {
     sessionId,
     path: dirPath,
     foldersOnly,
     filterPrefix,
     limit,
   }),
-  listAutocompleteLocalDir: (dirPath, foldersOnly, filterPrefix, limit) => ipcRenderer.invoke("netcatty:local:listdir", {
+  listAutocompleteLocalDir: (dirPath, foldersOnly, filterPrefix, limit) => ipcRenderer.invoke("intelligent-terminal:local:listdir", {
     path: dirPath,
     foldersOnly,
     filterPrefix,
@@ -846,11 +846,11 @@ const figSpecApi = {
   }),
 };
 
-// Merge with existing netcatty (if any) to avoid stale objects on hot reload
-const existing = (typeof window !== "undefined" && window.netcatty) ? window.netcatty : {};
+// Merge with existing intelligent-terminal (if any) to avoid stale objects on hot reload
+const existing = (typeof window !== "undefined" && window.intelligentTerminal) ? window.intelligentTerminal : {};
 
 function getAllowedRendererOrigins() {
-  const origins = new Set(["app://netcatty"]);
+  const origins = new Set(["app://intelligent-terminal"]);
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
   if (typeof devServerUrl === "string" && devServerUrl.length > 0) {
     try {
@@ -886,11 +886,11 @@ function isTrustedRendererLocation(allowedOrigins) {
 
 const allowedOrigins = getAllowedRendererOrigins();
 if (isTrustedRendererLocation(allowedOrigins)) {
-  contextBridge.exposeInMainWorld("netcatty", { ...existing, ...api, ...figSpecApi });
+  contextBridge.exposeInMainWorld("intelligentTerminal", { ...existing, ...api, ...figSpecApi });
 } else {
   // If a window navigates to an untrusted origin, do NOT expose the bridge.
   try {
-    console.warn("[Preload] Refusing to expose netcatty bridge to untrusted origin:", window?.location?.origin);
+    console.warn("[Preload] Refusing to expose intelligent-terminal bridge to untrusted origin:", window?.location?.origin);
   } catch {
     // ignore
   }

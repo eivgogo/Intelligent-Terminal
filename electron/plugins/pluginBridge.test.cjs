@@ -67,7 +67,7 @@ test("plugin management bridge fails closed when the host manager is unavailable
   const ipcMain = createIpcMain();
   registerPluginBridge(ipcMain, {
     manager: null,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   assert.deepEqual(await ipcMain.handlers.get(CHANNELS.status)({}), {
@@ -89,10 +89,10 @@ test("plugin management bridge checks sender ownership before invoking manager",
       restart: async () => null,
       uninstall: async () => true,
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: createTrustedPluginBridgeSender({ devServerUrl: "http://localhost:5173" }),
   });
-  const trusted = { senderFrame: { url: "app://netcatty/index.html" } };
+  const trusted = { senderFrame: { url: "app://intelligent-terminal/index.html" } };
   await ipcMain.handlers.get(CHANNELS.install)(trusted, { archivePath: "/plugin.ncpkg", enable: true });
   assert.deepEqual(calls, [["/plugin.ncpkg", { enable: true }]]);
   await assert.rejects(
@@ -109,7 +109,7 @@ test("plugin Vault credential catalog updates only through the trusted host brid
     credentialResolver: {
       update(entries) { updates.push(entries); return entries.length; },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: (event) => event?.trusted === true,
   });
   const entries = [{ id: "credential-reference-0001", ciphertext: "enc:v1:Y2lwaGVy" }];
@@ -133,7 +133,7 @@ test("plugin management availability follows asynchronous host initialization", 
       initialize: async () => { throw initializationError; },
       list: async () => { listCalls += 1; return []; },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
 
@@ -157,7 +157,7 @@ test("plugin view host closures are broadcast to renderer windows", async () => 
     viewHost: {
       onDidClose(listener) { closeListener = listener; return { dispose() {} }; },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
     broadcast: (...args) => broadcasts.push(args),
   });
@@ -180,7 +180,7 @@ test("plugin contribution icon requests use the host-owned resolver", async () =
       calls.push(payload);
       return { light: "data:image/png;base64,bGlnaHQ=" };
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const payload = {
@@ -209,7 +209,7 @@ test("plugin setting scope catalogs are bounded, sender-owned, and merged for se
   const broadcasts = [];
   registerPluginBridge(ipcMain, {
     manager: { initialize: async () => {} },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
     broadcast: (...args) => broadcasts.push(args),
   });
@@ -279,7 +279,7 @@ test("plugin terminal Provider bridge owns cancellation by renderer sender", asy
         return [{ direction: "input", attached: true }];
       },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = {
@@ -360,7 +360,7 @@ test("plugin terminal Provider bridge releases cancellation during host initiali
         return [{ status: options.signal.aborted ? "cancelled" : "ok" }];
       },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 84, once() {} } };
@@ -402,7 +402,7 @@ test("plugin extension Provider requests are cancellable and sender-owned", asyn
         });
       },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = {
@@ -438,7 +438,7 @@ test("generic extension invocation cannot bypass authentication or connection-se
     extensionProviderService: {
       async invoke() { calls += 1; return null; },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const invoke = ipcMain.handlers.get(CHANNELS.extensionInvoke);
@@ -461,7 +461,7 @@ test("generic extension invocation cannot bypass authentication or connection-se
 });
 
 test("plugin importer files use sender-owned native selections and bounded streaming", async (context) => {
-  const directory = await mkdtemp(join(tmpdir(), "netcatty-plugin-importer-"));
+  const directory = await mkdtemp(join(tmpdir(), "intelligent-terminal-plugin-importer-"));
   context.after(() => rm(directory, { recursive: true, force: true }));
   const filePath = join(directory, "hosts.json");
   await writeFile(filePath, "streamed-import");
@@ -479,7 +479,7 @@ test("plugin importer files use sender-owned native selections and bounded strea
       },
     },
     selectImporterFile: async () => filePath,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const progressEvents = [];
@@ -553,7 +553,7 @@ test("plugin connection authentication uses host-rendered sender-owned challenge
       async pushExternalOutput(sessionId, data) { external.push(["output", sessionId, data]); },
       async finishExternalSession(sessionId, details) { external.push(["finish", sessionId, details]); },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = {
@@ -660,7 +660,7 @@ test("plugin authentication cancellation removes the queued renderer challenge",
       async startExternalSession(options) { external.push(["start", options.sessionId]); return { sessionId: options.sessionId }; },
       async finishExternalSession(sessionId, details) { external.push(["finish", sessionId, details.reason]); },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = {
@@ -732,7 +732,7 @@ test("plugin connection status monitoring releases readiness then keeps polling 
       async finishExternalSession(sessionId, details) { resolveFinished([sessionId, details]); return true; },
     }),
     connectionStatusPollMs: 0,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 77, once() {}, isDestroyed: () => false } };
@@ -778,7 +778,7 @@ test("plugin connections that open connected release silent terminal startup", a
       async pushExternalOutput(sessionId, data, meta) { output.push([sessionId, data, meta]); return true; },
       async finishExternalSession() { return true; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 79, once() {}, isDestroyed: () => false } };
@@ -821,7 +821,7 @@ test("plugin connections that open connected continue status monitoring", async 
       async finishExternalSession(sessionId, details) { resolveFinished([sessionId, details]); return true; },
     }),
     connectionStatusPollMs: 0,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 81, once() {}, isDestroyed: () => false } };
@@ -884,7 +884,7 @@ test("an explicit slow close stops status monitoring before the Provider respond
       },
     }),
     connectionStatusPollMs: 5,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 89, once() {}, isDestroyed: () => false } };
@@ -949,7 +949,7 @@ test("silent connection readiness delivery failure closes the opened provider se
       async pushExternalOutput() { throw new Error("renderer unavailable"); },
       async finishExternalSession(sessionId, details) { finished.push([sessionId, details]); return true; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 80, once() {}, isDestroyed: () => false } };
@@ -1016,7 +1016,7 @@ test("plugin connection status monitoring closes asynchronous provider errors", 
       },
     }),
     connectionStatusPollMs: 0,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 78, once() {}, isDestroyed: () => false } };
@@ -1075,7 +1075,7 @@ test("plugin connection status monitoring invokes Provider reconnect for retryab
       async finishExternalSession(sessionId, details) { resolveFinished([sessionId, details]); return true; },
     }),
     connectionStatusPollMs: 0,
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 86, once() {}, isDestroyed: () => false } };
@@ -1121,7 +1121,7 @@ test("plugin connection output stream failures finish the terminal as errors", a
       async pushExternalOutput() { return true; },
       async finishExternalSession(sessionId, details) { finished.push([sessionId, details]); return true; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 82, once() {}, isDestroyed: () => false } };
@@ -1159,7 +1159,7 @@ test("plugin connection output stream endings use supported terminal exit reason
       async pushExternalOutput() { return true; },
       async finishExternalSession(sessionId, details) { finished.push([sessionId, details]); return true; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 90, once() {}, isDestroyed: () => false } };
@@ -1214,7 +1214,7 @@ test("plugin connection ignores output that races with renderer session close", 
       },
       async finishExternalSession() { return true; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 85, once() {}, isDestroyed: () => false } };
@@ -1264,7 +1264,7 @@ test("destroying a plugin connection owner closes the Provider and terminal work
         return true;
       },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = {
@@ -1329,7 +1329,7 @@ test("a late Provider close cannot finish a same-ID replacement connection", asy
         return true;
       },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 88, once() {}, isDestroyed: () => false } };
@@ -1387,7 +1387,7 @@ test("closing the terminal during plugin authentication cancels the challenge be
       },
       async finishExternalSession() { return true; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = {
@@ -1446,7 +1446,7 @@ test("closing the terminal while a plugin connection opens cancels the provider 
       },
       async finishExternalSession() { return false; },
     }),
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 76, once() {}, isDestroyed: () => false } };
@@ -1499,7 +1499,7 @@ test("sync read/write shuttle Uint8Array inline and stream large writes", async 
         return Object.freeze({ kind: "secret", id: "sec-1", key, pluginId, value });
       },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 99, once() {}, isDestroyed: () => false } };
@@ -1588,7 +1588,7 @@ test("syncDeleteSecrets uses retained provider binding when contribution is miss
         unbound.push([pluginId, providerId]);
       },
     },
-    env: { NETCATTY_PLUGIN_DEV: "1" },
+    env: { INTELLIGENT_TERMINAL_PLUGIN_DEV: "1" },
     isTrustedSender: () => true,
   });
   const event = { sender: { id: 99, once() {}, isDestroyed: () => false } };

@@ -224,8 +224,8 @@ test("resolveSubmittedShellCommand strips themed prompt chrome without stale cac
   assert.equal(
     resolveSubmittedShellCommand(
       "",
-      createFakeTerm("➜  netcatty git:(main) ✗ su -") as never,
-      "➜  netcatty ",
+      createFakeTerm("➜  intelligent-terminal git:(main) ✗ su -") as never,
+      "➜  intelligent-terminal ",
     ),
     "su -",
   );
@@ -245,7 +245,7 @@ test("resolveSubmittedShellCommand strips themed prompt chrome without stale cac
   assert.equal(
     resolveSubmittedShellCommand(
       "",
-      createFakeTerm("➜  netcatty git:(main) ✗ ") as never,
+      createFakeTerm("➜  intelligent-terminal git:(main) ✗ ") as never,
     ),
     "",
   );
@@ -377,8 +377,8 @@ test("resolveSubmittedShellCommand strips themed prompt chrome without stale cac
   assert.equal(
     resolveSubmittedShellCommand(
       "",
-      createFakeTerm("➜  netcatty git:(main) ✗ ") as never,
-      "➜  netcatty ",
+      createFakeTerm("➜  intelligent-terminal git:(main) ✗ ") as never,
+      "➜  intelligent-terminal ",
     ),
     "",
   );
@@ -807,7 +807,7 @@ test("command execution records short commands when standard prompt echo lags by
     { lineText: "prod.web> l", command: "ls" },
     { lineText: "user@host:~$ l", command: "ls" },
     { lineText: "[user@host ~]$ l", command: "ls" },
-    { lineText: "➜  netcatty $ l", command: "ls" },
+    { lineText: "➜  intelligent-terminal $ l", command: "ls" },
     { lineText: "➜  git l", command: "ls" },
     { lineText: "➜  git np", command: "npm" },
   ];
@@ -835,7 +835,7 @@ test("command execution records short commands when standard prompt echo lags by
 
 test("command execution records direct sends from themed bare directory prompts", () => {
   const cases = [
-    { lineText: "➜  netcatty ", command: "ls", promptText: "➜  netcatty " },
+    { lineText: "➜  intelligent-terminal ", command: "ls", promptText: "➜  intelligent-terminal " },
     { lineText: "➜  git ", command: "npm", promptText: "➜  git " },
     { lineText: "➜  git ", command: "git status", promptText: "➜  git " },
     { lineText: "➜  make ", command: "sudo", promptText: "➜  make " },

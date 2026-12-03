@@ -57,7 +57,7 @@ test("subscribePortForwardRuntime returns snapshot and receives ordered events",
   clearTunnels();
   const events = [];
   const sender = createCapturingSender((channel, payload) => {
-    if (channel === "netcatty:portforward:runtime") events.push(payload);
+    if (channel === "intelligent-terminal:portforward:runtime") events.push(payload);
   }, 42);
 
   const snapshot = subscribePortForwardRuntime({ sender });
@@ -93,7 +93,7 @@ test("successful cleanup publishes remove after inactive", async () => {
   clearTunnels();
   const events = [];
   const sender = createCapturingSender((channel, payload) => {
-    if (channel === "netcatty:portforward:runtime") events.push(payload);
+    if (channel === "intelligent-terminal:portforward:runtime") events.push(payload);
   }, 7);
   subscribePortForwardRuntime({ sender });
 

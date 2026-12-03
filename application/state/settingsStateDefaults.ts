@@ -8,7 +8,7 @@ import { DARK_UI_THEMES, LIGHT_UI_THEMES, type UiThemeTokens } from '../../infra
 import { UI_FONTS } from '../../infrastructure/config/uiFonts';
 import { uiFontStore } from './uiFontStore';
 import { localStorageAdapter } from '../../infrastructure/persistence/localStorageAdapter';
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 import { resolveReadableForegroundForHsl } from '../../domain/colorContrast';
 
 export {
@@ -34,7 +34,7 @@ export const DEFAULT_LIGHT_UI_THEME = 'snow';
 export const DEFAULT_DARK_UI_THEME = 'midnight';
 export const DEFAULT_ACCENT_MODE: 'theme' | 'custom' = 'theme';
 export const DEFAULT_CUSTOM_ACCENT = '221.2 83.2% 53.3%';
-export const DEFAULT_TERMINAL_THEME = 'netcatty-dark';
+export const DEFAULT_TERMINAL_THEME = 'intelligent-terminal-dark';
 export const DEFAULT_FONT_FAMILY = 'menlo';
 
 /**
@@ -205,6 +205,6 @@ export const applyThemeTokens = (
   }
 
   // Sync with native window title bar (Electron)
-  netcattyBridge.get()?.setTheme?.(themeSource);
-  netcattyBridge.get()?.setBackgroundColor?.(tokens.background);
+  intelligentTerminalBridge.get()?.setTheme?.(themeSource);
+  intelligentTerminalBridge.get()?.setBackgroundColor?.(tokens.background);
 };

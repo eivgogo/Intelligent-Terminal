@@ -73,3 +73,22 @@ test("Grok card hides ACP toggle without runtime change handler", () => {
   assert.doesNotMatch(markup, /role="switch"/);
   assert.doesNotMatch(markup, /ai\.grok\.runtime\.acp\.title|Use Grok ACP \(agent stdio\)/);
 });
+
+test("Pi card renders its install hint when the CLI is missing", () => {
+  const markup = renderToStaticMarkup(
+    <CopilotCliCard
+      pathInfo={{ path: null, version: null, available: false }}
+      isResolvingPath={false}
+      customPath=""
+      onCustomPathChange={() => {}}
+      onRecheckPath={() => {}}
+      onResetPath={() => {}}
+      i18nPrefix="ai.pi"
+    />,
+  );
+
+  assert.match(markup, /ai\.pi\.notFoundHint|Could not find pi/);
+  assert.match(markup, /ai\.pi\.customPathPlaceholder|~\/\.local\/bin\/pi/);
+  // No Grok runtime switch on the Pi card.
+  assert.doesNotMatch(markup, /role="switch"/);
+});

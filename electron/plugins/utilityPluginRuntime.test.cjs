@@ -86,7 +86,7 @@ test("utility runtime validates terminal attachment params and results against t
 });
 
 test("utility entrypoint is realpath-contained at the moment of launch", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-utility-entry-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-utility-entry-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const packageRoot = path.join(root, "package");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
@@ -107,7 +107,7 @@ test("utility entrypoint is realpath-contained at the moment of launch", async (
 });
 
 test("utility runtime launches without a shell using a minimal environment", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-utility-launch-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-utility-launch-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const packageRoot = path.join(root, "package");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
@@ -124,8 +124,8 @@ test("utility runtime launches without a shell using a minimal environment", asy
     postMessage(message, transfer = []) {
       messages.push(message);
       transferLists.push(transfer);
-      if (message.type === "netcatty-plugin:bootstrap") {
-        queueMicrotask(() => this.emit("message", { type: "netcatty-plugin:ready" }));
+      if (message.type === "intelligent-terminal-plugin:bootstrap") {
+        queueMicrotask(() => this.emit("message", { type: "intelligent-terminal-plugin:ready" }));
       } else if (message.method === "plugin.initialize") {
         queueMicrotask(() => this.emit("message", {
           jsonrpc: "2.0",
@@ -174,7 +174,7 @@ test("utility runtime launches without a shell using a minimal environment", asy
   await runtime.start({
     pluginId: "com.example.utility",
     pluginVersion: "1.0.0",
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     enabledFeatures: [],
@@ -210,7 +210,7 @@ test("utility runtime launches without a shell using a minimal environment", asy
 });
 
 test("utility runtime stop waits for the child exit before releasing the activation", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-utility-stop-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-utility-stop-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const packageRoot = path.join(root, "package");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
@@ -225,8 +225,8 @@ test("utility runtime stop waits for the child exit before releasing the activat
       this.stderr = new EventEmitter();
     }
     postMessage(message) {
-      if (message.type === "netcatty-plugin:bootstrap") {
-        queueMicrotask(() => this.emit("message", { type: "netcatty-plugin:ready" }));
+      if (message.type === "intelligent-terminal-plugin:bootstrap") {
+        queueMicrotask(() => this.emit("message", { type: "intelligent-terminal-plugin:ready" }));
       } else if (message.method === "plugin.initialize") {
         queueMicrotask(() => this.emit("message", {
           jsonrpc: "2.0",
@@ -264,7 +264,7 @@ test("utility runtime stop waits for the child exit before releasing the activat
   await runtime.start({
     pluginId: "com.example.utility-stop",
     pluginVersion: "1.0.0",
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     enabledFeatures: [],
@@ -284,7 +284,7 @@ test("utility runtime stop waits for the child exit before releasing the activat
 });
 
 test("utility runtime force-kills a child that ignores graceful termination", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-utility-force-stop-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-utility-force-stop-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const packageRoot = path.join(root, "package");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
@@ -299,8 +299,8 @@ test("utility runtime force-kills a child that ignores graceful termination", as
       this.stderr = new EventEmitter();
     }
     postMessage(message) {
-      if (message.type === "netcatty-plugin:bootstrap") {
-        queueMicrotask(() => this.emit("message", { type: "netcatty-plugin:ready" }));
+      if (message.type === "intelligent-terminal-plugin:bootstrap") {
+        queueMicrotask(() => this.emit("message", { type: "intelligent-terminal-plugin:ready" }));
       } else if (message.method === "plugin.initialize") {
         queueMicrotask(() => this.emit("message", {
           jsonrpc: "2.0",
@@ -346,7 +346,7 @@ test("utility runtime force-kills a child that ignores graceful termination", as
   await runtime.start({
     pluginId: "com.example.utility-force-stop",
     pluginVersion: "1.0.0",
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     enabledFeatures: [],
@@ -358,7 +358,7 @@ test("utility runtime force-kills a child that ignores graceful termination", as
 });
 
 test("utility runtime reports containment failure when forced termination is not reaped", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-utility-unreaped-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-utility-unreaped-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const packageRoot = path.join(root, "package");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
@@ -371,8 +371,8 @@ test("utility runtime reports containment failure when forced termination is not
       this.stderr = new EventEmitter();
     }
     postMessage(message) {
-      if (message.type === "netcatty-plugin:bootstrap") {
-        queueMicrotask(() => this.emit("message", { type: "netcatty-plugin:ready" }));
+      if (message.type === "intelligent-terminal-plugin:bootstrap") {
+        queueMicrotask(() => this.emit("message", { type: "intelligent-terminal-plugin:ready" }));
       } else if (message.method === "plugin.initialize") {
         queueMicrotask(() => this.emit("message", {
           jsonrpc: "2.0",
@@ -408,7 +408,7 @@ test("utility runtime reports containment failure when forced termination is not
   await runtime.start({
     pluginId: "com.example.utility-unreaped",
     pluginVersion: "1.0.0",
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     enabledFeatures: [],
@@ -418,7 +418,7 @@ test("utility runtime reports containment failure when forced termination is not
 });
 
 test("utility fatal errors are reported only after the child is reaped", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-utility-error-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-utility-error-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const packageRoot = path.join(root, "package");
   fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
@@ -432,8 +432,8 @@ test("utility fatal errors are reported only after the child is reaped", async (
       this.stderr = new EventEmitter();
     }
     postMessage(message) {
-      if (message.type === "netcatty-plugin:bootstrap") {
-        queueMicrotask(() => this.emit("message", { type: "netcatty-plugin:ready" }));
+      if (message.type === "intelligent-terminal-plugin:bootstrap") {
+        queueMicrotask(() => this.emit("message", { type: "intelligent-terminal-plugin:ready" }));
       } else if (message.method === "plugin.initialize") {
         queueMicrotask(() => this.emit("message", {
           jsonrpc: "2.0",
@@ -468,7 +468,7 @@ test("utility fatal errors are reported only after the child is reaped", async (
   await runtime.start({
     pluginId: "com.example.utility-error",
     pluginVersion: "1.0.0",
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     enabledFeatures: [],

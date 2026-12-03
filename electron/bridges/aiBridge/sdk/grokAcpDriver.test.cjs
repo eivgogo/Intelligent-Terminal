@@ -387,7 +387,7 @@ test("buildGrokAcpSpawnArgs places global MCP lockdown before agent subcommand",
   assert.match(denied, /run_terminal_command/);
   assert.match(denied, /search_replace/);
   assert.match(denied, /write/);
-  assert.doesNotMatch(denied, /mcp|netcatty/i);
+  assert.doesNotMatch(denied, /mcp|intelligent-terminal/i);
   // Skills mode: no lockdown list; global flags still precede agent.
   const skills = buildGrokAcpSpawnArgs({
     permissionMode: "auto",
@@ -400,15 +400,15 @@ test("buildGrokAcpSpawnArgs places global MCP lockdown before agent subcommand",
 test("toAcpMcpEnvPairs keeps Grok session/new pair-array shape", () => {
   // Live Grok rejects plain object env (Invalid params / McpServer enum).
   assert.deepEqual(
-    toAcpMcpEnvPairs([{ name: "NETCATTY_MCP_PORT", value: "9" }]),
-    [{ name: "NETCATTY_MCP_PORT", value: "9" }],
+    toAcpMcpEnvPairs([{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "9" }]),
+    [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "9" }],
   );
   // If a plain object sneaks in, still emit pairs (not a map).
   assert.deepEqual(
-    toAcpMcpEnvPairs({ NETCATTY_MCP_PORT: "9", NETCATTY_MCP_TOKEN: "t" }),
+    toAcpMcpEnvPairs({ INTELLIGENT_TERMINAL_MCP_PORT: "9", INTELLIGENT_TERMINAL_MCP_TOKEN: "t" }),
     [
-      { name: "NETCATTY_MCP_PORT", value: "9" },
-      { name: "NETCATTY_MCP_TOKEN", value: "t" },
+      { name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "9" },
+      { name: "INTELLIGENT_TERMINAL_MCP_TOKEN", value: "t" },
     ],
   );
   assert.deepEqual(toAcpMcpEnvPairs(undefined), []);
@@ -417,19 +417,19 @@ test("toAcpMcpEnvPairs keeps Grok session/new pair-array shape", () => {
 test("toAcpMcpServers maps injectMcp env as name/value pairs for session/new", () => {
   assert.deepEqual(
     toAcpMcpServers([{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "node",
       args: ["mcp.cjs"],
-      env: [{ name: "NETCATTY_MCP_PORT", value: "9" }, { name: "NETCATTY_MCP_TOKEN", value: "t" }],
+      env: [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "9" }, { name: "INTELLIGENT_TERMINAL_MCP_TOKEN", value: "t" }],
     }]),
     [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       type: "stdio",
       command: "node",
       args: ["mcp.cjs"],
       env: [
-        { name: "NETCATTY_MCP_PORT", value: "9" },
-        { name: "NETCATTY_MCP_TOKEN", value: "t" },
+        { name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "9" },
+        { name: "INTELLIGENT_TERMINAL_MCP_TOKEN", value: "t" },
       ],
     }],
   );
@@ -451,21 +451,21 @@ test("buildGrokAcpSessionNewParams injects MCP servers and MCP-mode rules", () =
     permissionMode: "auto",
     toolIntegrationMode: "mcp",
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "node",
       args: ["mcp.cjs"],
-      env: [{ name: "NETCATTY_MCP_PORT", value: "1" }],
+      env: [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "1" }],
     }],
   });
   assert.equal(params.cwd, resolveGrokAcpCwd("/repo"));
-  assert.equal(params.mcpServers[0].name, "netcatty-remote-hosts");
+  assert.equal(params.mcpServers[0].name, "intelligent-terminal-remote-hosts");
   assert.equal(params.mcpServers[0].type, "stdio");
   assert.ok(Array.isArray(params.mcpServers[0].env));
-  assert.deepEqual(params.mcpServers[0].env, [{ name: "NETCATTY_MCP_PORT", value: "1" }]);
+  assert.deepEqual(params.mcpServers[0].env, [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "1" }]);
   // Explicitly forbid the broken object-map shape in the shipped builder output.
-  assert.equal(typeof params.mcpServers[0].env.NETCATTY_MCP_PORT, "undefined");
+  assert.equal(typeof params.mcpServers[0].env.INTELLIGENT_TERMINAL_MCP_PORT, "undefined");
   assert.equal(params._meta.yoloMode, true);
-  assert.match(String(params._meta.rules || ""), /netcatty-remote-hosts|MCP mode/i);
+  assert.match(String(params._meta.rules || ""), /intelligent-terminal-remote-hosts|MCP mode/i);
   assert.match(String(params._meta.rules || ""), /run_terminal_command|search_replace|write/);
   // Soft rules list the same local tools as the hard CLI deny list.
   for (const tool of GROK_MCP_MODE_DISALLOWED_LOCAL_TOOLS) {
@@ -619,7 +619,7 @@ test("buildGrokAcpSessionResumeOrLoadParams keeps absolute cwd and MCP pairs", (
     sessionId: "s1",
     cwd: "relative-dir",
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "node",
       args: ["x"],
       env: { A: "1" },
@@ -634,7 +634,7 @@ test("buildGrokAcpSessionResumeOrLoadParams keeps absolute cwd and MCP pairs", (
 test("buildGrokAcpInitializeParams and prompt params follow ACP shapes", () => {
   const init = buildGrokAcpInitializeParams();
   assert.equal(init.protocolVersion, ACP_PROTOCOL_VERSION);
-  assert.equal(init.clientInfo.name, "netcatty");
+  assert.equal(init.clientInfo.name, "intelligent-terminal");
   assert.deepEqual(
     buildGrokAcpPromptParams("sess-1", "hello"),
     { sessionId: "sess-1", prompt: [{ type: "text", text: "hello" }] },
@@ -655,7 +655,7 @@ test("translateGrokAcpUpdate maps text, thought, tools to canonical emitter even
   translateGrokAcpUpdate({
     sessionUpdate: "tool_call",
     toolCallId: "c1",
-    toolName: "mcp__netcatty-remote-hosts__get_environment",
+    toolName: "mcp__intelligent-terminal-remote-hosts__get_environment",
     rawInput: { x: 1 },
   }, emitter, state);
   translateGrokAcpUpdate({
@@ -669,8 +669,8 @@ test("translateGrokAcpUpdate maps text, thought, tools to canonical emitter even
     ["reasoning", "plan"],
     ["reasoningEnd"],
     ["text", "Hi"],
-    ["toolCall", "mcp__netcatty-remote-hosts__get_environment", { x: 1 }, "c1"],
-    ["toolResult", "c1", "{\"ok\":true}", "mcp__netcatty-remote-hosts__get_environment"],
+    ["toolCall", "mcp__intelligent-terminal-remote-hosts__get_environment", { x: 1 }, "c1"],
+    ["toolResult", "c1", "{\"ok\":true}", "mcp__intelligent-terminal-remote-hosts__get_environment"],
   ]);
 });
 
@@ -780,10 +780,10 @@ test("runGrokAcpTurn drives initialize/authenticate/session/new/prompt via fixtu
     toolIntegrationMode: "mcp",
     env: { XAI_API_KEY: "xai-test" },
     injectedMcpServers: [{
-      name: "netcatty-remote-hosts",
+      name: "intelligent-terminal-remote-hosts",
       command: "node",
       args: ["mcp.cjs"],
-      env: [{ name: "NETCATTY_MCP_PORT", value: "7" }],
+      env: [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "7" }],
     }],
     emitter,
     rpcClientFactory: ({ emitter: em, state }) => ({
@@ -802,12 +802,12 @@ test("runGrokAcpTurn drives initialize/authenticate/session/new/prompt via fixtu
         }
         if (method === "session/new") {
           assert.equal(params.cwd, resolveGrokAcpCwd("/repo"));
-          assert.equal(params.mcpServers[0].name, "netcatty-remote-hosts");
+          assert.equal(params.mcpServers[0].name, "intelligent-terminal-remote-hosts");
           assert.equal(params.mcpServers[0].type, "stdio");
           assert.ok(Array.isArray(params.mcpServers[0].env));
           assert.deepEqual(
             params.mcpServers[0].env,
-            [{ name: "NETCATTY_MCP_PORT", value: "7" }],
+            [{ name: "INTELLIGENT_TERMINAL_MCP_PORT", value: "7" }],
           );
           return { sessionId: "acp-sess-1" };
         }

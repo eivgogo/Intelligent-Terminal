@@ -138,7 +138,7 @@ test("a timed-out local tar probe escalates from TERM to KILL", async (t) => {
   isolatedBridge.registerHandlers({
     handle(channel, handler) { handlers.set(channel, handler); },
   });
-  await handlers.get("netcatty:compress:start")({ sender: { id: 1, send() {} } }, {
+  await handlers.get("intelligent-terminal:compress:start")({ sender: { id: 1, send() {} } }, {
     compressionId: "hung-local-probe",
     folderPath: "/unused",
     targetPath: "/unused",
@@ -200,7 +200,7 @@ test("cancelling the real local compressor escalates TERM to KILL and releases i
   let released = 0;
   isolatedBridge.init({
     sftpClients: new Map([["sftp-real-compressor", {
-      __netcattyEndpointKey: "endpoint:real-compressor",
+      __intelligentTerminalEndpointKey: "endpoint:real-compressor",
       client: {
         exec(_command, callback) {
           callback(null, remoteStream);
@@ -221,7 +221,7 @@ test("cancelling the real local compressor escalates TERM to KILL and releases i
   const handlers = new Map();
   isolatedBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const sender = { id: 1, send() {} };
-  const starting = handlers.get("netcatty:compress:start")({ sender }, {
+  const starting = handlers.get("intelligent-terminal:compress:start")({ sender }, {
     compressionId: "real-compressor-cancel",
     folderPath: "/unused",
     targetPath: "/unused",
@@ -230,7 +230,7 @@ test("cancelling the real local compressor escalates TERM to KILL and releases i
     totalBytes: 1,
   });
   while (!compressor) await new Promise((resolve) => originalSetTimeout(resolve, 1));
-  await handlers.get("netcatty:compress:cancel")({ sender }, {
+  await handlers.get("intelligent-terminal:compress:cancel")({ sender }, {
     compressionId: "real-compressor-cancel",
   });
   try {
@@ -246,7 +246,7 @@ test("cancelling the real local compressor escalates TERM to KILL and releases i
 });
 
 test("failed compressed extraction leaves the existing final directory untouched", (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-compress-atomic-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-compress-atomic-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const target = path.join(root, "target");
   const finalDir = path.join(target, "folder");
@@ -266,13 +266,13 @@ test("failed compressed extraction leaves the existing final directory untouched
   assert.equal(fs.readFileSync(path.join(finalDir, "old.txt"), "utf8"), "old");
   assert.equal(fs.existsSync(path.join(finalDir, "new-first.txt")), false);
   assert.equal(
-    fs.readdirSync(target).some((name) => name.includes(".netcatty-compress-")),
+    fs.readdirSync(target).some((name) => name.includes(".intelligent-terminal-compress-")),
     false,
   );
 });
 
 test("successful compressed extraction atomically merges and removes staging artifacts", (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-compress-commit-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-compress-commit-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const target = path.join(root, "target");
   const finalDir = path.join(target, "folder");
@@ -297,7 +297,7 @@ test("successful compressed extraction atomically merges and removes staging art
   assert.equal(fs.readFileSync(path.join(finalDir, "new.txt"), "utf8"), "new");
   assert.equal(fs.existsSync(archive), false);
   assert.equal(
-    fs.readdirSync(target).some((name) => name.includes(".netcatty-compress-")),
+    fs.readdirSync(target).some((name) => name.includes(".intelligent-terminal-compress-")),
     false,
   );
 });
@@ -324,7 +324,7 @@ test("compressed replacement uses one stable recovery backup across operation id
 
 test("compressed promotion can clean a read-only old directory instead of leaking its backup", (t) => {
   if (process.platform === "win32") return t.skip("POSIX mode test");
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-compress-protected-backup-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-compress-protected-backup-"));
   t.after(() => {
     try { execFileSync("chmod", ["-R", "u+w", root]); } catch { /* cleanup */ }
     fs.rmSync(root, { recursive: true, force: true });
@@ -350,7 +350,7 @@ test("compressed promotion can clean a read-only old directory instead of leakin
 
   assert.equal(fs.readFileSync(path.join(finalDir, "new.txt"), "utf8"), "new");
   assert.equal(
-    fs.readdirSync(target).some((name) => name.includes(".netcatty-compress-")),
+    fs.readdirSync(target).some((name) => name.includes(".intelligent-terminal-compress-")),
     false,
   );
 });

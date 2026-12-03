@@ -499,19 +499,19 @@ test("system unlock IPC handlers are registered", async () => {
   controller.registerHandlers(ipcMain);
 
   assert.equal(
-    ipcMain.handlers.has("netcatty:appLock:getSystemUnlockStatus"),
+    ipcMain.handlers.has("intelligent-terminal:appLock:getSystemUnlockStatus"),
     true,
   );
   assert.equal(
-    ipcMain.handlers.has("netcatty:appLock:setSystemUnlockEnabled"),
+    ipcMain.handlers.has("intelligent-terminal:appLock:setSystemUnlockEnabled"),
     true,
   );
   assert.equal(
-    ipcMain.handlers.has("netcatty:appLock:requestSystemUnlock"),
+    ipcMain.handlers.has("intelligent-terminal:appLock:requestSystemUnlock"),
     true,
   );
   assert.equal(
-    (await ipcMain.handlers.get("netcatty:appLock:getSystemUnlockStatus")())
+    (await ipcMain.handlers.get("intelligent-terminal:appLock:getSystemUnlockStatus")())
       .label,
     "Touch ID",
   );
@@ -742,7 +742,7 @@ test("runtime state broadcast fans out to all main windows, session app-content 
   const state = controller.setLocked("manual");
   for (const win of windows) {
     const runtimeMessages = win.sent.filter(
-      ([channel]) => channel === "netcatty:appLock:runtimeStateChanged",
+      ([channel]) => channel === "intelligent-terminal:appLock:runtimeStateChanged",
     );
     assert.equal(
       runtimeMessages.length,
@@ -755,7 +755,7 @@ test("runtime state broadcast fans out to all main windows, session app-content 
   assert.ok(sessionWindow, "harness must include a detached session window");
   assert.equal(
     sessionWindow.sent.filter(
-      ([channel]) => channel === "netcatty:appLock:runtimeStateChanged",
+      ([channel]) => channel === "intelligent-terminal:appLock:runtimeStateChanged",
     ).length,
     1,
     "detached session windows must receive app-lock runtime broadcasts",
@@ -1029,10 +1029,10 @@ test("resetting app lock clears the verifier, unlocks runtime, and broadcasts se
   assert.equal(runtimeBridge.getState().reason, null);
   for (const win of windows) {
     const settingsMessages = win.sent.filter(
-      ([channel]) => channel === "netcatty:appLock:settingsChanged",
+      ([channel]) => channel === "intelligent-terminal:appLock:settingsChanged",
     );
     const runtimeMessages = win.sent.filter(
-      ([channel]) => channel === "netcatty:appLock:runtimeStateChanged",
+      ([channel]) => channel === "intelligent-terminal:appLock:runtimeStateChanged",
     );
     assert.equal(
       settingsMessages.length,

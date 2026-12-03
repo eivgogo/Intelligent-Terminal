@@ -17,7 +17,7 @@ function createWorkerSender(parentPort, webContentsId) {
       return false;
     },
     send(channel, payload) {
-      if (channel === "netcatty:data") {
+      if (channel === "intelligent-terminal:data") {
         const message = {
           kind: "output",
           sessionId: payload?.sessionId,
@@ -122,7 +122,7 @@ function registerExternalSessionHandlers(ipcMain, options) {
     await sessionLogStreamManager.stopStream(sessionId, token);
   };
 
-  ipcMain.handle("netcatty:external:start", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:external:start", async (event, payload) => {
     const sessionId = payload?.sessionId;
     if (typeof sessionId !== "string" || sessionId.length < 1 || sessionId.length > 128) {
       throw new TypeError("External terminal session ID is invalid");
@@ -184,7 +184,7 @@ function registerExternalSessionHandlers(ipcMain, options) {
     return { sessionId };
   });
 
-  ipcMain.handle("netcatty:external:output", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:external:output", async (event, payload) => {
     const session = sessions.get(payload?.sessionId);
     if (!session || session.type !== "plugin" || session.closed) {
       throw new Error("External terminal session is unavailable");
@@ -193,7 +193,7 @@ function registerExternalSessionHandlers(ipcMain, options) {
       throw new TypeError("External terminal output is invalid");
     }
     if (payload.data.length > 0) sessionLogStreamManager.appendData(payload.sessionId, payload.data);
-    await event.sender.send("netcatty:data", {
+    await event.sender.send("intelligent-terminal:data", {
       sessionId: payload.sessionId,
       data: payload.data,
       ...(payload.meta === undefined ? {} : { meta: payload.meta }),
@@ -201,13 +201,13 @@ function registerExternalSessionHandlers(ipcMain, options) {
     return null;
   });
 
-  ipcMain.handle("netcatty:external:finish", async (event, payload) => {
+  ipcMain.handle("intelligent-terminal:external:finish", async (event, payload) => {
     const session = sessions.get(payload?.sessionId);
     if (!session || session.type !== "plugin") return null;
     session.closed = true;
     sessions.delete(payload.sessionId);
     await stopSessionLog(payload.sessionId, session);
-    event.sender.send("netcatty:exit", {
+    event.sender.send("intelligent-terminal:exit", {
       sessionId: payload.sessionId,
       exitCode: payload?.reason === "error" ? 1 : 0,
       reason: payload?.reason || "closed",
@@ -308,10 +308,10 @@ function main() {
         ensureMoshStatsConnection: (...args) => sshBridge.ensureMoshStatsConnection(...args),
         process,
       }).registerHandlers(ipcMain);
-      ipcMain.on("netcatty:zmodem:cancel", (_event, payload) => {
+      ipcMain.on("intelligent-terminal:zmodem:cancel", (_event, payload) => {
         sessions.get(payload?.sessionId)?.zmodemSentry?.cancel(payload?.options);
       });
-      ipcMain.handle("netcatty:zmodem:drag-drop-upload", async (_event, payload) => {
+      ipcMain.handle("intelligent-terminal:zmodem:drag-drop-upload", async (_event, payload) => {
         const { sessionId, files, uploadCommand } = payload || {};
         const session = sessions.get(sessionId);
         if (!session?.zmodemSentry?.queueDragDropUpload) {

@@ -118,7 +118,7 @@ function fanoutSessionExit(sessionId, primaryContents, payload) {
   // Session implementations can run before terminalBridge wires the shared
   // registry. Preserve the original primary-renderer notification then.
   try {
-    primaryContents?.send?.("netcatty:exit", payload);
+    primaryContents?.send?.("intelligent-terminal:exit", payload);
     return typeof primaryContents?.send === "function";
   } catch {
     return false;

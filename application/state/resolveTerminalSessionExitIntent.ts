@@ -1,4 +1,4 @@
-import type { ProviderValidationIssue } from "@netcatty/plugin-contract";
+import type { ProviderValidationIssue } from "@intelligent-terminal/plugin-contract";
 
 export type TerminalSessionExitEvent = {
   exitCode?: number;

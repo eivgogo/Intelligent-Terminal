@@ -15,7 +15,7 @@ const { mcpEnvPairsToObject } = require("./injectMcp.cjs");
 const { encodeCursorCliModel } = require("./cursorDriver.cjs");
 
 const DEFAULT_CURSOR_CLI_MODEL = "auto";
-const NETCATTY_MCP_NAME = "netcatty-remote-hosts";
+const INTELLIGENT_TERMINAL_MCP_NAME = "intelligent-terminal-remote-hosts";
 const CURSOR_CLI_ABORT_GRACE_MS = 1_500;
 const MAX_CURSOR_CLI_STDERR_CHARS = 64 * 1024;
 const MAX_CURSOR_CLI_MODEL_STDOUT_CHARS = 1024 * 1024;
@@ -771,7 +771,7 @@ async function listCursorCliModels({
 module.exports = {
   DEFAULT_CURSOR_CLI_MODEL,
   MAX_CURSOR_CLI_LINE_BYTES,
-  NETCATTY_MCP_NAME,
+  INTELLIGENT_TERMINAL_MCP_NAME,
   buildCursorCliArgs,
   createLineBuffer,
   formatCursorCliErrorForUser,

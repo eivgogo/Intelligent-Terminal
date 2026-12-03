@@ -48,7 +48,7 @@ function createShortWriteFs(writeSizes, onWrite = null) {
 }
 
 test("pathless renderer files stream into a controlled temp file without arrayBuffer", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   let arrayBufferCalls = 0;
@@ -68,7 +68,7 @@ test("pathless renderer files stream into a controlled temp file without arrayBu
 });
 
 test("a partial file-handle write retries the unwritten suffix", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-short-write-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-short-write-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   const { fsImpl, writeCalls } = createShortWriteFs([2]);
@@ -85,7 +85,7 @@ test("a partial file-handle write retries the unwritten suffix", async (t) => {
 });
 
 test("multiple partial writes across chunks preserve every byte and advance offsets", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-many-short-writes-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-many-short-writes-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   const { fsImpl, writeCalls } = createShortWriteFs([1, 2, 1, 1]);
@@ -107,7 +107,7 @@ test("multiple partial writes across chunks preserve every byte and advance offs
 });
 
 test("a zero-byte file-handle write fails instead of spinning and removes the temp file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-zero-write-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-zero-write-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   const { fsImpl, writeCalls } = createShortWriteFs([0]);
@@ -121,7 +121,7 @@ test("a zero-byte file-handle write fails instead of spinning and removes the te
 });
 
 test("cancelling after a partial write stops the current chunk and removes the temp file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-cancel-short-write-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-cancel-short-write-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   const controller = new AbortController();
@@ -143,7 +143,7 @@ test("cancelling after a partial write stops the current chunk and removes the t
 });
 
 test("failed pathless-file staging removes its partial temp file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-fail-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-fail-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   let reads = 0;
@@ -164,7 +164,7 @@ test("failed pathless-file staging removes its partial temp file", async (t) => 
 });
 
 test("a synchronous File.stream failure closes the new handle and removes the temp file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-stream-init-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-stream-init-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
 
@@ -178,7 +178,7 @@ test("a synchronous File.stream failure closes the new handle and removes the te
 });
 
 test("a synchronous getReader failure closes the new handle and removes the temp file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-reader-init-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-reader-init-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
 
@@ -219,7 +219,7 @@ test("stream initialization failure still closes the handle when temp deletion f
 });
 
 test("cancelling a blocked pathless-file read closes it and removes the partial file", async (t) => {
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "netcatty-stage-upload-cancel-"));
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "intelligent-terminal-stage-upload-cancel-"));
   t.after(() => fs.promises.rm(dir, { recursive: true, force: true }));
   const localPath = path.join(dir, "upload.part");
   const controller = new AbortController();

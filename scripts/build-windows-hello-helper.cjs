@@ -13,7 +13,7 @@ function quoteCmdArg(value) {
 }
 
 function makeCmdScriptPath(tmpdir, targetArch) {
-  return path.win32.join(tmpdir(), `build-netcatty-windows-hello-${targetArch}.cmd`);
+  return path.win32.join(tmpdir(), `build-intelligent-terminal-windows-hello-${targetArch}.cmd`);
 }
 
 function visualStudioDevCmdCandidates(env = process.env) {
@@ -94,9 +94,9 @@ function buildWindowsHelloHelper({
   if (!targetArch) return { skipped: true, reason: "unsupported-arch" };
 
   const pathApi = platform === "win32" ? path.win32 : path;
-  const sourcePath = pathApi.join(projectDir, "electron", "bridges", "windowsHelloHelper", "NetcattyWindowsHello.cpp");
+  const sourcePath = pathApi.join(projectDir, "electron", "bridges", "windowsHelloHelper", "IntelligentTerminalWindowsHello.cpp");
   const outputDir = pathApi.join(projectDir, "electron", "bridges", "windowsHelloHelper", "build", targetArch);
-  const outputPath = pathApi.join(outputDir, "NetcattyWindowsHello.exe");
+  const outputPath = pathApi.join(outputDir, "IntelligentTerminalWindowsHello.exe");
   mkdir(outputDir, { recursive: true });
 
   const compiler = findCompiler(env);

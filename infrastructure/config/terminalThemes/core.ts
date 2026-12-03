@@ -2,7 +2,7 @@ import type { TerminalTheme } from '../../../domain/models';
 
 export const coreTerminalThemes: TerminalTheme[] = [
   {
-    id: 'netcatty-dark',
+    id: 'intelligent-terminal-dark',
     name: 'Intelligent Terminal Dark',
     type: 'dark',
     colors: {
@@ -29,7 +29,7 @@ export const coreTerminalThemes: TerminalTheme[] = [
     }
   },
   {
-    id: 'netcatty-light',
+    id: 'intelligent-terminal-light',
     name: 'Intelligent Terminal Light',
     type: 'light',
     colors: {

@@ -92,7 +92,7 @@ test("browser host waits for preload and the installed plugin RPC listener", asy
       registerSession: () => ({ dispose() { sessionDisposed = true; } }),
       registerRuntime: () => ({
         token: "runtime-token",
-        url: "netcatty-plugin://runtime-token/index.html",
+        url: "intelligent-terminal-plugin://runtime-token/index.html",
         dispose() {},
       }),
     },
@@ -110,7 +110,7 @@ test("browser host waits for preload and the installed plugin RPC listener", asy
   const started = runtime.start({
     pluginId: "com.example.browser-runtime",
     pluginVersion: "1.0.0",
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     enabledFeatures: [],
@@ -120,13 +120,13 @@ test("browser host waits for preload and the installed plugin RPC listener", asy
   });
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(processReadyCalls, 1);
-  contents.emit("ipc-message", {}, "netcatty-plugin:preload-ready");
+  contents.emit("ipc-message", {}, "intelligent-terminal-plugin:preload-ready");
   resolveLoading();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(postedPort, true);
   assert.equal(port1.sent.length, 0, "initialize must wait until the peer installs its RPC listener");
 
-  contents.emit("ipc-message", {}, "netcatty-plugin:runtime-connected");
+  contents.emit("ipc-message", {}, "intelligent-terminal-plugin:runtime-connected");
   const initialized = await started;
   assert.equal(initialized.pluginId, "com.example.browser-runtime");
   assert.equal(runtime.router.onBeforeMessage, onBeforeMessage);
@@ -163,7 +163,7 @@ test("browser console levels and source paths are normalized without runtime tok
   assert.equal(normalizeConsoleLevel(2), "warn");
   assert.equal(normalizeConsoleLevel(1), "info");
   assert.equal(
-    sanitizePluginSource("netcatty-plugin://secret-runtime-token/package/dist/index.js"),
+    sanitizePluginSource("intelligent-terminal-plugin://secret-runtime-token/package/dist/index.js"),
     "/package/dist/index.js",
   );
 });

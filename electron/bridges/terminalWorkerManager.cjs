@@ -17,7 +17,7 @@ const {
 
 const DEFAULT_CLOSED_SESSION_TOMBSTONE_TTL_MS = 60_000;
 const DEFAULT_MAX_CLOSED_SESSION_TOMBSTONES = 2_048;
-const SSH_TRANSPORT_IDLE_TTL_ENV = "NETCATTY_SSH_TRANSPORT_IDLE_TTL_MS";
+const SSH_TRANSPORT_IDLE_TTL_ENV = "INTELLIGENT_TERMINAL_SSH_TRANSPORT_IDLE_TTL_MS";
 
 function resolveInitialTransportIdleTtlMs(options = {}) {
   if (Number.isFinite(options.initialTransportIdleTtlMs)
@@ -41,26 +41,26 @@ function registerTransportIdleTtlSettingsSync(ipcMain, terminalWorkerManager) {
     if (payload?.key !== STORAGE_KEY_SSH_TRANSPORT_IDLE_TTL_MS) return;
     terminalWorkerManager.setDefaultTransportIdleTtlMs(payload.value);
   };
-  ipcMain.on("netcatty:settings:changed", listener);
-  return () => ipcMain.removeListener?.("netcatty:settings:changed", listener);
+  ipcMain.on("intelligent-terminal:settings:changed", listener);
+  return () => ipcMain.removeListener?.("intelligent-terminal:settings:changed", listener);
 }
 
 function isTerminalWorkerEnabled(options = {}) {
   const env = options.env || process.env;
-  return env.NETCATTY_TERMINAL_WORKER !== "0";
+  return env.INTELLIGENT_TERMINAL_TERMINAL_WORKER !== "0";
 }
 
 const TRANSFER_RENDERER_CHANNELS = new Set([
-  "netcatty:transfer:queued",
-  "netcatty:transfer:started",
-  "netcatty:transfer:progress",
-  "netcatty:transfer:complete",
-  "netcatty:transfer:cancelled",
-  "netcatty:transfer:error",
-  "netcatty:compress:progress",
-  "netcatty:compress:complete",
-  "netcatty:compress:cancelled",
-  "netcatty:compress:error",
+  "intelligent-terminal:transfer:queued",
+  "intelligent-terminal:transfer:started",
+  "intelligent-terminal:transfer:progress",
+  "intelligent-terminal:transfer:complete",
+  "intelligent-terminal:transfer:cancelled",
+  "intelligent-terminal:transfer:error",
+  "intelligent-terminal:compress:progress",
+  "intelligent-terminal:compress:complete",
+  "intelligent-terminal:compress:cancelled",
+  "intelligent-terminal:compress:error",
 ]);
 
 function shouldForwardWorkerRendererEvent(channel) {
@@ -92,7 +92,7 @@ function translateWorkerTransferLifecycleEpoch(transferId, workerEpoch) {
 function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
   const transferId = payload?.transferId || payload?.compressionId;
   if (!payload || !transferId) return null;
-  if (channel === "netcatty:transfer:progress") {
+  if (channel === "intelligent-terminal:transfer:progress") {
     return {
       type: "progress",
       transferId,
@@ -114,7 +114,7 @@ function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
       directoryEntryIdentity: payload.directoryEntryIdentity,
     };
   }
-  if (channel === "netcatty:transfer:queued" || channel === "netcatty:transfer:started") {
+  if (channel === "intelligent-terminal:transfer:queued" || channel === "intelligent-terminal:transfer:started") {
     return {
       ...payload,
       type: channel.endsWith(":queued") ? "queued" : "started",
@@ -122,7 +122,7 @@ function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
       lifecycleEpoch: translateWorkerTransferLifecycleEpoch(transferId, payload.lifecycleEpoch),
     };
   }
-  if (channel === "netcatty:transfer:complete") {
+  if (channel === "intelligent-terminal:transfer:complete") {
     return {
       type: "completed",
       transferId,
@@ -134,7 +134,7 @@ function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
       directoryEntryIdentity: payload.directoryEntryIdentity,
     };
   }
-  if (channel === "netcatty:transfer:cancelled") {
+  if (channel === "intelligent-terminal:transfer:cancelled") {
     return {
       type: "cancelled",
       transferId,
@@ -142,7 +142,7 @@ function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
       parentTaskId: payload.parentTaskId,
     };
   }
-  if (channel === "netcatty:transfer:error") {
+  if (channel === "intelligent-terminal:transfer:error") {
     const message = payload.error || String(payload.error || "Transfer failed");
     const cancelled = /cancel/i.test(message);
     return {
@@ -153,7 +153,7 @@ function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
       parentTaskId: payload.parentTaskId,
     };
   }
-  if (channel === "netcatty:compress:progress") {
+  if (channel === "intelligent-terminal:compress:progress") {
     return {
       type: "progress",
       transferId,
@@ -170,13 +170,13 @@ function mapWorkerTransferChannelToGlobalEvent(channel, payload) {
       lifecycleState: payload.lifecycleState,
     };
   }
-  if (channel === "netcatty:compress:complete") {
+  if (channel === "intelligent-terminal:compress:complete") {
     return { type: "completed", transferId, endedAt: Date.now() };
   }
-  if (channel === "netcatty:compress:cancelled") {
+  if (channel === "intelligent-terminal:compress:cancelled") {
     return { type: "cancelled", transferId, endedAt: Date.now() };
   }
-  if (channel === "netcatty:compress:error") {
+  if (channel === "intelligent-terminal:compress:error") {
     return {
       type: "failed",
       transferId,
@@ -197,7 +197,7 @@ function broadcastGlobalTransferEventOnMain(electronModule, eventPayload) {
       if (win?.isDestroyed?.()) continue;
       const wc = win.webContents;
       if (!wc || wc.isDestroyed?.()) continue;
-      wc.send("netcatty:sftp:global-transfer", eventPayload);
+      wc.send("intelligent-terminal:sftp:global-transfer", eventPayload);
       sent += 1;
     } catch {
       // best-effort
@@ -368,14 +368,14 @@ function mergeTerminalOutputMeta(previous, next) {
 }
 
 const SESSION_START_CHANNELS = new Set([
-  "netcatty:start",
-  "netcatty:local:start",
-  "netcatty:telnet:start",
-  "netcatty:mosh:start",
-  "netcatty:et:start",
-  "netcatty:serial:start",
-  "netcatty:local:reconnect",
-  "netcatty:external:start",
+  "intelligent-terminal:start",
+  "intelligent-terminal:local:start",
+  "intelligent-terminal:telnet:start",
+  "intelligent-terminal:mosh:start",
+  "intelligent-terminal:et:start",
+  "intelligent-terminal:serial:start",
+  "intelligent-terminal:local:reconnect",
+  "intelligent-terminal:external:start",
 ]);
 
 function createTerminalWorkerManager(options = {}) {
@@ -627,7 +627,7 @@ function createTerminalWorkerManager(options = {}) {
     if (!webContentsId) return false;
     const contents = electronModule?.webContents?.fromId?.(webContentsId);
     if (!contents?.send) return false;
-    contents.send("netcatty:data", meta ? { sessionId, data, meta } : { sessionId, data });
+    contents.send("intelligent-terminal:data", meta ? { sessionId, data, meta } : { sessionId, data });
     return true;
   }
 
@@ -696,7 +696,7 @@ function createTerminalWorkerManager(options = {}) {
     if (contents.isDestroyed?.()) {
       outputRoutePending.delete(sessionId);
       if (previousWebContentsId == null) {
-        send("netcatty:close", { sessionId }, { webContentsId });
+        send("intelligent-terminal:close", { sessionId }, { webContentsId });
       }
       return false;
     }
@@ -770,7 +770,7 @@ function createTerminalWorkerManager(options = {}) {
         flushOutputToWorker(sessionId);
       } else {
         clearBufferedOutput(sessionId);
-        send("netcatty:close", { sessionId }, { webContentsId });
+        send("intelligent-terminal:close", { sessionId }, { webContentsId });
       }
       return false;
     }
@@ -1115,7 +1115,7 @@ function createTerminalWorkerManager(options = {}) {
     for (const targetId of targets) {
       if (typeof targetId !== "number") continue;
       try {
-        electronModule?.webContents?.fromId?.(targetId)?.send?.("netcatty:exit", {
+        electronModule?.webContents?.fromId?.(targetId)?.send?.("intelligent-terminal:exit", {
           sessionId,
           exitCode: 0,
           reason: "closed",
@@ -1453,7 +1453,7 @@ function createTerminalWorkerManager(options = {}) {
         ? pending.get(message.originRequestId)
         : null;
       const latestStartSequence = latestSessionStartSequences.get(sessionId);
-      if (message.channel === "netcatty:exit"
+      if (message.channel === "intelligent-terminal:exit"
         && Number.isSafeInteger(message.sessionGeneration)
       ) {
         const closedGeneration = closedSessionGenerations.get(sessionId);
@@ -1463,7 +1463,7 @@ function createTerminalWorkerManager(options = {}) {
           return;
         }
       }
-      const supersedingMarker = message.channel === "netcatty:exit"
+      const supersedingMarker = message.channel === "intelligent-terminal:exit"
         ? takeSupersedingSessionGeneration(sessionId, message.sessionGeneration)
         : null;
       const isSupersededActiveExit = Boolean(
@@ -1508,7 +1508,7 @@ function createTerminalWorkerManager(options = {}) {
         }
         return;
       }
-      const isSupersededStartExit = message.channel === "netcatty:exit"
+      const isSupersededStartExit = message.channel === "intelligent-terminal:exit"
         && originEntry?.requestedSessionId === sessionId
         && latestStartSequence != null
         && originEntry.requestSequence < latestStartSequence;
@@ -1530,12 +1530,12 @@ function createTerminalWorkerManager(options = {}) {
         (typeof sessionId === "string" && attachHomeWebContentsIds.get(sessionId))
         || null;
       const wasExplicitlyClosed = Boolean(
-        message.channel === "netcatty:exit"
+        message.channel === "intelligent-terminal:exit"
         && sessionId
         && closedSessions.has(sessionId)
         && !hasPendingSessionLifecycle(sessionId),
       );
-      if (message.channel === "netcatty:exit" && sessionId) {
+      if (message.channel === "intelligent-terminal:exit" && sessionId) {
         if (Number.isSafeInteger(message.sessionGeneration)) {
           recordClosedSessionGeneration(sessionId, message.sessionGeneration);
         }
@@ -1553,7 +1553,7 @@ function createTerminalWorkerManager(options = {}) {
       if (displayWebContentsId != null) targets.add(displayWebContentsId);
       // Keep the original owner in the loop only for terminal lifecycle. Other
       // renderer events may be interactive and must have a single responder.
-      if (message.channel === "netcatty:exit" && homeWebContentsId != null) {
+      if (message.channel === "intelligent-terminal:exit" && homeWebContentsId != null) {
         targets.add(homeWebContentsId);
       }
       if (targets.size === 0 && message.webContentsId != null) {
@@ -1707,7 +1707,7 @@ function createTerminalWorkerManager(options = {}) {
       for (const targetId of targets) {
         try {
           const contents = electronModule?.webContents?.fromId?.(targetId);
-          contents?.send?.("netcatty:exit", {
+          contents?.send?.("intelligent-terminal:exit", {
             sessionId,
             exitCode,
             error: error.message,
@@ -1765,7 +1765,7 @@ function createTerminalWorkerManager(options = {}) {
 
   function request(channel, payload, optionsForRequest = {}) {
     pruneClosedSessionTombstones();
-    if (channel === "netcatty:close:await"
+    if (channel === "intelligent-terminal:close:await"
       && payload?.sessionId
       && closedSessions.has(payload.sessionId)
       && !pendingSessionStartSequences.has(payload.sessionId)) {
@@ -1790,14 +1790,14 @@ function createTerminalWorkerManager(options = {}) {
         requestedSessionId,
         bootEpoch: normalizeBootEpoch(payload?.bootEpoch),
         webContentsId: optionsForRequest.webContentsId,
-        opensOutputSession: channel === "netcatty:start"
-          || channel === "netcatty:local:reconnect"
-          || channel === "netcatty:external:start"
-          || /^(?:netcatty:)(?:local|telnet|mosh|et|serial):start$/u.test(channel),
+        opensOutputSession: channel === "intelligent-terminal:start"
+          || channel === "intelligent-terminal:local:reconnect"
+          || channel === "intelligent-terminal:external:start"
+          || /^(?:intelligent-terminal:)(?:local|telnet|mosh|et|serial):start$/u.test(channel),
       });
     });
     let notifyClosedAfterPost = false;
-    if (channel === "netcatty:close:await" && payload?.sessionId) {
+    if (channel === "intelligent-terminal:close:await" && payload?.sessionId) {
       if (shouldSkipStaleEpochClose(payload.sessionId, payload?.bootEpoch)) {
         pending.delete(requestId);
         return Promise.resolve({ skipped: true, reason: "boot-epoch-mismatch" });
@@ -1862,7 +1862,7 @@ function createTerminalWorkerManager(options = {}) {
     };
     externalSessions.set(sessionId, external);
     try {
-      return await request("netcatty:external:start", {
+      return await request("intelligent-terminal:external:start", {
         sessionId,
         columns: optionsForSession.columns,
         rows: optionsForSession.rows,
@@ -1885,7 +1885,7 @@ function createTerminalWorkerManager(options = {}) {
       await new Promise((resolve) => external.resumeWaiters.push(resolve));
       if (externalSessions.get(sessionId) !== external) return false;
     }
-    await request("netcatty:external:output", {
+    await request("intelligent-terminal:external:output", {
       sessionId,
       data,
       ...(meta === undefined ? {} : { meta }),
@@ -1900,7 +1900,7 @@ function createTerminalWorkerManager(options = {}) {
     externalSessions.delete(sessionId);
     for (const resolve of external.resumeWaiters.splice(0)) resolve();
     try {
-      await request("netcatty:external:finish", {
+      await request("intelligent-terminal:external:finish", {
         sessionId,
         reason: details.reason || "closed",
         ...(details.error ? { error: details.error } : {}),
@@ -1914,12 +1914,12 @@ function createTerminalWorkerManager(options = {}) {
 
   function send(channel, payload, optionsForSend = {}) {
     pruneClosedSessionTombstones();
-    if (channel === "netcatty:close"
+    if (channel === "intelligent-terminal:close"
       && payload?.sessionId
       && shouldSkipStaleEpochClose(payload.sessionId, payload?.bootEpoch)) {
       return;
     }
-    if (channel === "netcatty:close"
+    if (channel === "intelligent-terminal:close"
       && payload?.sessionId
       && closedSessions.has(payload.sessionId)
       && !pendingSessionStartSequences.has(payload.sessionId)) {
@@ -1927,7 +1927,7 @@ function createTerminalWorkerManager(options = {}) {
       notifyRendererSessionClosed(payload.sessionId, payload);
       return;
     }
-    if (channel === "netcatty:close" && payload?.sessionId) {
+    if (channel === "intelligent-terminal:close" && payload?.sessionId) {
       const closesPendingLifecycle = hasPendingSessionLifecycle(payload.sessionId);
       const shouldNotifyClosed = !closedSessions.has(payload.sessionId) || closesPendingLifecycle;
       cancelPendingSessionStart(payload.sessionId);
@@ -1952,7 +1952,7 @@ function createTerminalWorkerManager(options = {}) {
       if (postError) throw postError;
       return;
     }
-    if (channel === "netcatty:interrupt") {
+    if (channel === "intelligent-terminal:interrupt") {
       const trace = normalizeTrace(payload);
       logTerminalInterruptDebug("main-to-worker-send", {
         channel,

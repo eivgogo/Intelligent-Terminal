@@ -46,7 +46,7 @@ const DEFAULT_SSH_TRANSPORT_IDLE_TTL_MS = 5 * 60_000;
 const DEFAULT_MAX_IDLE_SSH_TRANSPORTS = 128;
 
 /** Storage key mirrored in infrastructure/config/storageKeys.ts (main + renderer). */
-const STORAGE_KEY_SSH_TRANSPORT_IDLE_TTL_MS = "netcatty_ssh_transport_idle_ttl_ms_v1";
+const STORAGE_KEY_SSH_TRANSPORT_IDLE_TTL_MS = "intelligent_terminal_ssh_transport_idle_ttl_ms_v1";
 
 const LEASE_KINDS = Object.freeze({
   shell: "shell",
@@ -258,7 +258,7 @@ function failAllPendingDials(reason = "SSH connection pool reset") {
 }
 
 function resolveEnvIdleTtlMs(fallback) {
-  const raw = process.env.NETCATTY_SSH_TRANSPORT_IDLE_TTL_MS;
+  const raw = process.env.INTELLIGENT_TERMINAL_SSH_TRANSPORT_IDLE_TTL_MS;
   if (raw === undefined || raw === "") return fallback;
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 0) return fallback;

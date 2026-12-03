@@ -20,8 +20,9 @@ test("getTempFilePath is unique for duplicate names in the same millisecond", ()
   }
 });
 
-test("Netcatty temp root is a private directory owned by the current user", () => {
+test("Intelligent Terminal temp root is a private directory owned by the current user", () => {
   const tempRoot = tempDirBridge.getTempDir();
+  assert.equal(path.basename(tempRoot), "Intelligent Terminal");
   const stat = fs.lstatSync(tempRoot);
   assert.equal(stat.isDirectory(), true);
   assert.equal(stat.isSymbolicLink(), false);
@@ -31,13 +32,13 @@ test("Netcatty temp root is a private directory owned by the current user", () =
 });
 
 test("shared system temp roots resolve to a stable path under the user's home", async () => {
-  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "netcatty-shared-root-"));
+  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "intelligent-terminal-shared-root-"));
   const fakeHome = path.join(root, "home");
   await fs.promises.mkdir(fakeHome);
   await fs.promises.chmod(root, 0o777);
   try {
     if (typeof process.getuid === "function") {
-      assert.equal(tempDirBridge.resolvePrivateTempDir(root, fakeHome), path.join(fakeHome, ".netcatty", "tmp", "Netcatty"));
+      assert.equal(tempDirBridge.resolvePrivateTempDir(root, fakeHome), path.join(fakeHome, ".intelligent-terminal", "tmp", "Intelligent Terminal"));
     }
   } finally {
     await fs.promises.rm(root, { recursive: true, force: true });
@@ -45,7 +46,7 @@ test("shared system temp roots resolve to a stable path under the user's home", 
 });
 
 test("cached temp root is recreated after OS cleanup", async () => {
-  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "netcatty-private-root-"));
+  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "intelligent-terminal-private-root-"));
   const fakeHome = path.join(root, "home");
   await fs.promises.mkdir(fakeHome);
   await fs.promises.chmod(root, 0o700);
@@ -69,7 +70,7 @@ test("cached temp root is recreated after OS cleanup", async () => {
   }
 });
 
-test("tool output temp handlers write, read, and delete only Netcatty temp files", async () => {
+test("tool output temp handlers write, read, and delete only Intelligent Terminal temp files", async () => {
   const handlers = new Map();
   tempDirBridge.registerHandlers({
     handle(channel, handler) {
@@ -77,10 +78,10 @@ test("tool output temp handlers write, read, and delete only Netcatty temp files
     },
   });
 
-  const write = handlers.get("netcatty:tempdir:toolOutputWrite");
-  const read = handlers.get("netcatty:tempdir:toolOutputRead");
-  const restore = handlers.get("netcatty:tempdir:toolOutputRestore");
-  const remove = handlers.get("netcatty:tempdir:toolOutputDelete");
+  const write = handlers.get("intelligent-terminal:tempdir:toolOutputWrite");
+  const read = handlers.get("intelligent-terminal:tempdir:toolOutputRead");
+  const restore = handlers.get("intelligent-terminal:tempdir:toolOutputRestore");
+  const remove = handlers.get("intelligent-terminal:tempdir:toolOutputDelete");
   const record = {
     schemaVersion: 1,
     handleId: "tool-output-1",
@@ -120,13 +121,13 @@ test("tool output temp handlers write, read, and delete only Netcatty temp files
   assert.deepEqual(await read({}, { path: "/etc/passwd" }), null);
 });
 
-test("tool output temp reader rejects symlinks that point outside Netcatty temp", async () => {
+test("tool output temp reader rejects symlinks that point outside Intelligent Terminal temp", async () => {
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const linkPath = tempDirBridge.getTempFilePath("tool-output-link.log");
   await fs.promises.symlink("/etc/hosts", linkPath);
   try {
-    assert.equal(await handlers.get("netcatty:tempdir:toolOutputRead")({}, { path: linkPath }), null);
+    assert.equal(await handlers.get("intelligent-terminal:tempdir:toolOutputRead")({}, { path: linkPath }), null);
   } finally {
     await fs.promises.unlink(linkPath);
   }
@@ -136,9 +137,9 @@ test("tool output temp writer rejects output arriving after terminal close", asy
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const terminalSessionId = "terminal-closed-before-write";
-  await handlers.get("netcatty:tempdir:toolOutputDeleteTerminal")({}, { terminalSessionId });
+  await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteTerminal")({}, { terminalSessionId });
   const now = Date.now();
-  const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+  const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
     record: {
       schemaVersion: 1,
       handleId: "late-terminal-output",
@@ -179,7 +180,7 @@ test("chat deletion wins when a persisted output write is already in flight", as
 
   try {
     const now = Date.now();
-    const writing = handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+    const writing = handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
       record: {
         schemaVersion: 1,
         handleId,
@@ -195,18 +196,18 @@ test("chat deletion wins when a persisted output write is already in flight", as
       content: "secret",
     });
     await writeStarted;
-    await handlers.get("netcatty:tempdir:toolOutputDeleteSession")({}, { chatSessionId });
+    await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteSession")({}, { chatSessionId });
     releaseWrite();
 
     const saved = await writing;
     assert.equal(saved.ok, false);
     assert.match(saved.error, /cleared while output was being saved/);
     assert.equal(
-      await handlers.get("netcatty:tempdir:toolOutputRestore")({}, { handleId, chatSessionId }),
+      await handlers.get("intelligent-terminal:tempdir:toolOutputRestore")({}, { handleId, chatSessionId }),
       null,
     );
 
-    const later = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+    const later = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
       record: {
         schemaVersion: 1,
         handleId: `${handleId}-later`,
@@ -222,7 +223,7 @@ test("chat deletion wins when a persisted output write is already in flight", as
       content: "later",
     });
     assert.equal(later.ok, true);
-    await handlers.get("netcatty:tempdir:toolOutputDelete")({}, { path: later.path });
+    await handlers.get("intelligent-terminal:tempdir:toolOutputDelete")({}, { path: later.path });
   } finally {
     fs.promises.writeFile = originalWriteFile;
     releaseWrite?.();
@@ -234,7 +235,7 @@ test("terminal close wins when a persisted output read is already in flight", as
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const terminalSessionId = "terminal-close-during-read";
   const now = Date.now();
-  const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+  const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
     record: {
       schemaVersion: 1,
       handleId: "read-close-race",
@@ -271,9 +272,9 @@ test("terminal close wins when a persisted output read is already in flight", as
   };
 
   try {
-    const reading = handlers.get("netcatty:tempdir:toolOutputRead")({}, { path: saved.path });
+    const reading = handlers.get("intelligent-terminal:tempdir:toolOutputRead")({}, { path: saved.path });
     await readStarted;
-    await handlers.get("netcatty:tempdir:toolOutputDeleteTerminal")({}, { terminalSessionId });
+    await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteTerminal")({}, { terminalSessionId });
     releaseRead();
 
     assert.equal(await reading, null);
@@ -312,7 +313,7 @@ test("startup cleanup removes abandoned pending manifests", async () => {
 });
 
 test("startup cleanup still expires tool outputs when secure storage is unavailable", async () => {
-  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "netcatty-key-unavailable-"));
+  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "intelligent-terminal-key-unavailable-"));
   const fakeHome = path.join(root, "home");
   await fs.promises.mkdir(fakeHome);
   await fs.promises.chmod(root, 0o700);
@@ -349,7 +350,7 @@ test("managed tool output survives short restarts and expires after thirty days"
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const now = Date.now();
-  const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+  const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
     record: {
       schemaVersion: 1,
       handleId: "tool-output-ttl",
@@ -384,9 +385,9 @@ test("managed tool output survives short restarts and expires after thirty days"
 test("persisted tool output search advances only past rendered matches", async () => {
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
-  const write = handlers.get("netcatty:tempdir:toolOutputWrite");
-  const read = handlers.get("netcatty:tempdir:toolOutputRead");
-  const remove = handlers.get("netcatty:tempdir:toolOutputDelete");
+  const write = handlers.get("intelligent-terminal:tempdir:toolOutputWrite");
+  const read = handlers.get("intelligent-terminal:tempdir:toolOutputRead");
+  const remove = handlers.get("intelligent-terminal:tempdir:toolOutputDelete");
   const now = Date.now();
   const saved = await write({}, {
     record: {
@@ -441,7 +442,7 @@ test("tool output temp restore rejects content tampering and deletes by chat ses
     storedAt: now,
     accessedAt: now,
   };
-  const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+  const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
     record,
     content: "restart content!",
   });
@@ -451,14 +452,14 @@ test("tool output temp restore rejects content tampering and deletes by chat ses
   assert.equal((await fs.promises.stat(saved.manifestPath)).mode & 0o777, 0o600);
 
   await fs.promises.writeFile(saved.path, "tampered content", { encoding: "utf16le" });
-  assert.equal(await handlers.get("netcatty:tempdir:toolOutputRestore")({}, {
+  assert.equal(await handlers.get("intelligent-terminal:tempdir:toolOutputRestore")({}, {
     handleId: record.handleId,
     chatSessionId: record.chatSessionId,
   }), null);
   assert.equal(fs.existsSync(saved.path), false);
   assert.equal(fs.existsSync(saved.manifestPath), false);
 
-  const deleted = await handlers.get("netcatty:tempdir:toolOutputDeleteSession")({}, {
+  const deleted = await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteSession")({}, {
     chatSessionId: record.chatSessionId,
   });
   assert.equal(deleted.deletedCount, 0);
@@ -470,7 +471,7 @@ test("tool output ownership metadata cannot be reassigned to another chat", asyn
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const now = Date.now();
-  const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+  const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
     record: {
       schemaVersion: 1,
       handleId: "tool-output-owned",
@@ -489,11 +490,11 @@ test("tool output ownership metadata cannot be reassigned to another chat", asyn
   manifest.record.chatSessionId = "chat-attacker";
   await fs.promises.writeFile(saved.manifestPath, JSON.stringify(manifest), "utf8");
 
-  assert.equal(await handlers.get("netcatty:tempdir:toolOutputRestore")({}, {
+  assert.equal(await handlers.get("intelligent-terminal:tempdir:toolOutputRestore")({}, {
     handleId: "tool-output-owned",
     chatSessionId: "chat-attacker",
   }), null);
-  assert.equal(await handlers.get("netcatty:tempdir:toolOutputRead")({}, { path: saved.path }), null);
+  assert.equal(await handlers.get("intelligent-terminal:tempdir:toolOutputRead")({}, { path: saved.path }), null);
 
   await Promise.allSettled([
     fs.promises.unlink(saved.path),
@@ -505,7 +506,7 @@ test("tool output verification detects same-size edits even when mtime is restor
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const now = Date.now();
-  const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {
+  const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {
     record: {
       schemaVersion: 1,
       handleId: "tool-output-same-mtime",
@@ -524,7 +525,7 @@ test("tool output verification detects same-size edits even when mtime is restor
   await fs.promises.writeFile(saved.path, "modified", { encoding: "utf16le" });
   await fs.promises.utimes(saved.path, originalStat.atime, originalStat.mtime);
 
-  assert.equal(await handlers.get("netcatty:tempdir:toolOutputRead")({}, { path: saved.path }), null);
+  assert.equal(await handlers.get("intelligent-terminal:tempdir:toolOutputRead")({}, { path: saved.path }), null);
   assert.equal(fs.existsSync(saved.path), false);
   assert.equal(fs.existsSync(saved.manifestPath), false);
 });
@@ -533,7 +534,7 @@ test("tool output writer reports when quota enforcement evicts the new output", 
   const handlers = new Map();
   tempDirBridge.registerHandlers({ handle(channel, handler) { handlers.set(channel, handler); } });
   const chatSessionId = `quota-eviction-${Date.now()}`;
-  const write = handlers.get("netcatty:tempdir:toolOutputWrite");
+  const write = handlers.get("intelligent-terminal:tempdir:toolOutputWrite");
   try {
     for (let index = 0; index < 64; index += 1) {
       const saved = await write({}, {
@@ -572,12 +573,12 @@ test("tool output writer reports when quota enforcement evicts the new output", 
     assert.equal(evicted.ok, false);
     assert.match(evicted.error, /removed while enforcing storage limits/);
   } finally {
-    await handlers.get("netcatty:tempdir:toolOutputDeleteSession")({}, { chatSessionId });
+    await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteSession")({}, { chatSessionId });
   }
 });
 
 test("tool output signing key survives a real process restart", async () => {
-  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "netcatty-tool-output-restart-"));
+  const root = await fs.promises.mkdtemp(path.join(require("node:os").tmpdir(), "intelligent-terminal-tool-output-restart-"));
   const fakeHome = path.join(root, "home");
   await fs.promises.mkdir(fakeHome);
   await fs.promises.chmod(root, 0o700);
@@ -600,11 +601,11 @@ test("tool output signing key survives a real process restart", async () => {
     '(async () => {',
     '  if (process.env.PHASE === "write") {',
     '    const now = Date.now();',
-    '    const saved = await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {',
+    '    const saved = await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {',
     '      record: { schemaVersion: 1, handleId: "real-restart", chatSessionId: "restart-chat", capabilityId: "terminal.execute", terminalSessionId: "terminal-one", totalChars: 14, storedChars: 14, sourceTruncated: false, preview: "across restart", storedAt: now, accessedAt: now },',
     '      content: "across restart",',
     '    });',
-    '    await handlers.get("netcatty:tempdir:toolOutputWrite")({}, {',
+    '    await handlers.get("intelligent-terminal:tempdir:toolOutputWrite")({}, {',
     '      record: { schemaVersion: 1, handleId: "real-restart-two", chatSessionId: "restart-chat", capabilityId: "terminal.execute", terminalSessionId: "terminal-two", totalChars: 13, storedChars: 13, sourceTruncated: false, preview: "second output", storedAt: now, accessedAt: now },',
     '      content: "second output",',
     '    });',
@@ -612,32 +613,32 @@ test("tool output signing key survives a real process restart", async () => {
     '    return;',
     '  }',
     '  if (process.env.PHASE === "delete-terminal") {',
-    '    const deleted = await handlers.get("netcatty:tempdir:toolOutputDeleteTerminal")({}, { terminalSessionId: "terminal-one" });',
+    '    const deleted = await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteTerminal")({}, { terminalSessionId: "terminal-one" });',
     '    console.log(`RESULT:${JSON.stringify(deleted)}`);',
     '    return;',
     '  }',
     '  if (process.env.PHASE === "delete-chat") {',
-    '    const deleted = await handlers.get("netcatty:tempdir:toolOutputDeleteSession")({}, { chatSessionId: "restart-chat" });',
+    '    const deleted = await handlers.get("intelligent-terminal:tempdir:toolOutputDeleteSession")({}, { chatSessionId: "restart-chat" });',
     '    console.log(`RESULT:${JSON.stringify(deleted)}`);',
     '    return;',
     '  }',
     '  if (process.env.PHASE === "clear") {',
-    '    const cleared = await handlers.get("netcatty:tempdir:clear")();',
-    '    const status = await handlers.get("netcatty:tempdir:toolOutputPersistenceStatus")();',
+    '    const cleared = await handlers.get("intelligent-terminal:tempdir:clear")();',
+    '    const status = await handlers.get("intelligent-terminal:tempdir:toolOutputPersistenceStatus")();',
     '    console.log(`RESULT:${JSON.stringify({ cleared, status })}`);',
     '    return;',
     '  }',
     '  if (process.env.PHASE === "unlock") {',
-    '    const locked = await handlers.get("netcatty:tempdir:toolOutputPersistenceStatus")();',
+    '    const locked = await handlers.get("intelligent-terminal:tempdir:toolOutputPersistenceStatus")();',
     '    keychainLocked = false;',
-    '    const unlocked = await handlers.get("netcatty:tempdir:toolOutputPersistenceStatus")();',
-    '    const restored = await handlers.get("netcatty:tempdir:toolOutputRestore")({}, { handleId: "real-restart", chatSessionId: "restart-chat" });',
-    '    const content = restored ? await handlers.get("netcatty:tempdir:toolOutputRead")({}, { path: restored.path }) : null;',
+    '    const unlocked = await handlers.get("intelligent-terminal:tempdir:toolOutputPersistenceStatus")();',
+    '    const restored = await handlers.get("intelligent-terminal:tempdir:toolOutputRestore")({}, { handleId: "real-restart", chatSessionId: "restart-chat" });',
+    '    const content = restored ? await handlers.get("intelligent-terminal:tempdir:toolOutputRead")({}, { path: restored.path }) : null;',
     '    console.log(`RESULT:${JSON.stringify({ locked, unlocked, content })}`);',
     '    return;',
     '  }',
-    '  const restored = await handlers.get("netcatty:tempdir:toolOutputRestore")({}, { handleId: "real-restart", chatSessionId: "restart-chat" });',
-    '  const content = restored ? await handlers.get("netcatty:tempdir:toolOutputRead")({}, { path: restored.path }) : null;',
+    '  const restored = await handlers.get("intelligent-terminal:tempdir:toolOutputRestore")({}, { handleId: "real-restart", chatSessionId: "restart-chat" });',
+    '  const content = restored ? await handlers.get("intelligent-terminal:tempdir:toolOutputRead")({}, { path: restored.path }) : null;',
     '  await bridge.cleanupExpiredToolOutputFiles();',
     '  console.log(`RESULT:${JSON.stringify({ restored: Boolean(restored), content })}`);',
     '})().catch(error => { console.error(error); process.exit(1); });',
@@ -666,7 +667,7 @@ test("tool output signing key survives a real process restart", async () => {
     assert.equal(unlocked.status, 0, unlocked.stderr || unlocked.stdout);
     assert.match(unlocked.stdout, /RESULT:.*"locked":\{"durable":false.*"unlocked":\{"durable":true\}.*"content":"across restart"/);
 
-    const persistedDir = path.join(root, "Netcatty");
+    const persistedDir = path.join(root, "Intelligent Terminal");
     const signingKeyPath = path.join(persistedDir, ".tool-output-signing-key");
     const signingKeyBeforeFailure = await fs.promises.readFile(signingKeyPath);
     const old = new Date(Date.now() - 31 * 60 * 1_000);
@@ -721,7 +722,7 @@ test("tool output persistence reports when secure storage is unavailable", async
   );
 
   assert.deepEqual(
-    await handlers.get("netcatty:tempdir:toolOutputPersistenceStatus")(),
+    await handlers.get("intelligent-terminal:tempdir:toolOutputPersistenceStatus")(),
     { durable: false, reason: "Secure local storage is unavailable." },
   );
 });

@@ -1684,7 +1684,7 @@ export function useTerminalEffects(ctx: TerminalEffectsContext) {
 
   // Track whether the terminal application has enabled mouse tracking
   // (e.g. tmux with `set -g mouse on`, vim with `set mouse=a`).
-  // When mouse tracking is active, disable Netcatty's context menu to avoid
+  // When mouse tracking is active, disable Intelligent Terminal's context menu to avoid
   // conflicting with the application's own mouse handling.
   useEffect(() => {
     const term = termRef.current;

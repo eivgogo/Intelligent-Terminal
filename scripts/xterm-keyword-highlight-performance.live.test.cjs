@@ -16,7 +16,7 @@ if (!process.versions.electron) {
   const tempDirBridge = require("../electron/bridges/tempDirBridge.cjs");
 
   const appRoot = path.resolve(__dirname, "..");
-  const showWindow = process.env.NETCATTY_TERMINAL_PERF_SHOW_WINDOW === "1";
+  const showWindow = process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_SHOW_WINDOW === "1";
   const userData = fs.mkdtempSync(`${tempDirBridge.getTempFilePath("xterm-keyword-highlight-perf")}-`);
   electron.app.setPath("userData", userData);
   electron.app.on("window-all-closed", () => {});
@@ -149,20 +149,20 @@ if (!process.versions.electron) {
         rebuildMs,
         rebuildCount: highlighter.rebuildCount,
         blueMatchCount: (serialized.match(/38;2;96;165;250m/g) || []).length,
-        pristineHasNetcattyColor: /38;2;(248;113;113|96;165;250)m/.test(pristine),
+        pristineHasIntelligentTerminalColor: /38;2;(248;113;113|96;165;250)m/.test(pristine),
       };
       highlighter.dispose();
       term.dispose();
       return state;
     })()`);
 
-    if (process.env.NETCATTY_TERMINAL_PERF_REQUIRE_WEBGL === "1") {
+    if (process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_REQUIRE_WEBGL === "1") {
       assert.equal(result.renderer, "webgl", JSON.stringify(result));
     }
     assert.equal(result.enterRebuildCount, result.rebuildsBeforeEnter, JSON.stringify(result));
     assert.equal(result.rebuildCount, result.rebuildsBeforeEnter + 1, JSON.stringify(result));
     assert.ok(result.blueMatchCount >= 10000, JSON.stringify(result));
-    assert.equal(result.pristineHasNetcattyColor, false, JSON.stringify(result));
+    assert.equal(result.pristineHasIntelligentTerminalColor, false, JSON.stringify(result));
     assert.ok(result.enterWriteMs < 150, `Enter write regressed: ${JSON.stringify(result)}`);
     assert.ok(result.rebuildMs < 1000, `10k-line rule rebuild regressed: ${JSON.stringify(result)}`);
     process.stdout.write(`XTERM_KEYWORD_HIGHLIGHT_PERFORMANCE_OK ${JSON.stringify(result)}\n`);

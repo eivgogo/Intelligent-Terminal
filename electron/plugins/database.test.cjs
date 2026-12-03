@@ -14,7 +14,7 @@ const {
 } = require("./database.cjs");
 
 function createDatabase(context, clock = () => 1_000) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-db-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-db-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return new PluginDatabase(path.join(root, "plugins.sqlite"), { clock });
 }
@@ -26,7 +26,7 @@ function manifest(id = "com.example.test", version = "1.0.0") {
     name: "test",
     version,
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "dist/index.js" },
   };
 }
@@ -37,7 +37,7 @@ test("plugin database initializes atomically and rejects newer schemas", (contex
   assert.equal(database.db.prepare("PRAGMA foreign_keys").get().foreign_keys, 1);
   database.close();
 
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-newer-db-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-newer-db-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, "plugins.sqlite");
   const newer = new DatabaseSync(file);
@@ -47,7 +47,7 @@ test("plugin database initializes atomically and rejects newer schemas", (contex
 });
 
 test("obsolete unpublished v1 layouts fail with an explicit reset instruction", (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-obsolete-db-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-obsolete-db-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, "plugins.sqlite");
   const obsolete = new DatabaseSync(file);
@@ -60,7 +60,7 @@ test("obsolete unpublished v1 layouts fail with an explicit reset instruction", 
 });
 
 test("complete schema-1 databases migrate in place to schema 3 with sidecar and binding tables", (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-v1-migrate-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-v1-migrate-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, "plugins.sqlite");
   const v1 = new DatabaseSync(file);
@@ -476,7 +476,7 @@ test("activating a new version resets runtime quarantine without forgiving the s
 });
 
 test("schema upgrade backfills bindings from legacy sync-provider-map secrets", (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-v2-backfill-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-v2-backfill-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, "plugins.sqlite");
   // Bootstrap a schema-2 DB then open with PluginDatabase to migrate to v3.

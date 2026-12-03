@@ -30,10 +30,10 @@ class FakeChild extends EventEmitter {
 
 test("compressed transfer lifecycle uses only the global renderer channel", () => {
   for (const channel of [
-    "netcatty:compress:progress",
-    "netcatty:compress:complete",
-    "netcatty:compress:cancelled",
-    "netcatty:compress:error",
+    "intelligent-terminal:compress:progress",
+    "intelligent-terminal:compress:complete",
+    "intelligent-terminal:compress:cancelled",
+    "intelligent-terminal:compress:error",
   ]) {
     assert.equal(shouldForwardWorkerRendererEvent(channel), false, channel);
   }
@@ -104,9 +104,9 @@ class FakeMessageChannelMain {
   }
 }
 
-test("isTerminalWorkerEnabled defaults on and honors NETCATTY_TERMINAL_WORKER=0", () => {
+test("isTerminalWorkerEnabled defaults on and honors INTELLIGENT_TERMINAL_TERMINAL_WORKER=0", () => {
   assert.equal(isTerminalWorkerEnabled({ env: {} }), true);
-  assert.equal(isTerminalWorkerEnabled({ env: { NETCATTY_TERMINAL_WORKER: "0" } }), false);
+  assert.equal(isTerminalWorkerEnabled({ env: { INTELLIGENT_TERMINAL_TERMINAL_WORKER: "0" } }), false);
 });
 
 test("settings sync forwards all SSH idle TTL presets and supports disabled worker mode", () => {
@@ -117,20 +117,20 @@ test("settings sync forwards all SSH idle TTL presets and supports disabled work
       values.push(value);
     },
   });
-  const key = "netcatty_ssh_transport_idle_ttl_ms_v1";
+  const key = "intelligent_terminal_ssh_transport_idle_ttl_ms_v1";
   for (const value of [60_000, 15 * 60_000, 30 * 60_000, 0]) {
-    ipcMain.emit("netcatty:settings:changed", {}, { key, value });
+    ipcMain.emit("intelligent-terminal:settings:changed", {}, { key, value });
   }
-  ipcMain.emit("netcatty:settings:changed", {}, { key: "unrelated", value: 1 });
+  ipcMain.emit("intelligent-terminal:settings:changed", {}, { key: "unrelated", value: 1 });
   assert.deepEqual(values, [60_000, 15 * 60_000, 30 * 60_000, 0]);
 
   dispose();
-  ipcMain.emit("netcatty:settings:changed", {}, { key, value: 60_000 });
+  ipcMain.emit("intelligent-terminal:settings:changed", {}, { key, value: 60_000 });
   assert.equal(values.length, 4);
 
   const disabledIpcMain = new EventEmitter();
   const disposeDisabled = registerTransportIdleTtlSettingsSync(disabledIpcMain, null);
-  assert.equal(disabledIpcMain.listenerCount("netcatty:settings:changed"), 0);
+  assert.equal(disabledIpcMain.listenerCount("intelligent-terminal:settings:changed"), 0);
   disposeDisabled();
 });
 
@@ -154,9 +154,9 @@ test("worker started after a settings change inherits the latest SSH idle TTL", 
   manager.setDefaultTransportIdleTtlMs(0);
   assert.equal(child.messages.length, 0, "changing an idle manager must not start its worker");
 
-  const request = manager.request("netcatty:test", {});
+  const request = manager.request("intelligent-terminal:test", {});
   assert.equal(forks.length, 1);
-  assert.equal(forks[0][2].env.NETCATTY_SSH_TRANSPORT_IDLE_TTL_MS, "0");
+  assert.equal(forks[0][2].env.INTELLIGENT_TERMINAL_SSH_TRANSPORT_IDLE_TTL_MS, "0");
   assert.equal(child.messages[0].kind, "request");
   child.emit("message", {
     kind: "response",
@@ -179,7 +179,7 @@ test("active worker receives every SSH idle TTL change without restarting", asyn
     workerScriptPath: "/worker.cjs",
     initialTransportIdleTtlMs: 5 * 60_000,
   });
-  const request = manager.request("netcatty:test", {});
+  const request = manager.request("intelligent-terminal:test", {});
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -218,7 +218,7 @@ test("replacement worker inherits the last SSH idle TTL after a crash", async ()
     initialTransportIdleTtlMs: 60_000,
   });
 
-  const first = manager.request("netcatty:test", {});
+  const first = manager.request("intelligent-terminal:test", {});
   children[0].emit("message", {
     kind: "response",
     requestId: children[0].messages[0].requestId,
@@ -228,8 +228,8 @@ test("replacement worker inherits the last SSH idle TTL after a crash", async ()
   manager.setDefaultTransportIdleTtlMs(30 * 60_000);
   children[0].emit("exit", 1);
 
-  const second = manager.request("netcatty:test", {});
-  assert.equal(forkOptions[1].env.NETCATTY_SSH_TRANSPORT_IDLE_TTL_MS, String(30 * 60_000));
+  const second = manager.request("intelligent-terminal:test", {});
+  assert.equal(forkOptions[1].env.INTELLIGENT_TERMINAL_SSH_TRANSPORT_IDLE_TTL_MS, String(30 * 60_000));
   assert.equal(children[1].messages[0].kind, "request");
   children[1].emit("message", {
     kind: "response",
@@ -269,10 +269,10 @@ test("request sends a worker command and resolves matching response", async () =
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", { shell: "/bin/zsh" }, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", { shell: "/bin/zsh" }, { webContentsId: 7 });
   assert.equal(child.messages.length, 1);
   assert.equal(child.messages[0].kind, "request");
-  assert.equal(child.messages[0].channel, "netcatty:local:start");
+  assert.equal(child.messages[0].channel, "intelligent-terminal:local:start");
   assert.deepEqual(child.messages[0].payload, { shell: "/bin/zsh" });
   assert.equal(child.messages[0].webContentsId, 7);
 
@@ -304,7 +304,7 @@ test("worker lifecycle observers receive renderer events and survive a worker re
   manager.onWorkerRendererEvent((message) => rendererEvents.push(message.payload));
   manager.onWorkerExit((error) => exits.push(error.message));
 
-  const firstRequest = manager.request("netcatty:test", {});
+  const firstRequest = manager.request("intelligent-terminal:test", {});
   children[0].emit("message", {
     kind: "response",
     requestId: children[0].messages[0].requestId,
@@ -314,12 +314,12 @@ test("worker lifecycle observers receive renderer events and survive a worker re
   children[0].emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:portforward:status",
+    channel: "intelligent-terminal:portforward:status",
     payload: { tunnelId: "pf-first", status: "active" },
   });
   children[0].emit("exit", 9);
 
-  const secondRequest = manager.request("netcatty:test", {});
+  const secondRequest = manager.request("intelligent-terminal:test", {});
   children[1].emit("message", {
     kind: "response",
     requestId: children[1].messages[0].requestId,
@@ -329,7 +329,7 @@ test("worker lifecycle observers receive renderer events and survive a worker re
   children[1].emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:portforward:status",
+    channel: "intelligent-terminal:portforward:status",
     payload: { tunnelId: "pf-second", status: "active" },
   });
 
@@ -348,7 +348,7 @@ test("worker manager retains the stable host id for session-backed transfers", a
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:start", { sessionId: "session-1", hostId: "host-1" }).catch(() => {});
+  const promise = manager.request("intelligent-terminal:start", { sessionId: "session-1", hostId: "host-1" }).catch(() => {});
   assert.equal(manager.getSessionHostId("session-1"), "host-1");
   manager.stop();
   await promise;
@@ -389,7 +389,7 @@ test("external sessions reuse worker output routing and propagate input, resize,
     onClose: (reason) => observed.push(["close", reason]),
   });
   const startRequest = child.messages.at(-1);
-  assert.equal(startRequest.channel, "netcatty:external:start");
+  assert.equal(startRequest.channel, "intelligent-terminal:external:start");
   assert.deepEqual(startRequest.payload, {
     sessionId: "plugin-1",
     columns: 80,
@@ -430,7 +430,7 @@ test("external sessions reuse worker output routing and propagate input, resize,
   child.emit("message", { kind: "external-session-event", sessionId: "plugin-1", event: "flow", paused: false });
   await new Promise((resolve) => setImmediate(resolve));
   const outputRequest = child.messages.at(-1);
-  assert.equal(outputRequest.channel, "netcatty:external:output");
+  assert.equal(outputRequest.channel, "intelligent-terminal:external:output");
   assert.deepEqual(outputRequest.payload, {
     sessionId: "plugin-1",
     data: "world",
@@ -480,7 +480,7 @@ test("external session finish forwards plugin diagnostics to the worker", async 
     diagnostics: [{ severity: "error", message: "Host key mismatch", path: "configuration.hostKey" }],
   });
   const finishRequest = child.messages.at(-1);
-  assert.equal(finishRequest.channel, "netcatty:external:finish");
+  assert.equal(finishRequest.channel, "intelligent-terminal:external:finish");
   assert.deepEqual(finishRequest.payload, {
     sessionId: "plugin-diagnostics",
     reason: "error",
@@ -548,7 +548,7 @@ test("late external-session cleanup cannot finish a same-ID replacement", async 
 
   const finish = manager.finishExternalSession("plugin-replaced", { reason: "closed" }, newOwner);
   const finishRequest = child.messages.at(-1);
-  assert.equal(finishRequest.channel, "netcatty:external:finish");
+  assert.equal(finishRequest.channel, "intelligent-terminal:external:finish");
   child.emit("message", { kind: "response", requestId: finishRequest.requestId, result: null });
   assert.equal(await finish, true);
 });
@@ -603,7 +603,7 @@ test("external input failures close both the worker route and its provider lifec
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(inputs, ["hello"]);
   const finishRequest = child.messages.at(-1);
-  assert.equal(finishRequest.channel, "netcatty:external:finish");
+  assert.equal(finishRequest.channel, "intelligent-terminal:external:finish");
   assert.equal(finishRequest.payload.reason, "error");
   child.emit("message", { kind: "response", requestId: finishRequest.requestId, result: null });
   await new Promise((resolve) => setImmediate(resolve));
@@ -667,7 +667,7 @@ test("external session input waits for prior plugin writes before accepting more
   releaseFirst();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(observed, ["first", "second"]);
-  assert.equal(child.messages.some((message) => message.channel === "netcatty:external:finish"), false);
+  assert.equal(child.messages.some((message) => message.channel === "intelligent-terminal:external:finish"), false);
 });
 
 test("session ownership listeners finish before buffered output is released", async () => {
@@ -690,7 +690,7 @@ test("session ownership listeners finish before buffered output is released", as
   });
   manager.onSessionOwned(() => new Promise((resolve) => { releaseOwnership = resolve; }));
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -723,7 +723,7 @@ test("destroying a renderer immediately cancels its pending session ownership", 
   });
   manager.onSessionOwned(() => new Promise((resolve) => { releaseOwnership = resolve; }));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -759,7 +759,7 @@ test("worker exit after renderer loss still closes a session with pending owners
   manager.onSessionOwned(() => new Promise((resolve) => { releaseOwnership = resolve; }));
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -795,7 +795,7 @@ test("a start closed while ownership is pending rejects instead of creating a gh
   });
   manager.onSessionOwned(() => new Promise((resolve) => { releaseOwnership = resolve; }));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -803,7 +803,7 @@ test("a start closed while ownership is pending rejects instead of creating a gh
   });
   await new Promise((resolve) => setImmediate(resolve));
 
-  manager.send("netcatty:close", { sessionId: "local-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "local-1" }, { webContentsId: 7 });
   releaseOwnership();
 
   await assert.rejects(start, /closed before its output route opened/u);
@@ -829,7 +829,7 @@ test("a worker exit while ownership is pending rejects instead of creating a gho
   manager.onSessionOwned(() => new Promise((resolve) => { releaseOwnership = resolve; }));
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -867,7 +867,7 @@ test("an older ownership waiter cannot release a newer output route", async () =
   });
   manager.onSessionOwned(() => new Promise((resolve) => { releaseOwnership.push(resolve); }));
 
-  const first = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const first = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -875,7 +875,7 @@ test("an older ownership waiter cannot release a newer output route", async () =
   });
   await new Promise((resolve) => setImmediate(resolve));
 
-  const second = manager.request("netcatty:local:reconnect", { sessionId: "local-1" }, {
+  const second = manager.request("intelligent-terminal:local:reconnect", { sessionId: "local-1" }, {
     webContentsId: 7,
   });
   child.emit("message", {
@@ -952,7 +952,7 @@ test("request opens a terminal output port when a session starts", async () => {
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1104,7 +1104,7 @@ test("request transfers the output port to the worker when available", async () 
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "output",
     sessionId: "local-1",
@@ -1150,7 +1150,7 @@ test("request transfers a dedicated urgent input port to the worker and renderer
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1161,7 +1161,7 @@ test("request transfers a dedicated urgent input port to the worker and renderer
   assert.equal(child.messages[1].kind, "urgent-input-port");
   assert.equal(child.messages[1].webContentsId, 7);
   assert.deepEqual(child.transferLists[1].map((port) => port.label), ["port1"]);
-  assert.equal(rendererMessages[0].channel, "netcatty:terminal-urgent-input-port");
+  assert.equal(rendererMessages[0].channel, "intelligent-terminal:terminal-urgent-input-port");
   assert.deepEqual(rendererMessages[0].transferList.map((port) => port.label), ["port2"]);
 });
 
@@ -1177,7 +1177,7 @@ test("destroying a renderer closes its dedicated urgent input port", async () =>
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1204,7 +1204,7 @@ test("failed renderer urgent-input transfer closes the worker port", async () =>
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1241,7 +1241,7 @@ test("output-port-ready flushes output that arrived during port transfer", async
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1284,7 +1284,7 @@ test("a stale output-port-ready cannot release a reused session route", async ()
   });
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -1298,9 +1298,9 @@ test("a stale output-port-ready cannot release a reused session route", async ()
   await first;
   const oldOpen = child.messages.find((message) => message.kind === "output-port");
 
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -1388,7 +1388,7 @@ test("worker buffered output byte cap preserves split alternate-screen metadata"
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1440,7 +1440,7 @@ test("worker buffered output chunk cap carries dropped metadata to retained outp
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1481,7 +1481,7 @@ test("metadata-only interceptor output obeys the pending chunk cap", async () =>
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1516,7 +1516,7 @@ test("pending output merge keeps state and provenance from only the latest raw c
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1558,7 +1558,7 @@ test("partial trimming carries sliced raw ingress into inherited flow accounting
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1622,7 +1622,7 @@ test("worker fallback output after a ready output port is delivered over legacy 
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1640,7 +1640,7 @@ test("worker fallback output after a ready output port is delivered over legacy 
   assert.deepEqual(sent, [
     {
       id: 7,
-      channel: "netcatty:data",
+      channel: "intelligent-terminal:data",
       payload: { sessionId: "local-1", data: "fallback" },
     },
   ]);
@@ -1648,7 +1648,7 @@ test("worker fallback output after a ready output port is delivered over legacy 
   assert.equal(child.messages.some((message) => message.kind === "output-flush" && message.chunks?.includes("fallback")), false);
 });
 
-test("falls back to netcatty:data when no output port is available", async () => {
+test("falls back to intelligent-terminal:data when no output port is available", async () => {
   const child = new FakeChild();
   const sent = [];
   const manager = createTerminalWorkerManager({
@@ -1680,7 +1680,7 @@ test("falls back to netcatty:data when no output port is available", async () =>
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "output",
     sessionId: "local-1",
@@ -1696,7 +1696,7 @@ test("falls back to netcatty:data when no output port is available", async () =>
   assert.deepEqual(sent, [
     {
       id: 7,
-      channel: "netcatty:data",
+      channel: "intelligent-terminal:data",
       payload: { sessionId: "local-1", data: "early" },
     },
   ]);
@@ -1713,12 +1713,12 @@ test("send posts fire-and-forget control commands to the worker", () => {
     workerScriptPath: "/worker.cjs",
   });
 
-  manager.send("netcatty:interrupt", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:interrupt", { sessionId: "session-1" }, { webContentsId: 7 });
 
   assert.deepEqual(child.messages, [
     {
       kind: "send",
-      channel: "netcatty:interrupt",
+      channel: "intelligent-terminal:interrupt",
       payload: { sessionId: "session-1" },
       webContentsId: 7,
     },
@@ -1885,7 +1885,7 @@ test("worker buffers early output until the output port is opened", async () => 
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "output",
     sessionId: "session-1",
@@ -1938,13 +1938,13 @@ test("close immediately clears the output route and drops pending output", async
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "output",
     sessionId: "session-1",
     data: "old",
   });
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -1996,7 +1996,7 @@ test("await close immediately clears the output route and drops pending output",
     workerScriptPath: "/worker.cjs",
   });
 
-  const startPromise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const startPromise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2005,14 +2005,14 @@ test("await close immediately clears the output route and drops pending output",
   await startPromise;
   assert.equal(manager.hasOpenSession("session-1"), true);
 
-  const closePromise = manager.request("netcatty:close:await", { sessionId: "session-1" }, { webContentsId: 7 });
+  const closePromise = manager.request("intelligent-terminal:close:await", { sessionId: "session-1" }, { webContentsId: 7 });
   assert.equal(manager.hasOpenSession("session-1"), false);
   child.emit("message", {
     kind: "output",
     sessionId: "session-1",
     data: "late",
   });
-  const closeRequest = child.messages.find((message) => message.channel === "netcatty:close:await");
+  const closeRequest = child.messages.find((message) => message.channel === "intelligent-terminal:close:await");
   child.emit("message", {
     kind: "response",
     requestId: closeRequest.requestId,
@@ -2052,12 +2052,12 @@ test("worker renderer events are forwarded to their original webContents", () =>
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1" },
   });
 
   assert.deepEqual(forwarded, [
-    { id: 7, channel: "netcatty:exit", payload: { sessionId: "session-1" } },
+    { id: 7, channel: "intelligent-terminal:exit", payload: { sessionId: "session-1" } },
   ]);
 });
 
@@ -2089,7 +2089,7 @@ test("worker renderer events wrapped in MessageEvent data are forwarded", () => 
     data: {
       kind: "renderer-event",
       webContentsId: 7,
-      channel: "netcatty:zmodem:progress",
+      channel: "intelligent-terminal:zmodem:progress",
       payload: {
         sessionId: "session-1",
         filename: "large.bin",
@@ -2103,7 +2103,7 @@ test("worker renderer events wrapped in MessageEvent data are forwarded", () => 
   assert.deepEqual(forwarded, [
     {
       id: 7,
-      channel: "netcatty:zmodem:progress",
+      channel: "intelligent-terminal:zmodem:progress",
       payload: {
         sessionId: "session-1",
         filename: "large.bin",
@@ -2125,7 +2125,7 @@ test("worker terminal exit notifies host session lifecycle listeners", async () 
     workerScriptPath: "/worker.cjs",
   });
   manager.onSessionClosed((event) => closed.push(event));
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2136,7 +2136,7 @@ test("worker terminal exit notifies host session lifecycle listeners", async () 
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "exited" },
   });
 
@@ -2153,7 +2153,7 @@ test("explicit close notifies host session lifecycle exactly once before the wor
     workerScriptPath: "/worker.cjs",
   });
   manager.onSessionClosed((event) => closed.push(event));
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2161,12 +2161,12 @@ test("explicit close notifies host session lifecycle exactly once before the wor
   });
   await start;
 
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   assert.deepEqual(closed, [{ sessionId: "session-1", reason: "closed", explicit: true }]);
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "exited" },
   });
   assert.deepEqual(closed, [{ sessionId: "session-1", reason: "closed", explicit: true }]);
@@ -2182,7 +2182,7 @@ test("retainOwnership close does not mark host_open cleanup as explicit", async 
     workerScriptPath: "/worker.cjs",
   });
   manager.onSessionClosed((event) => closed.push(event));
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2190,7 +2190,7 @@ test("retainOwnership close does not mark host_open cleanup as explicit", async 
   });
   await start;
 
-  manager.send("netcatty:close", {
+  manager.send("intelligent-terminal:close", {
     sessionId: "session-1",
     retainOwnership: true,
   }, { webContentsId: 7 });
@@ -2198,7 +2198,7 @@ test("retainOwnership close does not mark host_open cleanup as explicit", async 
 });
 
 async function startWorkerSessionForLifecycle(manager, child) {
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2227,12 +2227,12 @@ test("fire-and-forget close after a worker exit still emits an explicit lifecycl
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "exited", exitCode: 0 },
   });
   assert.deepEqual(closed, [{ sessionId: "session-1", reason: "exited" }]);
 
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   assert.deepEqual(closed, [
     { sessionId: "session-1", reason: "exited" },
     { sessionId: "session-1", reason: "closed", explicit: true },
@@ -2248,12 +2248,12 @@ test("awaited close after a worker exit still emits an explicit lifecycle event"
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "exited", exitCode: 0 },
   });
   assert.deepEqual(closed, [{ sessionId: "session-1", reason: "exited" }]);
 
-  await manager.request("netcatty:close:await", { sessionId: "session-1" }, { webContentsId: 7 });
+  await manager.request("intelligent-terminal:close:await", { sessionId: "session-1" }, { webContentsId: 7 });
   assert.deepEqual(closed, [
     { sessionId: "session-1", reason: "exited" },
     { sessionId: "session-1", reason: "closed", explicit: true },
@@ -2271,7 +2271,7 @@ test("a duplicate exit from an old session generation cannot close a reconnected
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const first = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const first = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2282,12 +2282,12 @@ test("a duplicate exit from an old session generation cannot close a reconnected
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "error" },
     sessionGeneration: 0,
   });
 
-  const reconnect = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const reconnect = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   child.emit("message", {
@@ -2302,7 +2302,7 @@ test("a duplicate exit from an old session generation cannot close a reconnected
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "close" },
     sessionGeneration: 0,
   });
@@ -2322,7 +2322,7 @@ test("a duplicate old-generation exit cannot cancel a pending same-id reconnect"
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const first = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const first = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2333,13 +2333,13 @@ test("a duplicate old-generation exit cannot cancel a pending same-id reconnect"
   const oldExit = {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "error" },
     sessionGeneration: 0,
   };
   child.emit("message", oldExit);
 
-  const reconnect = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const reconnect = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   child.emit("message", oldExit);
@@ -2381,7 +2381,7 @@ test("an old-generation exit after explicit close cannot cancel a pending reconn
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const first = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const first = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstRequestId = child.messages[0].requestId;
   child.emit("message", {
     kind: "response",
@@ -2391,15 +2391,15 @@ test("an old-generation exit after explicit close cannot cancel a pending reconn
   });
   await first;
   const staleReplacement = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
   const staleRequest = child.messages.at(-1);
   const staleRejected = assert.rejects(staleReplacement, /close failed/u);
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
 
-  const reconnect = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const reconnect = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 9,
   });
   const reconnectRequest = child.messages.at(-1);
@@ -2432,7 +2432,7 @@ test("an old-generation exit after explicit close cannot cancel a pending reconn
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "closed" },
     sessionGeneration: 0,
   });
@@ -2460,11 +2460,11 @@ test("a closed pending start response records its generation before a later reco
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const first = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const first = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   const firstRequest = child.messages.at(-1);
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: firstRequest.requestId,
@@ -2473,13 +2473,13 @@ test("a closed pending start response records its generation before a later reco
   });
   await assert.rejects(first, /closed before its output route opened/u);
 
-  const second = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const second = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "closed" },
     sessionGeneration: 0,
   });
@@ -2506,7 +2506,7 @@ test("a much older exit cannot cancel a reconnect after multiple generations", a
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2517,12 +2517,12 @@ test("a much older exit cannot cancel a reconnect after multiple generations", a
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "gen-0" },
     sessionGeneration: 0,
   });
 
-  const second = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const second = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   child.emit("message", {
@@ -2535,18 +2535,18 @@ test("a much older exit cannot cancel a reconnect after multiple generations", a
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "gen-1" },
     sessionGeneration: 1,
   });
 
-  const third = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const third = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "late-gen-0" },
     sessionGeneration: 0,
   });
@@ -2588,7 +2588,7 @@ test("rebound interactive events target only the popup while exit also reaches h
     workerScriptPath: "/worker.cjs",
   });
 
-  const started = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const started = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2600,12 +2600,12 @@ test("rebound interactive events target only the popup while exit also reaches h
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:zmodem:overwrite-request",
+    channel: "intelligent-terminal:zmodem:overwrite-request",
     payload: { sessionId: "session-1", requestId: "request-1" },
   });
   assert.deepEqual(forwarded, [{
     id: 9,
-    channel: "netcatty:zmodem:overwrite-request",
+    channel: "intelligent-terminal:zmodem:overwrite-request",
     payload: { sessionId: "session-1", requestId: "request-1" },
   }]);
 
@@ -2613,12 +2613,12 @@ test("rebound interactive events target only the popup while exit also reaches h
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "exited" },
   });
   assert.deepEqual(forwarded, [
-    { id: 9, channel: "netcatty:exit", payload: { sessionId: "session-1", reason: "exited" } },
-    { id: 7, channel: "netcatty:exit", payload: { sessionId: "session-1", reason: "exited" } },
+    { id: 9, channel: "intelligent-terminal:exit", payload: { sessionId: "session-1", reason: "exited" } },
+    { id: 7, channel: "intelligent-terminal:exit", payload: { sessionId: "session-1", reason: "exited" } },
   ]);
 });
 
@@ -2658,7 +2658,7 @@ test("rebind waits for ownership and routes interactive events to the pending re
       : undefined
   ));
 
-  const started = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const started = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2679,12 +2679,12 @@ test("rebind waits for ownership and routes interactive events to the pending re
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:zmodem:overwrite-request",
+    channel: "intelligent-terminal:zmodem:overwrite-request",
     payload: { sessionId: "session-1", requestId: "request-1" },
   });
   assert.deepEqual(forwarded, [{
     id: 9,
-    channel: "netcatty:zmodem:overwrite-request",
+    channel: "intelligent-terminal:zmodem:overwrite-request",
     payload: { sessionId: "session-1", requestId: "request-1" },
   }]);
 
@@ -2753,7 +2753,7 @@ test("failed output-port transfer retires the dead worker before the next start"
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const started = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const started = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2775,7 +2775,7 @@ test("failed output-port transfer retires the dead worker before the next start"
 
   const replacement = new FakeChild();
   children.push(replacement);
-  const restarted = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const restarted = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 9,
   });
   replacement.emit("message", {
@@ -2807,7 +2807,7 @@ test("explicit close notifies both a rebound popup and its home renderer", async
     workerScriptPath: "/worker.cjs",
   });
 
-  const started = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const started = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -2817,7 +2817,7 @@ test("explicit close notifies both a rebound popup and its home renderer", async
   assert.equal((await manager.rebindOutputSession("session-1", 9)).success, true);
 
   const closing = manager.request(
-    "netcatty:close:await",
+    "intelligent-terminal:close:await",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -2826,8 +2826,8 @@ test("explicit close notifies both a rebound popup and its home renderer", async
   await closing;
 
   assert.deepEqual(forwarded, [
-    { id: 9, channel: "netcatty:exit", payload: { sessionId: "session-1", exitCode: 0, reason: "closed" } },
-    { id: 7, channel: "netcatty:exit", payload: { sessionId: "session-1", exitCode: 0, reason: "closed" } },
+    { id: 9, channel: "intelligent-terminal:exit", payload: { sessionId: "session-1", exitCode: 0, reason: "closed" } },
+    { id: 7, channel: "intelligent-terminal:exit", payload: { sessionId: "session-1", exitCode: 0, reason: "closed" } },
   ]);
   assert.equal(manager.getAttachHomeWebContentsId("session-1"), null);
   assert.equal(manager.hasOpenSession("session-1"), false);
@@ -2835,13 +2835,13 @@ test("explicit close notifies both a rebound popup and its home renderer", async
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "closed" },
   });
   assert.equal(forwarded.length, 2, "worker transport close is not forwarded twice");
 
   const lateFlow = manager.request(
-    "netcatty:terminal:setFlowPausedAndWait",
+    "intelligent-terminal:terminal:setFlowPausedAndWait",
     { sessionId: "session-1", paused: true },
     { webContentsId: 9 },
   );
@@ -2879,7 +2879,7 @@ test("worker exit events close the session output route", () => {
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1" },
   });
 
@@ -2902,7 +2902,7 @@ test("worker exit rejects pending requests and closes output routes", async () =
     },
     workerScriptPath: "/worker.cjs",
   });
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
 
   child.emit("exit", 1);
 
@@ -2920,7 +2920,7 @@ test("worker exit closes a session identified by output before its start respons
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", { kind: "output", sessionId: "session-1", data: "banner" });
   child.emit("exit", 1);
 
@@ -2938,7 +2938,7 @@ test("worker exit closes a session identified only by an output tap before its s
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", { kind: "output-tap", sessionId: "session-1", data: "banner" });
   child.emit("exit", 1);
 
@@ -2990,7 +2990,7 @@ test("worker stop clears buffered output byte accounting before session id reuse
   });
   manager.stop();
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const secondChild = children[1];
   secondChild.emit("message", {
     kind: "output",
@@ -3043,7 +3043,7 @@ test("a replacement worker can deliver generation-zero early output after a cras
   });
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -3059,7 +3059,7 @@ test("a replacement worker can deliver generation-zero early output after a cras
   firstChild.emit("exit", 1);
 
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -3112,7 +3112,7 @@ test("a stale worker exit cannot close sessions owned by its replacement", async
   manager.stop();
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const secondChild = children[1];
   secondChild.emit("message", {
     kind: "response",
@@ -3156,7 +3156,7 @@ test("closing a crashed session is idempotent until a new worker reuses its id",
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const firstStart = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const firstStart = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstChild = children[0];
   firstChild.emit("message", {
     kind: "response",
@@ -3167,7 +3167,7 @@ test("closing a crashed session is idempotent until a new worker reuses its id",
   firstChild.emit("exit", 1);
   assert.deepEqual(closed, [{ sessionId: "session-1", reason: "worker-exit" }]);
 
-  const close = manager.request("netcatty:close:await", { sessionId: "session-1" }, {
+  const close = manager.request("intelligent-terminal:close:await", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   if (children[1]) {
@@ -3185,7 +3185,7 @@ test("closing a crashed session is idempotent until a new worker reuses its id",
     { sessionId: "session-1", reason: "closed", explicit: true },
   ]);
 
-  const secondStart = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const secondStart = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const secondChild = children[1];
   secondChild.emit("message", {
     kind: "response",
@@ -3225,12 +3225,12 @@ test("an old start response cannot reopen a session claimed by a later same-id s
     workerScriptPath: "/worker.cjs",
   });
 
-  const first = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  const first = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   const firstRequest = child.messages.at(-1);
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
-  const second = manager.request("netcatty:local:reconnect", { sessionId: "session-1" }, {
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  const second = manager.request("intelligent-terminal:local:reconnect", { sessionId: "session-1" }, {
     webContentsId: 7,
   });
   const secondRequest = child.messages.at(-1);
@@ -3280,18 +3280,18 @@ test("start-close-start StrictMode order keeps the remount start alive", async (
 
   // Mount1 start
   const first = manager.request(
-    "netcatty:local:start",
+    "intelligent-terminal:local:start",
     { sessionId: "session-1", bootEpoch: 1 },
     { webContentsId: 7 },
   );
   const firstRequest = child.messages.at(-1);
 
   // Mount1 cleanup close (before remount start)
-  manager.send("netcatty:close", { sessionId: "session-1", bootEpoch: 1 }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1", bootEpoch: 1 }, { webContentsId: 7 });
 
   // Mount2 remount start
   const second = manager.request(
-    "netcatty:local:start",
+    "intelligent-terminal:local:start",
     { sessionId: "session-1", bootEpoch: 2 },
     { webContentsId: 7 },
   );
@@ -3331,13 +3331,13 @@ test("stale bootEpoch close must not reject a newer same-id start (StrictMode re
   });
 
   const first = manager.request(
-    "netcatty:local:start",
+    "intelligent-terminal:local:start",
     { sessionId: "session-1", bootEpoch: 1 },
     { webContentsId: 7 },
   );
   const firstRequest = child.messages.at(-1);
   const second = manager.request(
-    "netcatty:local:start",
+    "intelligent-terminal:local:start",
     { sessionId: "session-1", bootEpoch: 2 },
     { webContentsId: 7 },
   );
@@ -3347,12 +3347,12 @@ test("stale bootEpoch close must not reject a newer same-id start (StrictMode re
   // This is the exact IPC order that produces:
   //   superseded → "closed before its output route opened"
   const closeResult = await manager.request(
-    "netcatty:close:await",
+    "intelligent-terminal:close:await",
     { sessionId: "session-1", bootEpoch: 1 },
     { webContentsId: 7 },
   );
   assert.deepEqual(closeResult, { skipped: true, reason: "boot-epoch-mismatch" });
-  manager.send("netcatty:close", { sessionId: "session-1", bootEpoch: 1 }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1", bootEpoch: 1 }, { webContentsId: 7 });
 
   child.emit("message", {
     kind: "response",
@@ -3396,7 +3396,7 @@ test("closed-session tombstones are bounded without admitting recent stale outpu
 
   for (let index = 0; index < 24; index += 1) {
     const sessionId = `closed-${index}`;
-    const started = manager.request("netcatty:local:reconnect", { sessionId }, { webContentsId: 7 });
+    const started = manager.request("intelligent-terminal:local:reconnect", { sessionId }, { webContentsId: 7 });
     const startRequest = [...child.messages].reverse().find((message) => (
       message.kind === "request" && message.payload?.sessionId === sessionId
     ));
@@ -3407,7 +3407,7 @@ test("closed-session tombstones are bounded without admitting recent stale outpu
       sessionGeneration: 0,
     });
     await started;
-    manager.send("netcatty:close", { sessionId }, { webContentsId: 7 });
+    manager.send("intelligent-terminal:close", { sessionId }, { webContentsId: 7 });
   }
 
   assert.deepEqual(manager._getClosedSessionTombstoneCountsForTests(), {
@@ -3426,7 +3426,7 @@ test("closed-session tombstones are bounded without admitting recent stale outpu
   });
   assert.deepEqual(tapped, [], "a recent close still rejects its old generation");
 
-  const restarted = manager.request("netcatty:local:reconnect", { sessionId }, { webContentsId: 7 });
+  const restarted = manager.request("intelligent-terminal:local:reconnect", { sessionId }, { webContentsId: 7 });
   const restartRequest = [...child.messages].reverse().find((message) => (
     message.kind === "request" && message.payload?.sessionId === sessionId
   ));
@@ -3472,13 +3472,13 @@ test("a later same-id start response cannot be overwritten by an older response"
   manager.onSessionOwned((event) => owners.push(event));
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
   const firstRequest = child.messages.at(-1);
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -3527,7 +3527,7 @@ test("a later same-id start does not inherit ambiguous output from an older pend
   });
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -3536,7 +3536,7 @@ test("a later same-id start does not inherit ambiguous output from an older pend
   child.emit("message", { kind: "output", sessionId: "session-1", data: "OLD" });
 
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -3584,13 +3584,13 @@ test("a serialized same-id restart keeps its generation-bound early output", asy
   });
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
   const firstRequest = child.messages.at(-1);
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -3655,7 +3655,7 @@ test("an internal same-id replacement exit retires only the old generation", asy
   manager.onSessionClosed((event) => closed.push(event));
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -3669,7 +3669,7 @@ test("an internal same-id replacement exit retires only the old generation", asy
   await first;
 
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -3683,7 +3683,7 @@ test("an internal same-id replacement exit retires only the old generation", asy
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", exitCode: 0, reason: "closed" },
     sessionGeneration: 0,
   });
@@ -3735,7 +3735,7 @@ test("a failed replacement is not reported closed again when the worker exits", 
   manager.onSessionClosed((event) => closed.push(event));
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -3749,7 +3749,7 @@ test("a failed replacement is not reported closed again when the worker exits", 
   await first;
 
   const replacement = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -3763,7 +3763,7 @@ test("a failed replacement is not reported closed again when the worker exits", 
   child.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "closed" },
     sessionGeneration: 0,
   });
@@ -3793,20 +3793,20 @@ test("manager and runtime preserve a completed same-id replacement end to end", 
   let active = null;
   let outputWebContentsId = null;
   child.connectRuntime((ipcMain) => {
-    ipcMain.handle("netcatty:local:reconnect", (event, payload) => {
+    ipcMain.handle("intelligent-terminal:local:reconnect", (event, payload) => {
       const generation = event.sender.claimSessionGeneration(payload.sessionId);
       order.push(`start:${payload.attempt}:g${generation}`);
       active = { attempt: payload.attempt, generation, sender: event.sender };
-      event.sender.send("netcatty:data", {
+      event.sender.send("intelligent-terminal:data", {
         sessionId: payload.sessionId,
         data: payload.attempt === "second" ? "NEW-EARLY" : "OLD",
         _terminalSessionGeneration: generation,
       });
       return { sessionId: payload.sessionId };
     });
-    ipcMain.handle("netcatty:close:await", (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:close:await", (_event, payload) => {
       order.push(`close:${active.attempt}:g${active.generation}`);
-      active.sender.send("netcatty:exit", {
+      active.sender.send("intelligent-terminal:exit", {
         sessionId: payload.sessionId,
         exitCode: 0,
         reason: "closed",
@@ -3843,12 +3843,12 @@ test("manager and runtime preserve a completed same-id replacement end to end", 
   manager.onSessionClosed((event) => closed.push(event));
 
   await manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1", attempt: "first" },
     { webContentsId: 7 },
   );
   await manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1", attempt: "second" },
     { webContentsId: 8 },
   );
@@ -3880,22 +3880,22 @@ test("a failed replacement close cannot let the old exit cancel the next start",
   let closeAttempts = 0;
   let outputWebContentsId = null;
   child.connectRuntime((ipcMain) => {
-    ipcMain.handle("netcatty:local:reconnect", (event, payload) => {
+    ipcMain.handle("intelligent-terminal:local:reconnect", (event, payload) => {
       const generation = event.sender.claimSessionGeneration(payload.sessionId);
       order.push(`start:${payload.attempt}:g${generation}`);
       active = { attempt: payload.attempt, generation, sender: event.sender };
-      event.sender.send("netcatty:data", {
+      event.sender.send("intelligent-terminal:data", {
         sessionId: payload.sessionId,
         data: payload.attempt,
         _terminalSessionGeneration: generation,
       });
       return { sessionId: payload.sessionId };
     });
-    ipcMain.handle("netcatty:close:await", (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:close:await", (_event, payload) => {
       closeAttempts += 1;
       order.push(`close:${active.attempt}:g${active.generation}`);
       if (closeAttempts === 1) throw new Error("close failed");
-      active.sender.send("netcatty:exit", {
+      active.sender.send("intelligent-terminal:exit", {
         sessionId: payload.sessionId,
         exitCode: 0,
         reason: "closed",
@@ -3931,20 +3931,20 @@ test("a failed replacement close cannot let the old exit cancel the next start",
   });
 
   await manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1", attempt: "R1" },
     { webContentsId: 7 },
   );
   await assert.rejects(
     manager.request(
-      "netcatty:local:reconnect",
+      "intelligent-terminal:local:reconnect",
       { sessionId: "session-1", attempt: "R2" },
       { webContentsId: 8 },
     ),
     /close failed/u,
   );
   await manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1", attempt: "R3" },
     { webContentsId: 9 },
   );
@@ -3974,9 +3974,9 @@ test("a failed replacement start cannot leak its early output into the next star
   let active = null;
   let outputWebContentsId = null;
   child.connectRuntime((ipcMain) => {
-    ipcMain.handle("netcatty:local:reconnect", (event, payload) => {
+    ipcMain.handle("intelligent-terminal:local:reconnect", (event, payload) => {
       const generation = event.sender.claimSessionGeneration(payload.sessionId);
-      event.sender.send("netcatty:data", {
+      event.sender.send("intelligent-terminal:data", {
         sessionId: payload.sessionId,
         data: `${payload.attempt}-EARLY`,
         _terminalSessionGeneration: generation,
@@ -3985,9 +3985,9 @@ test("a failed replacement start cannot leak its early output into the next star
       active = { generation, sender: event.sender };
       return { sessionId: payload.sessionId };
     });
-    ipcMain.handle("netcatty:close:await", (_event, payload) => {
+    ipcMain.handle("intelligent-terminal:close:await", (_event, payload) => {
       if (!active) return;
-      active.sender.send("netcatty:exit", {
+      active.sender.send("intelligent-terminal:exit", {
         sessionId: payload.sessionId,
         exitCode: 0,
         reason: "closed",
@@ -4023,20 +4023,20 @@ test("a failed replacement start cannot leak its early output into the next star
   });
 
   await manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1", attempt: "R1" },
     { webContentsId: 7 },
   );
   await assert.rejects(
     manager.request(
-      "netcatty:local:reconnect",
+      "intelligent-terminal:local:reconnect",
       { sessionId: "session-1", attempt: "R2" },
       { webContentsId: 8 },
     ),
     /start failed/u,
   );
   await manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1", attempt: "R3" },
     { webContentsId: 9 },
   );
@@ -4074,7 +4074,7 @@ test("overlapping same-id reconnects keep only the latest request's early output
   });
 
   const initial = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4085,16 +4085,16 @@ test("overlapping same-id reconnects keep only the latest request's early output
     sessionGeneration: 0,
   });
   await initial;
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
   const firstRequest = child.messages.at(-1);
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -4163,7 +4163,7 @@ test("a superseded ownership waiter cannot flush the latest reconnect output to 
   });
 
   const initial = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 6 },
   );
@@ -4174,10 +4174,10 @@ test("a superseded ownership waiter cannot flush the latest reconnect output to 
     sessionGeneration: 0,
   });
   await initial;
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 6 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 6 });
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4191,7 +4191,7 @@ test("a superseded ownership waiter cannot flush the latest reconnect output to 
   while (!releaseFirstOwnership) await new Promise((resolve) => setImmediate(resolve));
 
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -4240,13 +4240,13 @@ test("a superseded start failure cannot cancel the queued same-id restart", asyn
   manager.onSessionClosed((event) => closed.push(event));
 
   const first = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
   const firstRequest = child.messages.at(-1);
   const second = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 8 },
   );
@@ -4256,7 +4256,7 @@ test("a superseded start failure cannot cancel the queued same-id restart", asyn
     kind: "renderer-event",
     originRequestId: firstRequest.requestId,
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "failed" },
     sessionGeneration: 0,
   });
@@ -4304,7 +4304,7 @@ test("a failed reconnect after worker exit keeps later close cleanup idempotent"
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstChild = children[0];
   firstChild.emit("message", {
     kind: "response",
@@ -4315,7 +4315,7 @@ test("a failed reconnect after worker exit keeps later close cleanup idempotent"
   firstChild.emit("exit", 1);
 
   const reconnect = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4327,7 +4327,7 @@ test("a failed reconnect after worker exit keeps later close cleanup idempotent"
   });
   await assert.rejects(reconnect, /reconnect failed/u);
 
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   assert.equal(children.length, 2);
   assert.deepEqual(closed, [
     { sessionId: "session-1", reason: "worker-exit" },
@@ -4361,7 +4361,7 @@ test("a same-id reconnect that outputs before another worker exit closes its new
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstChild = children[0];
   firstChild.emit("message", {
     kind: "response",
@@ -4372,7 +4372,7 @@ test("a same-id reconnect that outputs before another worker exit closes its new
   firstChild.emit("exit", 1);
 
   const reconnect = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4417,7 +4417,7 @@ test("closing a same-id reconnect before its response closes the new lifecycle o
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstChild = children[0];
   firstChild.emit("message", {
     kind: "response",
@@ -4428,7 +4428,7 @@ test("closing a same-id reconnect before its response closes the new lifecycle o
   firstChild.emit("exit", 1);
 
   const reconnect = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4439,10 +4439,10 @@ test("closing a same-id reconnect before its response closes the new lifecycle o
     sessionId: "session-1",
     data: "reconnected banner",
   });
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
 
   const closeMessage = secondChild.messages.at(-1);
-  assert.equal(closeMessage.channel, "netcatty:close");
+  assert.equal(closeMessage.channel, "intelligent-terminal:close");
   assert.deepEqual(closed, [
     { sessionId: "session-1", reason: "worker-exit" },
     { sessionId: "session-1", reason: "closed", explicit: true },
@@ -4495,7 +4495,7 @@ test("a pending reconnect exit drops late output before another same-id restart"
   });
   manager.onSessionClosed((event) => closed.push(event));
 
-  const start = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const start = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstChild = children[0];
   firstChild.emit("message", {
     kind: "response",
@@ -4506,7 +4506,7 @@ test("a pending reconnect exit drops late output before another same-id restart"
   firstChild.emit("exit", 1);
 
   const reconnect = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4515,7 +4515,7 @@ test("a pending reconnect exit drops late output before another same-id restart"
   secondChild.emit("message", {
     kind: "renderer-event",
     webContentsId: 7,
-    channel: "netcatty:exit",
+    channel: "intelligent-terminal:exit",
     payload: { sessionId: "session-1", reason: "exited" },
     sessionGeneration: 0,
   });
@@ -4532,7 +4532,7 @@ test("a pending reconnect exit drops late output before another same-id restart"
   await assert.rejects(reconnect, /reconnect failed/u);
 
   const restart = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4577,11 +4577,11 @@ test("a worker-exit close listener can start a replacement without later cleanup
   });
   manager.onSessionClosed((event) => {
     if (event.reason !== "worker-exit") return;
-    replacementStart = manager.request("netcatty:local:start", {}, { webContentsId: 8 });
+    replacementStart = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 8 });
     void replacementStart.catch(() => {});
   });
 
-  const firstStart = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const firstStart = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   const firstChild = children[0];
   firstChild.emit("message", {
     kind: "response",
@@ -4621,7 +4621,7 @@ test("an explicit-close listener can restart the same id without later cleanup r
   manager.onSessionClosed((event) => {
     if (event.reason !== "closed") return;
     replacementStart = manager.request(
-      "netcatty:local:reconnect",
+      "intelligent-terminal:local:reconnect",
       { sessionId: event.sessionId },
       { webContentsId: 8 },
     );
@@ -4629,7 +4629,7 @@ test("an explicit-close listener can restart the same id without later cleanup r
   });
 
   const firstStart = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4641,14 +4641,14 @@ test("an explicit-close listener can restart the same id without later cleanup r
   });
   await firstStart;
 
-  manager.send("netcatty:close", { sessionId: "session-1" }, { webContentsId: 7 });
+  manager.send("intelligent-terminal:close", { sessionId: "session-1" }, { webContentsId: 7 });
   const replacementRequest = child.messages.find((message) => (
     message.kind === "request"
-    && message.channel === "netcatty:local:reconnect"
+    && message.channel === "intelligent-terminal:local:reconnect"
     && message.requestId !== child.messages[0].requestId
   ));
   const workerCloseIndex = child.messages.findIndex((message) => (
-    message.kind === "send" && message.channel === "netcatty:close"
+    message.kind === "send" && message.channel === "intelligent-terminal:close"
   ));
   const replacementIndex = child.messages.indexOf(replacementRequest);
   assert.equal(workerCloseIndex < replacementIndex, true);
@@ -4681,7 +4681,7 @@ test("an awaited close reaches the worker before its listener can restart the sa
   manager.onSessionClosed((event) => {
     if (event.reason !== "closed") return;
     replacementStart = manager.request(
-      "netcatty:local:reconnect",
+      "intelligent-terminal:local:reconnect",
       { sessionId: event.sessionId },
       { webContentsId: 8 },
     );
@@ -4689,7 +4689,7 @@ test("an awaited close reaches the worker before its listener can restart the sa
   });
 
   const firstStart = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4702,16 +4702,16 @@ test("an awaited close reaches the worker before its listener can restart the sa
   await firstStart;
 
   const close = manager.request(
-    "netcatty:close:await",
+    "intelligent-terminal:close:await",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
   const closeRequest = child.messages.find((message) => (
-    message.kind === "request" && message.channel === "netcatty:close:await"
+    message.kind === "request" && message.channel === "intelligent-terminal:close:await"
   ));
   const replacementRequest = child.messages.find((message) => (
     message.kind === "request"
-    && message.channel === "netcatty:local:reconnect"
+    && message.channel === "intelligent-terminal:local:reconnect"
     && message.requestId !== child.messages[0].requestId
   ));
   assert.equal(child.messages.indexOf(closeRequest) < child.messages.indexOf(replacementRequest), true);
@@ -4750,7 +4750,7 @@ test("an awaited close still notifies lifecycle cleanup when worker IPC is alrea
   manager.onSessionClosed((event) => closed.push(event));
 
   const start = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4764,7 +4764,7 @@ test("an awaited close still notifies lifecycle cleanup when worker IPC is alrea
 
   child.postMessage = () => { throw new Error("IPC closed"); };
   const close = manager.request(
-    "netcatty:close:await",
+    "intelligent-terminal:close:await",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4798,7 +4798,7 @@ test("a dead worker is replaced when close cleanup immediately restarts the same
   manager.onSessionClosed((event) => {
     if (event.reason !== "closed") return;
     replacementStart = manager.request(
-      "netcatty:local:reconnect",
+      "intelligent-terminal:local:reconnect",
       { sessionId: event.sessionId },
       { webContentsId: 8 },
     );
@@ -4806,7 +4806,7 @@ test("a dead worker is replaced when close cleanup immediately restarts the same
   });
 
   const start = manager.request(
-    "netcatty:local:reconnect",
+    "intelligent-terminal:local:reconnect",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4821,7 +4821,7 @@ test("a dead worker is replaced when close cleanup immediately restarts the same
 
   firstChild.postMessage = () => { throw new Error("IPC closed"); };
   const close = manager.request(
-    "netcatty:close:await",
+    "intelligent-terminal:close:await",
     { sessionId: "session-1" },
     { webContentsId: 7 },
   );
@@ -4871,7 +4871,7 @@ test("worker exit notifies renderers for active worker sessions", async () => {
     workerScriptPath: "/worker.cjs",
   });
 
-  const promise = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const promise = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -4884,7 +4884,7 @@ test("worker exit notifies renderers for active worker sessions", async () => {
   assert.deepEqual(sent, [
     {
       id: 7,
-      channel: "netcatty:exit",
+      channel: "intelligent-terminal:exit",
       payload: {
         sessionId: "local-1",
         exitCode: 1,
@@ -4918,7 +4918,7 @@ test("worker exit notifies host lifecycle listeners for every active session", a
     closed.push(event);
   });
 
-  const first = manager.request("netcatty:local:start", {}, { webContentsId: 7 });
+  const first = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 7 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages[0].requestId,
@@ -4926,7 +4926,7 @@ test("worker exit notifies host lifecycle listeners for every active session", a
   });
   await first;
 
-  const second = manager.request("netcatty:local:start", {}, { webContentsId: 8 });
+  const second = manager.request("intelligent-terminal:local:start", {}, { webContentsId: 8 });
   child.emit("message", {
     kind: "response",
     requestId: child.messages.at(-1).requestId,

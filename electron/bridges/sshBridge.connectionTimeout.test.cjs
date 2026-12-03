@@ -89,7 +89,7 @@ function registerStartHandler(bridge, sessions) {
     on() {},
   };
   bridge.registerHandlers(ipcMain);
-  return ipcMain.handlers.get("netcatty:start");
+  return ipcMain.handlers.get("intelligent-terminal:start");
 }
 
 function collectAuthMethods(authHandler, maxSteps = 16) {
@@ -108,7 +108,7 @@ function collectAuthMethods(authHandler, maxSteps = 16) {
 }
 
 async function withFakeDefaultKey(run) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-auto-auth-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-auto-auth-"));
   const sshDir = path.join(home, ".ssh");
   fs.mkdirSync(sshDir);
   fs.writeFileSync(
@@ -186,12 +186,12 @@ test("SSH start keeps TCP dial and auth readiness as separate timeout phases", a
   assert.equal(client.connectOpts.readyTimeout, 0);
   assert.deepEqual(client._sock.timeouts, [0]);
   assert.ok(sender.sent.some((message) => (
-    message.channel === "netcatty:chain:progress"
+    message.channel === "intelligent-terminal:chain:progress"
     && message.payload.sessionId === "ssh-timeout"
     && message.payload.status === "tcp-connected"
   )));
   assert.ok(sender.sent.some((message) => (
-    message.channel === "netcatty:exit"
+    message.channel === "intelligent-terminal:exit"
     && message.payload.sessionId === "ssh-timeout"
     && message.payload.reason === "timeout"
   )));

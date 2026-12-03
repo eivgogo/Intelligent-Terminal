@@ -42,9 +42,9 @@ test("SpareRendererForSitePerProcess is disabled via command-line switch", () =>
   );
 });
 
-test("settings prewarm is off by default and only runs behind NETCATTY_PREWARM_SETTINGS=1", () => {
+test("settings prewarm is off by default and only runs behind INTELLIGENT_TERMINAL_PREWARM_SETTINGS=1", () => {
   const source = read("main.cjs");
-  assert.match(source, /NETCATTY_PREWARM_SETTINGS\s*===\s*["']1["']/);
+  assert.match(source, /INTELLIGENT_TERMINAL_PREWARM_SETTINGS\s*===\s*["']1["']/);
   assert.match(
     source,
     /setTimeout\(\s*\(\)\s*=>\s*\{[\s\S]*?prewarmSettingsWindow[\s\S]*?\},\s*15000\s*\)/,
@@ -55,12 +55,12 @@ test("settings prewarm is off by default and only runs behind NETCATTY_PREWARM_S
   );
 });
 
-test("aggressive GPU switches are gated by NETCATTY_COMPAT_GPU and keep both ignore aliases", () => {
+test("aggressive GPU switches are gated by INTELLIGENT_TERMINAL_COMPAT_GPU and keep both ignore aliases", () => {
   const source = read("main.cjs");
-  assert.match(source, /NETCATTY_COMPAT_GPU\s*!==\s*["']1["']/);
+  assert.match(source, /INTELLIGENT_TERMINAL_COMPAT_GPU\s*!==\s*["']1["']/);
   assert.match(source, /appendSwitch\(\s*["']ignore-gpu-blocklist["']\s*\)/);
   assert.match(source, /appendSwitch\(\s*["']ignore-gpu-blacklist["']\s*\)/);
-  const gateIdx = source.indexOf("NETCATTY_COMPAT_GPU");
+  const gateIdx = source.indexOf("INTELLIGENT_TERMINAL_COMPAT_GPU");
   const blocklistIdx = source.indexOf("ignore-gpu-blocklist");
   const blacklistIdx = source.indexOf("ignore-gpu-blacklist");
   assert.ok(gateIdx >= 0 && blocklistIdx > gateIdx && blacklistIdx > gateIdx);

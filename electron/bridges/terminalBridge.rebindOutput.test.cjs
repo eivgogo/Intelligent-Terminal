@@ -21,7 +21,7 @@ function loadTerminalBridgeWithMocks() {
     if (request === "./terminalOutputChannel.cjs" || request.endsWith("terminalOutputChannel.cjs")) {
       return {
         createTerminalOutputChannel: () => fakeChannel,
-        TERMINAL_OUTPUT_PORT_CHANNEL: "netcatty:terminal-output-port",
+        TERMINAL_OUTPUT_PORT_CHANNEL: "intelligent-terminal:terminal-output-port",
       };
     }
     if (request === "./emitTerminalSessionData.cjs" || request.endsWith("emitTerminalSessionData.cjs")) {
@@ -51,8 +51,8 @@ test("rebindTerminalSessionOutput moves output and updates webContentsId", () =>
   );
   assert.match(source, /function rebindTerminalSessionOutput/);
   assert.match(source, /function restoreTerminalSessionOutput/);
-  assert.match(source, /netcatty:terminal:rebindOutput/);
-  assert.match(source, /netcatty:terminal:restoreOutput/);
+  assert.match(source, /intelligent-terminal:terminal:rebindOutput/);
+  assert.match(source, /intelligent-terminal:terminal:restoreOutput/);
   assert.match(source, /session\.webContentsId = sender\.id/);
 });
 
@@ -63,9 +63,9 @@ test("rebind and restore handlers register even when terminal worker is enabled"
   );
   // Must be registered before the worker early-return, otherwise production
   // (worker-on) hits "No handler registered for rebindOutput" on first attach.
-  const rebindIdx = source.indexOf('ipcMain.handle("netcatty:terminal:rebindOutput"');
-  const restoreIdx = source.indexOf('ipcMain.handle("netcatty:terminal:restoreOutput"');
-  const snapshotIdx = source.indexOf('ipcMain.handle("netcatty:terminal:requestSnapshot"');
+  const rebindIdx = source.indexOf('ipcMain.handle("intelligent-terminal:terminal:rebindOutput"');
+  const restoreIdx = source.indexOf('ipcMain.handle("intelligent-terminal:terminal:restoreOutput"');
+  const snapshotIdx = source.indexOf('ipcMain.handle("intelligent-terminal:terminal:requestSnapshot"');
   const workerReturnIdx = source.indexOf("].forEach((channel) => registerWorkerSend");
   assert.ok(rebindIdx > 0, "rebind handler present");
   assert.ok(restoreIdx > 0, "restore handler present");
@@ -97,9 +97,9 @@ test("main process arbitrates two renderer leases before forwarding to the worke
   };
   bridge.registerHandlers(ipcMain, { terminalWorkerManager });
   const sender = (id) => ({ id, once() {} });
-  const acquire = handles.get("netcatty:terminal:acquireFlowPauseLease");
-  const release = handles.get("netcatty:terminal:releaseFlowPauseLease");
-  const flow = listeners.get("netcatty:flow");
+  const acquire = handles.get("intelligent-terminal:terminal:acquireFlowPauseLease");
+  const release = handles.get("intelligent-terminal:terminal:releaseFlowPauseLease");
+  const flow = listeners.get("intelligent-terminal:flow");
 
   const home = await acquire({ sender: sender(10) }, { sessionId: "session-lease" });
   const popup = await acquire({ sender: sender(20) }, { sessionId: "session-lease" });
@@ -133,8 +133,8 @@ test("attach recovery respects a home renderer lease in worker mode", async () =
   };
   bridge.registerHandlers(ipcMain, { terminalWorkerManager });
   const sender = { id: 10, once() {} };
-  const acquire = handles.get("netcatty:terminal:acquireFlowPauseLease");
-  const release = handles.get("netcatty:terminal:releaseFlowPauseLease");
+  const acquire = handles.get("intelligent-terminal:terminal:acquireFlowPauseLease");
+  const release = handles.get("intelligent-terminal:terminal:releaseFlowPauseLease");
   const home = await acquire({ sender }, { sessionId: "session-restore" });
   const attachRestore = require("./terminalAttachRestore.cjs");
 
@@ -196,7 +196,7 @@ test("failed worker lease acquisition compensates the backend pause", async () =
     send: (channel, payload) => sent.push({ channel, payload }),
   };
   bridge.registerHandlers(ipcMain, { terminalWorkerManager });
-  const acquire = handles.get("netcatty:terminal:acquireFlowPauseLease");
+  const acquire = handles.get("intelligent-terminal:terminal:acquireFlowPauseLease");
 
   await assert.rejects(
     acquire(
@@ -233,10 +233,10 @@ test("worker close and natural exit clear main-process pause ownership", async (
   };
   bridge.registerHandlers(ipcMain, { terminalWorkerManager });
   const sender = { id: 10, isDestroyed() {}, send() {} };
-  const acquire = handles.get("netcatty:terminal:acquireFlowPauseLease");
-  const release = handles.get("netcatty:terminal:releaseFlowPauseLease");
-  const closeAwait = handles.get("netcatty:close:await");
-  const closeFireAndForget = sends.get("netcatty:close");
+  const acquire = handles.get("intelligent-terminal:terminal:acquireFlowPauseLease");
+  const release = handles.get("intelligent-terminal:terminal:releaseFlowPauseLease");
+  const closeAwait = handles.get("intelligent-terminal:close:await");
+  const closeFireAndForget = sends.get("intelligent-terminal:close");
 
   const closingLease = await acquire({ sender }, { sessionId: "session-close" });
   await closeAwait({ sender }, { sessionId: "session-close" });
@@ -293,11 +293,11 @@ test("worker renderer-event forwarding prefers rebound webContentsId", () => {
   // Exit cleanup must not run before we capture display/home targets.
   const rendererEventIdx = source.indexOf('if (message.kind === "renderer-event")');
   const captureIdx = source.indexOf("const displayWebContentsId =", rendererEventIdx);
-  const closeIdx = source.indexOf('if (message.channel === "netcatty:exit" && sessionId)', captureIdx);
+  const closeIdx = source.indexOf('if (message.channel === "intelligent-terminal:exit" && sessionId)', captureIdx);
   assert.ok(captureIdx > 0 && closeIdx > captureIdx, "capture targets before closeOutputSession on exit");
   assert.match(
     source,
-    /message\.channel === "netcatty:exit" && homeWebContentsId != null/,
+    /message\.channel === "intelligent-terminal:exit" && homeWebContentsId != null/,
     "only exit events fan out to the attach home",
   );
 });
@@ -459,7 +459,7 @@ test("in-process explicit close notifies a rebound popup and its home renderer",
   };
   bridge.registerHandlers(ipcMain);
   assert.equal(
-    (await ipcMain.handlers.get("netcatty:terminal:rebindOutput")(
+    (await ipcMain.handlers.get("intelligent-terminal:terminal:rebindOutput")(
       { sender: contents.get(9) },
       { sessionId: "session-close", authorization: "close-grant" },
     )).success,
@@ -469,8 +469,8 @@ test("in-process explicit close notifies a rebound popup and its home renderer",
   bridge.closeSession({ sender: contents.get(7) }, { sessionId: "session-close" });
 
   assert.deepEqual(sent, [
-    { id: 9, channel: "netcatty:exit", payload: { sessionId: "session-close", exitCode: 0, reason: "closed" } },
-    { id: 7, channel: "netcatty:exit", payload: { sessionId: "session-close", exitCode: 0, reason: "closed" } },
+    { id: 9, channel: "intelligent-terminal:exit", payload: { sessionId: "session-close", exitCode: 0, reason: "closed" } },
+    { id: 7, channel: "intelligent-terminal:exit", payload: { sessionId: "session-close", exitCode: 0, reason: "closed" } },
   ]);
   registry.releaseAttachPopupAuthorization("close-grant");
 });
@@ -529,7 +529,7 @@ test("exit fanout preserves the original renderer before registry wiring", () =>
   };
   const payload = { sessionId: "session-1", reason: "exited" };
   assert.equal(attachRestore.fanoutSessionExit("session-1", contents, payload), true);
-  assert.deepEqual(sent, [{ channel: "netcatty:exit", payload }]);
+  assert.deepEqual(sent, [{ channel: "intelligent-terminal:exit", payload }]);
 });
 
 test("attach authorization is bound to one session and renderer", () => {
@@ -617,8 +617,8 @@ test("attach IPC handlers validate popup authorization and flow pause has an awa
     const end = source.indexOf("\nfunction ", start + 10);
     assert.match(source.slice(start, end), /isAuthorizedAttachIpc/);
   }
-  assert.match(source, /netcatty:terminal:setFlowPausedAndWait/);
-  assert.match(source, /terminalWorkerManager\.request\("netcatty:terminal:setFlowPausedAndWait"/);
+  assert.match(source, /intelligent-terminal:terminal:setFlowPausedAndWait/);
+  assert.match(source, /terminalWorkerManager\.request\("intelligent-terminal:terminal:setFlowPausedAndWait"/);
 });
 
 test("terminal worker manager exposes rebindOutputSession", () => {

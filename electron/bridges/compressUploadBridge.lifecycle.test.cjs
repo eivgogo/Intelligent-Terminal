@@ -37,8 +37,8 @@ test("compressed commits to the same remote folder are serialized", async () => 
 test("compressed commits through different SFTP channels share the endpoint target lock", async () => {
   compressUploadBridge.init({
     sftpClients: new Map([
-      ["window-a-sftp", { __netcattyEndpointKey: "host|route|auth" }],
-      ["window-b-sftp", { __netcattyEndpointKey: "host|route|auth" }],
+      ["window-a-sftp", { __intelligentTerminalEndpointKey: "host|route|auth" }],
+      ["window-b-sftp", { __intelligentTerminalEndpointKey: "host|route|auth" }],
     ]),
     transferBridge: {},
   });
@@ -108,8 +108,8 @@ test("worker-backed compressed pause and resume publish ordered lifecycle", asyn
   }, {
     terminalWorkerManager: {
       async request(channel) {
-        if (channel === "netcatty:compress:start") return startGate;
-        if (channel === "netcatty:compress:pause") {
+        if (channel === "intelligent-terminal:compress:start") return startGate;
+        if (channel === "intelligent-terminal:compress:pause") {
           return { success: true, deferred: false };
         }
         return { success: true };
@@ -117,15 +117,15 @@ test("worker-backed compressed pause and resume publish ordered lifecycle", asyn
     },
   });
 
-  const starting = handlers.get("netcatty:compress:start")(
+  const starting = handlers.get("intelligent-terminal:compress:start")(
     { sender: { id: 1 } },
     { compressionId: "compressed-worker" },
   );
-  await handlers.get("netcatty:compress:pause")(
+  await handlers.get("intelligent-terminal:compress:pause")(
     { sender: { id: 1 } },
     { compressionId: "compressed-worker" },
   );
-  await handlers.get("netcatty:compress:resume")(
+  await handlers.get("intelligent-terminal:compress:resume")(
     { sender: { id: 1 } },
     { compressionId: "compressed-worker" },
   );
@@ -167,7 +167,7 @@ test("worker compression lifecycle epochs survive a reused id and clear after th
   }, {
     terminalWorkerManager: {
       request(channel) {
-        if (channel === "netcatty:compress:start") {
+        if (channel === "intelligent-terminal:compress:start") {
           startCalls += 1;
           return startCalls === 1 ? firstGate : secondGate;
         }
@@ -176,11 +176,11 @@ test("worker compression lifecycle epochs survive a reused id and clear after th
     },
   });
 
-  const firstStarting = handlers.get("netcatty:compress:start")(
+  const firstStarting = handlers.get("intelligent-terminal:compress:start")(
     { sender: { id: 1 } },
     { compressionId: "compression-cache-lifetime" },
   );
-  const secondStarting = handlers.get("netcatty:compress:start")(
+  const secondStarting = handlers.get("intelligent-terminal:compress:start")(
     { sender: { id: 1 } },
     { compressionId: "compression-cache-lifetime" },
   );
@@ -206,13 +206,13 @@ test("worker compression lifecycle epoch clears after a synchronous start failur
   }, {
     terminalWorkerManager: {
       request(channel) {
-        if (channel === "netcatty:compress:start") throw new Error("worker unavailable");
+        if (channel === "intelligent-terminal:compress:start") throw new Error("worker unavailable");
         return Promise.resolve({ success: true });
       },
     },
   });
 
-  assert.throws(() => handlers.get("netcatty:compress:start")(
+  assert.throws(() => handlers.get("intelligent-terminal:compress:start")(
     { sender: { id: 1 } },
     { compressionId: "compression-cache-sync-failure" },
   ), /worker unavailable/);
@@ -250,7 +250,7 @@ test("cancelling while the remote tar probe is pending publishes cancelled", asy
     handle(channel, handler) { handlers.set(channel, handler); },
   });
 
-  const starting = handlers.get("netcatty:compress:start")({ sender }, {
+  const starting = handlers.get("intelligent-terminal:compress:start")({ sender }, {
     compressionId: "cancel-during-probe",
     folderPath: "/unused",
     targetPath: "/unused",
@@ -259,7 +259,7 @@ test("cancelling while the remote tar probe is pending publishes cancelled", asy
     totalBytes: 1,
   });
   await remoteProbeGate;
-  await handlers.get("netcatty:compress:cancel")({ sender }, {
+  await handlers.get("intelligent-terminal:compress:cancel")({ sender }, {
     compressionId: "cancel-during-probe",
   });
   await starting;
@@ -271,7 +271,7 @@ test("cancelling while the remote tar probe is pending publishes cancelled", asy
 test("compressed upload holds its SFTP session until remote extraction settles", async (t) => {
   const handlers = new Map();
   const calls = [];
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-compress-lease-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-compress-lease-"));
   const folderPath = path.join(root, "folder");
   fs.mkdirSync(folderPath);
   fs.writeFileSync(path.join(folderPath, "file.txt"), "payload");
@@ -315,7 +315,7 @@ test("compressed upload holds its SFTP session until remote extraction settles",
   compressUploadBridge.init({
     sftpClients: new Map([["sftp-compressed", {
       client: sshClient,
-      __netcattyEndpointKey: "endpoint:compressed",
+      __intelligentTerminalEndpointKey: "endpoint:compressed",
     }]]),
     transferBridge: {
       acquireTransferSessionLeases(leaseId, payload) {
@@ -338,7 +338,7 @@ test("compressed upload holds its SFTP session until remote extraction settles",
   });
 
   const sender = { id: 1, send() {} };
-  const starting = handlers.get("netcatty:compress:start")({ sender }, {
+  const starting = handlers.get("intelligent-terminal:compress:start")({ sender }, {
     compressionId: "compressed-lifecycle",
     folderPath,
     targetPath: "/tmp",
@@ -383,7 +383,7 @@ test("compressed upload never deletes AppleDouble files across the target parent
     onRemoteCommand(command) { remoteCommands.push(command); },
   });
 
-  const result = await harness.handlers.get("netcatty:compress:start")({ sender: harness.sender }, {
+  const result = await harness.handlers.get("intelligent-terminal:compress:start")({ sender: harness.sender }, {
     compressionId: "no-parent-cleanup",
     folderPath: harness.folderPath,
     targetPath: "/srv/shared",
@@ -408,7 +408,7 @@ test("compressed upload never deletes AppleDouble files across the target parent
 function createSuccessfulCompressionHarness(t, { onRemoteCommand, onUpload } = {}) {
   const handlers = new Map();
   const events = [];
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-compress-harness-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-compress-harness-"));
   const folderPath = path.join(root, "folder");
   fs.mkdirSync(folderPath);
   fs.writeFileSync(path.join(folderPath, "file.txt"), "payload");
@@ -433,7 +433,7 @@ function createSuccessfulCompressionHarness(t, { onRemoteCommand, onUpload } = {
   compressUploadBridge.init({
     sftpClients: new Map([["sftp-harness", {
       client: sshClient,
-      __netcattyEndpointKey: "endpoint:harness",
+      __intelligentTerminalEndpointKey: "endpoint:harness",
     }]]),
     transferBridge: {
       acquireTransferSessionLeases(_leaseId, payload) { return [payload.targetSftpId]; },
@@ -457,13 +457,13 @@ test("support preflight is reused by the immediately following compressed start"
       if (command === "tar --version") remoteProbeCalls += 1;
     },
   });
-  const support = await harness.handlers.get("netcatty:compress:checkSupport")(
+  const support = await harness.handlers.get("intelligent-terminal:compress:checkSupport")(
     { sender: harness.sender },
     { sftpId: "sftp-harness" },
   );
   assert.equal(support.supported, true);
 
-  const result = await harness.handlers.get("netcatty:compress:start")({ sender: harness.sender }, {
+  const result = await harness.handlers.get("intelligent-terminal:compress:start")({ sender: harness.sender }, {
     compressionId: "cached-support-start",
     folderPath: harness.folderPath,
     targetPath: "/tmp",
@@ -483,7 +483,7 @@ test("remote archive paths are unique for concurrent operation identities", asyn
   });
 
   await Promise.all([
-    harness.handlers.get("netcatty:compress:start")({ sender: harness.sender }, {
+    harness.handlers.get("intelligent-terminal:compress:start")({ sender: harness.sender }, {
       compressionId: "archive-one",
       folderPath: harness.folderPath,
       targetPath: "/tmp",
@@ -491,7 +491,7 @@ test("remote archive paths are unique for concurrent operation identities", asyn
       folderName: "folder",
       totalBytes: 7,
     }),
-    harness.handlers.get("netcatty:compress:start")({ sender: harness.sender }, {
+    harness.handlers.get("intelligent-terminal:compress:start")({ sender: harness.sender }, {
       compressionId: "archive-two",
       folderPath: harness.folderPath,
       targetPath: "/tmp",
@@ -507,7 +507,7 @@ test("remote archive paths are unique for concurrent operation identities", asyn
 
 test("a late cancel after completion cannot overwrite the completed terminal event", async (t) => {
   const harness = createSuccessfulCompressionHarness(t);
-  await harness.handlers.get("netcatty:compress:start")({ sender: harness.sender }, {
+  await harness.handlers.get("intelligent-terminal:compress:start")({ sender: harness.sender }, {
     compressionId: "completed-before-cancel",
     folderPath: harness.folderPath,
     targetPath: "/tmp",
@@ -521,7 +521,7 @@ test("a late cancel after completion cannot overwrite the completed terminal eve
   ));
   assert.deepEqual(terminalBefore.map((event) => event.type), ["completed"]);
 
-  await harness.handlers.get("netcatty:compress:cancel")({ sender: harness.sender }, {
+  await harness.handlers.get("intelligent-terminal:compress:cancel")({ sender: harness.sender }, {
     compressionId: "completed-before-cancel",
   });
   const terminalAfter = harness.events.filter((event) => (

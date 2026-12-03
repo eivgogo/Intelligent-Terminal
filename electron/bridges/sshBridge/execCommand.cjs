@@ -147,7 +147,7 @@ function createExecCommandApi(ctx) {
         if (systemAuthAgent) {
           connectOpts.agent = systemAuthAgent;
         } else if (hasCertificate) {
-          authAgent = new NetcattyAgent({
+          authAgent = new IntelligentTerminalAgent({
             mode: "certificate",
             webContents: event.sender,
             meta: {

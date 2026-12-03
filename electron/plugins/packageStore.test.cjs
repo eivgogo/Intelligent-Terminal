@@ -25,25 +25,25 @@ async function createPackage(root, overrides = {}) {
     name: "runtime-test",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "dist/index.js" },
     ...overrides.manifest,
   };
   await Promise.all([
     fs.promises.writeFile(
-      path.join(source, "netcatty.plugin.json"),
+      path.join(source, "intelligent-terminal.plugin.json"),
       `${JSON.stringify(pluginManifest, null, 2)}\n`,
     ),
     fs.promises.writeFile(path.join(source, "dist/index.js"), overrides.source ?? "export default {};\n"),
   ]);
   const archive = path.join(root, `${pluginManifest.id}-${Date.now()}-${Math.random()}.ncpkg`);
-  const { buildPluginPackage } = await import("@netcatty/plugin-cli");
+  const { buildPluginPackage } = await import("@intelligent-terminal/plugin-cli");
   await buildPluginPackage(source, archive);
   return { archive, manifest: pluginManifest };
 }
 
 function createStore(context, options = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-store-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-store-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const paths = createPluginPaths(root);
   const database = new PluginDatabase(paths.database);
@@ -53,7 +53,7 @@ function createStore(context, options = {}) {
   const store = new PackageStore({
     paths,
     database,
-    netcattyVersion: "0.0.0",
+    intelligentTerminalVersion: "0.0.0",
     apiVersion: "0.1.0-internal",
     supportedFeatures: [],
     ...options,

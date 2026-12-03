@@ -100,9 +100,9 @@ function resolveDefaultHelperPath({
 } = {}) {
   if (platform !== "win32") return null;
   if (isPackaged) {
-    return path.win32.join(resourcesPath, "windowsHello", "NetcattyWindowsHello.exe");
+    return path.win32.join(resourcesPath, "windowsHello", "IntelligentTerminalWindowsHello.exe");
   }
-  return path.join(__dirname, "windowsHelloHelper", "build", arch, "NetcattyWindowsHello.exe");
+  return path.join(__dirname, "windowsHelloHelper", "build", arch, "IntelligentTerminalWindowsHello.exe");
 }
 
 function createAppLockSystemAuthBridge({

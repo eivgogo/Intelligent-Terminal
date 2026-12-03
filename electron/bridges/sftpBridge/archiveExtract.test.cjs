@@ -142,7 +142,7 @@ test("failed gzip extract leaves an existing sibling file intact", async () => {
   await assert.rejects(() => extractLocalArchiveFile(archive), /Local extraction failed/);
   assert.equal(fs.readFileSync(dest, "utf8"), "keep-me");
   assert.deepEqual(
-    fs.readdirSync(dir).filter((name) => name.includes(".netcatty-extract")),
+    fs.readdirSync(dir).filter((name) => name.includes(".intelligent-terminal-extract")),
     [],
   );
   fs.rmSync(dir, { recursive: true, force: true });
@@ -158,7 +158,7 @@ test("extractLocalArchiveFile gunzips with Node zlib and keeps a sibling staging
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nc-extract-gz-"));
   const dest = path.join(dir, "notes.txt");
   const archive = path.join(dir, "notes.txt.gz");
-  const sibling = `${dest}.netcatty-extract`;
+  const sibling = `${dest}.intelligent-terminal-extract`;
   fs.writeFileSync(sibling, "do-not-touch");
   fs.writeFileSync(archive, zlib.gzipSync("hello-gzip"));
 

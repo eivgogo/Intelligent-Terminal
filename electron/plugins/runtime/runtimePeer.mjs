@@ -4,8 +4,8 @@ import {
   PluginError,
   PLUGIN_ERROR_WIRE_CODES,
   pluginErrorToRpcError,
-} from "@netcatty/plugin-sdk";
-import { createMessagePortStreamEnvelope } from "@netcatty/plugin-contract";
+} from "@intelligent-terminal/plugin-sdk";
+import { createMessagePortStreamEnvelope } from "@intelligent-terminal/plugin-contract";
 import { createPluginStreamEndpoint } from "./pluginStreamEndpoint.mjs";
 
 let terminalInterceptorTransportPromise;
@@ -528,7 +528,7 @@ function createPluginContext(config, client, runtimeApi) {
   ]));
   return {
     pluginId: config.pluginId,
-    netcattyVersion: config.netcattyVersion,
+    intelligentTerminalVersion: config.intelligentTerminalVersion,
     apiVersion: config.apiVersion,
     enabledFeatures: new Set(config.enabledFeatures),
     subscriptions,
@@ -819,8 +819,8 @@ export async function startPluginRuntime({
           return;
         }
         const chunk = envelope.frame;
-        if (chunk?.type === "netcatty:terminal-interceptor:ready") return;
-        if (chunk.type !== "netcatty:terminal-interceptor:chunk"
+        if (chunk?.type === "intelligent-terminal:terminal-interceptor:ready") return;
+        if (chunk.type !== "intelligent-terminal:terminal-interceptor:chunk"
           || chunk.direction !== direction) {
           interceptorPort.close?.();
           return;
@@ -855,7 +855,7 @@ export async function startPluginRuntime({
             const copy = new Uint8Array(bytes.byteLength);
             copy.set(bytes);
             const resultEnvelope = createTerminalInterceptorEnvelope({
-              type: "netcatty:terminal-interceptor:result",
+              type: "intelligent-terminal:terminal-interceptor:result",
               sequence: chunk.sequence,
               status: "ok",
               creditBytes: chunk.byteLength,
@@ -864,7 +864,7 @@ export async function startPluginRuntime({
             interceptorPort.postMessage(resultEnvelope, [copy.buffer]);
           },
           () => interceptorPort.postMessage(createTerminalInterceptorEnvelope({
-            type: "netcatty:terminal-interceptor:result",
+            type: "intelligent-terminal:terminal-interceptor:result",
             sequence: chunk.sequence,
             status: "failed",
           })),

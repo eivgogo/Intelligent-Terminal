@@ -6,10 +6,10 @@ import type { TerminalContextReader } from '../../domain/terminalContextRead';
 
 /**
  * Bridge interface for the renderer agent to interact with the Electron main
- * process. Mirrors the AI-related subset of `window.netcatty` from
+ * process. Mirrors the AI-related subset of `window.intelligentTerminal` from
  * electron/preload.cjs.
  */
-export interface NetcattyBridge {
+export interface IntelligentTerminalBridge {
   aiExec(
     sessionId: string,
     command: string,

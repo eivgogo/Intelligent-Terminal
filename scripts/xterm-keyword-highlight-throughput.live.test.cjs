@@ -17,11 +17,11 @@ if (!process.versions.electron) {
   const tempDirBridge = require("../electron/bridges/tempDirBridge.cjs");
 
   const appRoot = path.resolve(__dirname, "..");
-  const mainRef = process.env.NETCATTY_TERMINAL_PERF_MAIN_REF ?? "origin/main";
-  const chunkCount = Number.parseInt(process.env.NETCATTY_TERMINAL_PERF_CHUNKS ?? "1600", 10);
-  const roundCount = Number.parseInt(process.env.NETCATTY_TERMINAL_PERF_ROUNDS ?? "3", 10);
+  const mainRef = process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_MAIN_REF ?? "origin/main";
+  const chunkCount = Number.parseInt(process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_CHUNKS ?? "1600", 10);
+  const roundCount = Number.parseInt(process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_ROUNDS ?? "3", 10);
   const scrollback = Number.parseInt(
-    process.env.NETCATTY_TERMINAL_PERF_SCROLLBACK ?? "50000",
+    process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_SCROLLBACK ?? "50000",
     10,
   );
   const userData = fs.mkdtempSync(`${tempDirBridge.getTempFilePath("xterm-highlight-throughput")}-`);
@@ -117,7 +117,7 @@ if (!process.versions.electron) {
     ].join("\n"), appRoot);
 
     window = new electron.BrowserWindow({
-      show: process.env.NETCATTY_TERMINAL_PERF_SHOW_WINDOW === "1",
+      show: process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_SHOW_WINDOW === "1",
       width: 1000,
       height: 640,
       paintWhenInitiallyHidden: true,
@@ -190,7 +190,7 @@ if (!process.versions.electron) {
           : currentModule.KeywordHighlighter;
         const highlighter = kind === "raw" ? null : new Highlighter(term);
         highlighter?.setRules(rules, true);
-        const sustainedOnly = process.env.NETCATTY_TERMINAL_PERF_SUSTAINED_ONLY === "1";
+        const sustainedOnly = process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_SUSTAINED_ONLY === "1";
         let maxPendingPristineBytes = 0;
         const pendingSample = setInterval(() => {
           maxPendingPristineBytes = Math.max(
@@ -286,7 +286,7 @@ if (!process.versions.electron) {
       return { totalChars, chunks: chunks.length, rounds };
     })()`, true);
 
-    if (process.env.NETCATTY_TERMINAL_PERF_REQUIRE_WEBGL === "1") {
+    if (process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_REQUIRE_WEBGL === "1") {
       for (const round of result.rounds) assert.equal(round.renderer, "webgl", JSON.stringify(round));
     }
     const median = values => values.sort((left, right) => left - right)[Math.floor(values.length / 2)];
@@ -335,7 +335,7 @@ if (!process.versions.electron) {
       newQuietCatchUpMs <= maxQuietCatchUpMs,
       `quiet-period catch-up exceeded ${maxQuietCatchUpMs} ms: ${JSON.stringify(result)}`,
     );
-    if (process.env.NETCATTY_TERMINAL_PERF_SUSTAINED_ONLY !== "1") {
+    if (process.env.INTELLIGENT_TERMINAL_TERMINAL_PERF_SUSTAINED_ONLY !== "1") {
       assert.equal(
         byKind("new").every(round => round.rebuildCount === 1),
         true,

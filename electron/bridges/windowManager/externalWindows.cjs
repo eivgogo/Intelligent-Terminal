@@ -66,7 +66,7 @@ function createExternalWindowApi(ctx) {
           spellcheck: false,
           webSecurity: true,
           // Isolated session so users' browsing does not mix with main app state.
-          partition: "persist:netcatty-fallback-browser",
+          partition: "persist:intelligent-terminal-fallback-browser",
         },
       });
     

@@ -1,11 +1,11 @@
-import { netcattyBridge } from '../../infrastructure/services/netcattyBridge';
+import { intelligentTerminalBridge } from '../../infrastructure/services/intelligentTerminalBridge';
 
 export async function writeSystemManagerDiagnostic(
   message: string,
   extra?: Record<string, unknown>,
 ) {
   try {
-    await netcattyBridge.get()?.logDiagnostic?.({
+    await intelligentTerminalBridge.get()?.logDiagnostic?.({
       source: 'system-manager',
       message,
       extra,

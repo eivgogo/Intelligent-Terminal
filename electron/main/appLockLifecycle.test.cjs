@@ -125,8 +125,8 @@ test("emitAppLockReopen sends reopen once per live unique webContents", () => {
   emitAppLockReopen(windows);
 
   assert.deepEqual(sent, [
-    "netcatty:app-lock:reopen",
-    "netcatty:app-lock:reopen",
+    "intelligent-terminal:app-lock:reopen",
+    "intelligent-terminal:app-lock:reopen",
   ]);
 });
 
@@ -193,7 +193,7 @@ test("handleActivateWithMainWindow shows and focuses the main window, then emits
     "restore",
     "show",
     "focus",
-    "send:netcatty:app-lock:reopen",
+    "send:intelligent-terminal:app-lock:reopen",
     "app.focus",
   ]);
 });

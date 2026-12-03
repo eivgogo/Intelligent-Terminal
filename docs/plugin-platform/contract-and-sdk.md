@@ -1,4 +1,4 @@
-# Netcatty plugin contract and SDK
+# Intelligent Terminal plugin contract and SDK
 
 Status: internal preview (`0.1.0-internal`)
 Tracking issue: [#2269](https://github.com/binaricat/Netcatty/issues/2269)
@@ -35,7 +35,7 @@ public protocol. It uses JSON Schema 2020-12 and defines:
 `npm run generate:plugin-contract` derives two committed artifacts from that
 file:
 
-1. TypeScript types exported by `@netcatty/plugin-contract`;
+1. TypeScript types exported by `@intelligent-terminal/plugin-contract`;
 2. a self-contained schema bundle under `electron/plugins/generated/` for the
    future host runtime.
 
@@ -51,7 +51,7 @@ package versions, and generated artifacts in the same commit.
 
 ## Package layout
 
-A plugin is a directory with `netcatty.plugin.json` at its root. The manifest
+A plugin is a directory with `intelligent-terminal.plugin.json` at its root. The manifest
 declares one or both execution entrypoints:
 
 ```json
@@ -62,12 +62,12 @@ declares one or both execution entrypoints:
   "version": "0.1.0",
   "publisher": "example",
   "engines": {
-    "netcatty": ">=0.0.0",
+    "intelligent-terminal": ">=0.0.0",
     "api": ">=0.1.0-internal <0.2.0"
   },
   "features": {
-    "required": ["netcatty.rpc.progress"],
-    "optional": ["netcatty.stream.binary"]
+    "required": ["intelligent-terminal.rpc.progress"],
+    "optional": ["intelligent-terminal.stream.binary"]
   },
   "main": {
     "browser": "dist/browser.js",
@@ -119,13 +119,13 @@ dot:
 
 ```text
 <pluginId>.<localContributionName>
-com.netcatty.hello.sayHello
-com.netcatty.hello.settings.greeting
+com.intelligent-terminal.hello.sayHello
+com.intelligent-terminal.hello.settings.greeting
 ```
 
 The schema requires a namespaced contribution shape. Semantic validation then
 checks the dynamic relationship to `manifest.id`; a contribution declared by
-`com.netcatty.hello` cannot use `com.other.plugin.sayHello`. Menu command
+`com.intelligent-terminal.hello` cannot use `com.other.plugin.sayHello`. Menu command
 references and `onCommand:` activation events must resolve to commands declared
 by the same manifest. This prevents two independently installed plugins from
 claiming the same command, setting, provider, view, or companion identifier.
@@ -156,7 +156,7 @@ expressions; plugin code never evaluates or injects them into native UI.
 
 ## Compatibility and feature negotiation
 
-Both `engines.netcatty` and `engines.api` are node-semver ranges. Schema
+Both `engines.intelligent-terminal` and `engines.api` are node-semver ranges. Schema
 validation rejects unsafe range characters, while the semantic validator uses
 the complete node-semver grammar. An exact API version is a valid range, but
 plugins should normally declare the compatible internal API interval so the
@@ -167,7 +167,7 @@ accept `0.2.0-alpha`.
 The optional manifest `features` object separates required and optional feature
 IDs. Required and optional sets cannot overlap. During runtime initialization,
 the host sends the `plugin.initialize` JSON-RPC method using
-`RuntimeInitializeRequest` and `RuntimeInitializeParams` with its exact Netcatty
+`RuntimeInitializeRequest` and `RuntimeInitializeParams` with its exact Intelligent Terminal
 version, API version, and supported features. The plugin answers with
 `RuntimeInitializeSuccess` and `RuntimeInitializeResult`, including only the
 features enabled for that runtime.
@@ -178,10 +178,10 @@ only when both sides support them.
 The CLI exposes the same algorithm before installation or packaging:
 
 ```bash
-netcatty-plugin compatibility ./my-plugin \
-  --netcatty 1.4.0 \
+intelligent-terminal-plugin compatibility ./my-plugin \
+  --intelligent-terminal 1.4.0 \
   --api 0.1.0-internal \
-  --features netcatty.rpc.progress,netcatty.stream.binary
+  --features intelligent-terminal.rpc.progress,intelligent-terminal.stream.binary
 ```
 
 `checkPluginCompatibility()` is also exported for the phase-2 package manager
@@ -338,7 +338,7 @@ method-specific result.
 
 ## TypeScript SDK
 
-`@netcatty/plugin-sdk` exports the generated contract types and a small set of
+`@intelligent-terminal/plugin-sdk` exports the generated contract types and a small set of
 lifecycle primitives:
 
 - `definePlugin` keeps exact plugin types while checking the activation shape;
@@ -346,7 +346,7 @@ lifecycle primitives:
 - `CancellationTokenSource` provides cooperative cancellation without exposing
   host abort controllers;
 - `PluginError` carries a stable machine-readable error code and JSON details;
-- `PluginContext` exposes the exact Netcatty/API versions, negotiated feature
+- `PluginContext` exposes the exact Intelligent Terminal/API versions, negotiated feature
   set, storage, opaque secret references, credential leases, mediated network
   and filesystem access, companion handles, contribution settings, command
   registration/execution, Context Keys, view messaging/state, locale/theme/
@@ -410,7 +410,7 @@ Importer Providers use their own operation-keyed handler map, so `detect` must
 return a detection result and `parse` must return completion counters. Streamed
 records use the public `ImporterLimits` byte and count bounds. A plugin
 connection draft may reference an identity or key draft from the same import by
-its source ID; Netcatty maps that reference to the new host-owned credential ID
+its source ID; Intelligent Terminal maps that reference to the new host-owned credential ID
 before encrypted persistence and rejects unresolved or ambiguous references.
 
 PR 8 adds sync Providers as another operation-keyed map under permission
@@ -419,7 +419,7 @@ PR 8 adds sync Providers as another operation-keyed map under permission
 `deleteObject`. Capability reporting covers revisions, conditional writes,
 atomic replacement, and size limits (`SyncLimits`). Large objects leave the
 JSON control plane on the existing stream seam; plugins never receive the cloud
-master key or plaintext vault. Netcatty continues to own encryption, CRDT merge,
+master key or plaintext vault. Intelligent Terminal continues to own encryption, CRDT merge,
 migrations, protection snapshots, conflict handling, and read-merge-write-verify.
 WebDAV is adapted through the shared encrypted-object storage interface so the
 same path can exercise configuration, secret handles, upload/download,
@@ -432,7 +432,7 @@ immediately transfers a value already known to the plugin into host storage
 before returning the same kind of reference. Network,
 authentication, and companion brokers can consume a one-use lease for the
 reference while the main process revalidates plugin ownership and operation
-scope. PR 7 also supplies a host-issued `CredentialRef` for Netcatty-owned
+scope. PR 7 also supplies a host-issued `CredentialRef` for Intelligent Terminal-owned
 Vault credentials through the same SDK method; its injected resolver does not
 materialize plaintext until lease consumption. Neither reference kind is a
 bearer capability, and neither may bypass permission, ownership, runtime, and
@@ -475,7 +475,7 @@ manifest declarations. Provider capability IDs use the same lowercase,
 namespaced feature-ID grammar as runtime negotiation.
 Provider `configurationSchema` values are declarative JSON data interpreted by
 the host's restricted schema validator; providers never receive a way to inject
-configuration UI code into Netcatty.
+configuration UI code into Intelligent Terminal.
 
 Terminal Provider declarations are also tied to their least-privilege data
 capabilities. Completion requires `terminal.complete`; text-derived visual
@@ -488,7 +488,7 @@ to acquire both directions implicitly.
 Plugin entrypoints should return or register every acquired resource:
 
 ```ts
-import { definePlugin } from "@netcatty/plugin-sdk";
+import { definePlugin } from "@intelligent-terminal/plugin-sdk";
 
 export default definePlugin({
   activate(context) {
@@ -503,11 +503,11 @@ arbitrary JavaScript without terminating the isolated runtime.
 
 ## CLI
 
-`@netcatty/plugin-cli` supplies five commands:
+`@intelligent-terminal/plugin-cli` supplies five commands:
 
 - `init` creates a minimal TypeScript plugin;
 - `validate` checks a source directory or packaged archive;
-- `compatibility` checks Netcatty/API ranges and negotiates required and
+- `compatibility` checks Intelligent Terminal/API ranges and negotiates required and
   optional features;
 - `build` validates the manifest and runs the plugin's npm build script without
   a shell;

@@ -80,3 +80,22 @@ test('grok managed config matches by sdk backend and discovered id', () => {
     true,
   );
 });
+
+test('pi managed config matches by sdk backend and discovered id', () => {
+  assert.equal(
+    matchesManagedAgentConfig({ id: 'discovered_pi', command: 'pi', sdkBackend: 'pi' }, 'pi'),
+    true,
+  );
+  assert.equal(
+    matchesManagedAgentConfig({ id: 'x', command: 'other', sdkBackend: 'pi' }, 'pi'),
+    true,
+  );
+  assert.equal(
+    matchesManagedAgentConfig({ id: 'x', command: '/home/user/.local/bin/pi', sdkBackend: 'pi' }, 'pi'),
+    true,
+  );
+  assert.equal(
+    matchesManagedAgentConfig({ id: 'x', command: 'pinentry', sdkBackend: 'other' }, 'pi'),
+    false,
+  );
+});

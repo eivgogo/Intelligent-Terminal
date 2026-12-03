@@ -4,11 +4,11 @@
  * macOS Local Network privacy gate (Apple TN3179 / issues #1040, #2663, #2673).
  *
  * Since macOS 15, outbound TCP/UDP to LAN addresses requires the user's
- * Local Network privilege. Netcatty already declares
+ * Local Network privilege. Intelligent Terminal already declares
  * NSLocalNetworkUsageDescription and rewrites the main executable LC_UUID
  * (#1040), but SSH sessions normally run inside Electron's utilityProcess
  * (terminal worker). Connections from that helper often fail with
- * EHOSTUNREACH without ever registering "Netcatty" under
+ * EHOSTUNREACH without ever registering "Intelligent Terminal" under
  * System Settings -> Privacy & Security -> Local Network - so the user never
  * gets a prompt and has nothing to toggle.
  *
@@ -319,9 +319,9 @@ function annotateMacLocalNetworkErrorMessage(message, options = {}) {
   if (!looksLikeHostUnreachableMessage(text)) return text;
   if (text.includes("Local Network")) return text;
 
-  // ProxyCommand owns the dial outside Electron. Never append a Netcatty
+  // ProxyCommand owns the dial outside Electron. Never append a Intelligent Terminal
   // Local Network hint - even when the child error embeds a LAN address -
-  // because the user would be sent to enable Netcatty for a connection the
+  // because the user would be sent to enable Intelligent Terminal for a connection the
   // external command made.
   if (options.skipProbe === true) return text;
 

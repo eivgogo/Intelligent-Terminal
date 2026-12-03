@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
-import { netcattyBridge } from "../../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../../infrastructure/services/intelligentTerminalBridge";
 import type { Host, Identity, KnownHost, SftpConnection, SftpFileEntry, SftpFilenameEncoding, SSHKey } from "../../../domain/models";
 import { createKnownHostFromHostKeyInfo } from "../../../domain/knownHosts";
 import type { SftpHostKeyInfo, SftpHostKeyVerificationState, SftpPane } from "./types";
@@ -56,13 +56,13 @@ export interface SftpConnectOptions {
   sourceSessionId?: string;
 }
 
-type SftpOpenBridge = Pick<NetcattyBridge, "openSftp"> &
-  Partial<Pick<NetcattyBridge, "openSftpForSession">>;
+type SftpOpenBridge = Pick<IntelligentTerminalBridge, "openSftp"> &
+  Partial<Pick<IntelligentTerminalBridge, "openSftpForSession">>;
 
 interface OpenSftpWithSessionPreferenceParams {
   bridge: SftpOpenBridge | null | undefined;
   sourceSessionId?: string;
-  openOptions: NetcattySSHOptions;
+  openOptions: IntelligentTerminalSSHOptions;
 }
 
 export function takeSftpConnectionMetadataForClose(params: {
@@ -133,7 +133,7 @@ export async function openSftpWithSessionPreference({
 export const openSftpConnectionOnce = openSftpWithSessionPreference;
 
 export function rejectHostKeyVerificationRequest(
-  bridge: Partial<Pick<NetcattyBridge, "respondHostKeyVerification">> | null | undefined,
+  bridge: Partial<Pick<IntelligentTerminalBridge, "respondHostKeyVerification">> | null | undefined,
   requestId: string,
 ): void {
   void bridge?.respondHostKeyVerification?.(requestId, false, false);
@@ -304,7 +304,7 @@ export const useSftpConnections = ({
   }, []);
 
   useEffect(() => {
-    const dispose = netcattyBridge.get()?.onHostKeyVerification?.((request: HostKeyVerificationRequest) => {
+    const dispose = intelligentTerminalBridge.get()?.onHostKeyVerification?.((request: HostKeyVerificationRequest) => {
       const sessionId = request.sessionId;
       if (!sessionId) return;
       const activeSession = activeHostKeySessionsRef.current.get(sessionId);
@@ -324,7 +324,7 @@ export const useSftpConnections = ({
           rightTabsRef.current.tabs,
         );
       } catch {
-        rejectHostKeyVerificationRequest(netcattyBridge.get(), request.requestId);
+        rejectHostKeyVerificationRequest(intelligentTerminalBridge.get(), request.requestId);
         return;
       }
       updateTab(activeSide, activeSession.tabId, (prev) => ({
@@ -350,7 +350,7 @@ export const useSftpConnections = ({
     if (accept && addToKnownHosts) {
       onAddKnownHost?.(createKnownHostFromSftpHostKeyInfo(pending.hostKeyInfo));
     }
-    void netcattyBridge.get()?.respondHostKeyVerification?.(
+    void intelligentTerminalBridge.get()?.respondHostKeyVerification?.(
       pending.requestId,
       accept,
       addToKnownHosts,
@@ -505,7 +505,7 @@ export const useSftpConnections = ({
           sftpSessions: sftpSessionsRef.current,
           connectionCacheKeys: connectionCacheKeyMapRef.current,
           clearCacheForConnection,
-          closeSftp: async (sftpId) => netcattyBridge.get()?.closeSftp(sftpId),
+          closeSftp: async (sftpId) => intelligentTerminalBridge.get()?.closeSftp(sftpId),
           onRemoteSessionClosed: (sftpId) => notifyRemoteSessionClosed(sftpId),
         });
       };
@@ -544,7 +544,7 @@ export const useSftpConnections = ({
           });
           if (!currentPane.connection.isLocal && oldSftpId) {
             try {
-              await netcattyBridge.get()?.closeSftp(oldSftpId);
+              await intelligentTerminalBridge.get()?.closeSftp(oldSftpId);
             } catch {
               // Ignore errors when closing stale SFTP sessions
             }
@@ -554,7 +554,7 @@ export const useSftpConnections = ({
       }
 
       if (host === "local") {
-        let homeDir = await netcattyBridge.get()?.getHomeDir?.();
+        let homeDir = await intelligentTerminalBridge.get()?.getHomeDir?.();
         if (!homeDir) {
           const isWindows = navigator.platform.toLowerCase().includes("win");
           homeDir = isWindows ? "C:\\Users\\damao" : "/Users/damao";
@@ -661,7 +661,7 @@ export const useSftpConnections = ({
         const sftpSessionId = `sftp-${connectionId}`;
         activeHostKeySessionsRef.current.set(sftpSessionId, { side, tabId: activeTabId });
         let unsubSftpProgress: (() => void) | undefined;
-        const bridge = netcattyBridge.get();
+        const bridge = intelligentTerminalBridge.get();
         if (bridge?.onSftpConnectionProgress) {
           unsubSftpProgress = bridge.onSftpConnectionProgress((sid, label, status, detail) => {
             if (sid !== sftpSessionId) return;
@@ -732,7 +732,7 @@ export const useSftpConnections = ({
 
           if (!sharedHostCache) {
             // Detect home directory: SSH exec `echo ~` → SFTP realpath('.') → hardcoded fallback
-            const bridge = netcattyBridge.get();
+            const bridge = intelligentTerminalBridge.get();
             let detected = false;
 
             if (bridge?.getSftpHomeDir) {
@@ -1028,7 +1028,7 @@ export const useSftpConnections = ({
       if (pane.connection && !pane.connection.isLocal) {
         if (sftpId) {
           try {
-            await netcattyBridge.get()?.closeSftp(sftpId);
+            await intelligentTerminalBridge.get()?.closeSftp(sftpId);
           } catch {
             // Ignore errors when closing SFTP session during disconnect
           }

@@ -130,7 +130,7 @@ function manifest(overrides: Record<string, unknown> = {}) {
     name: "package-test",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=1.0.0 <2.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=1.0.0 <2.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "dist/index.js" },
     ...overrides,
   };
@@ -141,7 +141,7 @@ async function createPlugin(root: string): Promise<string> {
   await mkdir(path.join(directory, "dist"), { recursive: true });
   await Promise.all([
     writeFile(
-      path.join(directory, "netcatty.plugin.json"),
+      path.join(directory, "intelligent-terminal.plugin.json"),
       `${JSON.stringify(manifest(), null, 2)}\n`,
     ),
     writeFile(path.join(directory, "dist/index.js"), "export default {};\n"),
@@ -471,10 +471,10 @@ test("companion executables require an advanced utility placement", () => {
 });
 
 test("packaging treats contributed package icons as required safe files", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-icons-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-icons-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
-  const manifestPath = path.join(directory, "netcatty.plugin.json");
+  const manifestPath = path.join(directory, "intelligent-terminal.plugin.json");
   await writeFile(manifestPath, `${JSON.stringify(manifest({
     permissions: { required: ["commands"] },
     contributes: {
@@ -509,41 +509,41 @@ test("packaging treats contributed package icons as required safe files", async 
 test("compatibility checks engine ranges and negotiates declared features", () => {
   const pluginManifest = manifest({
     features: {
-      required: ["netcatty.rpc.progress"],
-      optional: ["netcatty.stream.binary", "netcatty.view.theme"],
+      required: ["intelligent-terminal.rpc.progress"],
+      optional: ["intelligent-terminal.stream.binary", "intelligent-terminal.view.theme"],
     },
   });
   const compatible = checkPluginCompatibility(pluginManifest, {
-    netcattyVersion: "1.4.0",
-    features: ["netcatty.rpc.progress", "netcatty.stream.binary"],
+    intelligentTerminalVersion: "1.4.0",
+    features: ["intelligent-terminal.rpc.progress", "intelligent-terminal.stream.binary"],
   });
   assert.equal(compatible.compatible, true);
   assert.deepEqual(compatible.enabledFeatures, [
-    "netcatty.rpc.progress",
-    "netcatty.stream.binary",
+    "intelligent-terminal.rpc.progress",
+    "intelligent-terminal.stream.binary",
   ]);
 
   const incompatible = checkPluginCompatibility(pluginManifest, {
-    netcattyVersion: "2.0.0",
+    intelligentTerminalVersion: "2.0.0",
     apiVersion: "0.2.0",
     features: [],
   });
   assert.equal(incompatible.compatible, false);
-  assert.deepEqual(incompatible.missingRequiredFeatures, ["netcatty.rpc.progress"]);
+  assert.deepEqual(incompatible.missingRequiredFeatures, ["intelligent-terminal.rpc.progress"]);
   assert.match(incompatible.errors.join("\n"), /does not satisfy/);
   assert.match(incompatible.errors.join("\n"), /Missing required features/);
 
   const nextApiPrerelease = checkPluginCompatibility(pluginManifest, {
-    netcattyVersion: "1.4.0",
+    intelligentTerminalVersion: "1.4.0",
     apiVersion: "0.2.0-alpha.1",
-    features: ["netcatty.rpc.progress"],
+    features: ["intelligent-terminal.rpc.progress"],
   });
   assert.equal(nextApiPrerelease.compatible, false);
   assert.match(nextApiPrerelease.errors.join("\n"), /plugin API version .* does not satisfy/);
 });
 
 test("compatibility CLI checks a validated plugin target", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-compatibility-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-compatibility-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
 
@@ -553,7 +553,7 @@ test("compatibility CLI checks a validated plugin target", async (context) => {
     cliPath,
     "compatibility",
     directory,
-    "--netcatty",
+    "--intelligent-terminal",
     "1.5.0",
   ]);
   assert.match(compatible.stdout, /Compatible: com\.example\.package-test@1\.0\.0/);
@@ -565,7 +565,7 @@ test("compatibility CLI checks a validated plugin target", async (context) => {
       cliPath,
       "compatibility",
       directory,
-      "--netcatty",
+      "--intelligent-terminal",
       "2.0.0",
     ]),
     /Plugin is incompatible/,
@@ -574,24 +574,24 @@ test("compatibility CLI checks a validated plugin target", async (context) => {
 
 test("example README commands use repository-root CLI paths", async () => {
   const readme = await readFile(
-    path.join(repositoryRoot, "examples/plugins/hello-netcatty/README.md"),
+    path.join(repositoryRoot, "examples/plugins/hello-intelligent-terminal/README.md"),
     "utf8",
   );
 
   assert.match(readme, /npm run build:plugin-packages/);
   assert.match(
     readme,
-    /npm exec -- netcatty-plugin validate examples\/plugins\/hello-netcatty/,
+    /npm exec -- intelligent-terminal-plugin validate examples\/plugins\/hello-intelligent-terminal/,
   );
   assert.match(
     readme,
-    /npm exec -- netcatty-plugin compatibility examples\/plugins\/hello-netcatty --netcatty 0\.0\.0/,
+    /npm exec -- intelligent-terminal-plugin compatibility examples\/plugins\/hello-intelligent-terminal --intelligent-terminal 0\.0\.0/,
   );
-  assert.doesNotMatch(readme, /npm exec --workspace @netcatty\/plugin-cli/);
+  assert.doesNotMatch(readme, /npm exec --workspace @intelligent-terminal\/plugin-cli/);
 });
 
 test("init creates a valid TypeScript plugin skeleton", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-init-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-init-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = path.join(root, "created");
 
@@ -603,7 +603,7 @@ test("init creates a valid TypeScript plugin skeleton", async (context) => {
 });
 
 test("init safely serializes the display name in generated TypeScript", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-init-escape-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-init-escape-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = path.join(root, "created");
   const displayName = 'A "quoted" \\ plugin\nnext line';
@@ -617,7 +617,7 @@ test("init safely serializes the display name in generated TypeScript", async (c
 });
 
 test("packing is deterministic and the archive validates", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-pack-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-pack-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   const first = path.join(root, "first.ncpkg");
@@ -643,7 +643,7 @@ test("packing is deterministic and the archive validates", async (context) => {
 });
 
 test("logical content identity follows companion declarations across ZIP mode encoders", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-companion-mode-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-companion-mode-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   const companionContents = Buffer.from("portable companion\n");
@@ -651,7 +651,7 @@ test("logical content identity follows companion declarations across ZIP mode en
   await mkdir(path.dirname(companionPath), { recursive: true });
   await writeFile(companionPath, companionContents);
   await writeFile(
-    path.join(directory, "netcatty.plugin.json"),
+    path.join(directory, "intelligent-terminal.plugin.json"),
     `${JSON.stringify(manifest({
       main: { browser: "dist/index.js", node: "dist/index.js" },
       permissions: {
@@ -690,7 +690,7 @@ test("logical content identity follows companion declarations across ZIP mode en
 });
 
 test("validated extraction creates an isolated tree and removes partial output on failure", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-extract-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-extract-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   const archive = path.join(root, "plugin.ncpkg");
@@ -717,11 +717,11 @@ test("validated extraction creates an isolated tree and removes partial output o
 });
 
 test("archive validation rejects oversized manifests before buffering", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-archive-manifest-limit-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-archive-manifest-limit-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const oversizedPath = path.join(root, "oversized-manifest.ncpkg");
   const oversizedBytes = createZipEntry(
-    "netcatty.plugin.json",
+    "intelligent-terminal.plugin.json",
     Buffer.alloc(PACKAGE_LIMITS.manifestBytes + 1, 0x20),
   );
   await writeFile(oversizedPath, oversizedBytes);
@@ -733,7 +733,7 @@ test("archive validation rejects oversized manifests before buffering", async (c
 
   const forgedSizePath = path.join(root, "forged-size-manifest.ncpkg");
   const forgedSizeBytes = createZipEntry(
-    "netcatty.plugin.json",
+    "intelligent-terminal.plugin.json",
     Buffer.alloc(PACKAGE_LIMITS.manifestBytes + 1, 0x20),
     {
       compressionMethod: 8,
@@ -751,7 +751,7 @@ test("archive validation rejects oversized manifests before buffering", async (c
 });
 
 test("archive validation rejects duplicate names and CRC corruption", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-archive-safety-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-archive-safety-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   await Promise.all([
@@ -826,7 +826,7 @@ test("archive validation rejects duplicate names and CRC corruption", async (con
 });
 
 test("packer rejects symbolic links and undeclared executables", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-safety-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-safety-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   await assert.rejects(
@@ -851,7 +851,7 @@ test("packer rejects symbolic links and undeclared executables", async (context)
 });
 
 test("packer ignores root dev artifacts without dropping nested runtime dependencies", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-runtime-deps-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-runtime-deps-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   await Promise.all([
@@ -875,7 +875,7 @@ test("packer ignores root dev artifacts without dropping nested runtime dependen
 });
 
 test("packer rejects outputs inside the plugin source tree", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-output-containment-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-output-containment-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const directory = await createPlugin(root);
   const nestedOutput = path.join(directory, "dist/plugin.ncpkg");
@@ -897,9 +897,9 @@ test("packer rejects outputs inside the plugin source tree", async (context) => 
 });
 
 test("manifest byte limit is enforced before JSON parsing", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-limit-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-limit-"));
   context.after(() => rm(root, { recursive: true, force: true }));
-  const manifestPath = path.join(root, "netcatty.plugin.json");
+  const manifestPath = path.join(root, "intelligent-terminal.plugin.json");
   await writeFile(manifestPath, "{}");
   await truncate(manifestPath, PACKAGE_LIMITS.manifestBytes * 4);
   await assert.rejects(readAndValidateManifest(root), /manifest exceeds/);
@@ -907,11 +907,11 @@ test("manifest byte limit is enforced before JSON parsing", async (context) => {
 
 test("manifest validation refuses symlinked source manifests", async (context) => {
   if (process.platform === "win32") return;
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-manifest-link-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-manifest-link-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const target = path.join(root, "target.json");
   await writeFile(target, JSON.stringify(manifest()));
-  await symlink(target, path.join(root, "netcatty.plugin.json"));
+  await symlink(target, path.join(root, "intelligent-terminal.plugin.json"));
   await assert.rejects(readAndValidateManifest(root), /must be a regular file/);
 });
 
@@ -933,7 +933,7 @@ test("validated manifest snapshots reject changed package bytes", () => {
 });
 
 test("source hashing enforces its byte budget while reading", async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), "netcatty-plugin-source-limit-"));
+  const root = await mkdtemp(path.join(tmpdir(), "intelligent-terminal-plugin-source-limit-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const filePath = path.join(root, "growing.bin");
   await writeFile(filePath, "1234");

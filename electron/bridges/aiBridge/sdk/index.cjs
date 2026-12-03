@@ -19,6 +19,7 @@ const opencode = require("./opencodeDriver.cjs");
 const opencodeV2 = require("./opencodeV2Driver.cjs");
 const grok = require("./grokDriver.cjs");
 const grokAcp = require("./grokAcpDriver.cjs");
+const pi = require("./piDriver.cjs");
 const { codebuddySessionManager } = require("./codebuddySessionManager.cjs");
 const {
   OPENCODE_RUNTIME_V2,
@@ -363,11 +364,11 @@ const DRIVER_REGISTRY = {
   grok: {
     async runTurn(ctx) {
       // Default: ACP (`grok agent stdio`) with session-level mcpServers.
-      // Explicit fallback: NETCATTY_GROK_RUNTIME=streaming-json or ctx.grokRuntime.
+      // Explicit fallback: INTELLIGENT_TERMINAL_GROK_RUNTIME=streaming-json or ctx.grokRuntime.
       const runtime = String(
         ctx.grokRuntime
-        || ctx.env?.NETCATTY_GROK_RUNTIME
-        || process.env.NETCATTY_GROK_RUNTIME
+        || ctx.env?.INTELLIGENT_TERMINAL_GROK_RUNTIME
+        || process.env.INTELLIGENT_TERMINAL_GROK_RUNTIME
         || "acp",
       ).toLowerCase();
       if (runtime === "streaming-json" || runtime === "cli" || runtime === "headless") {
@@ -396,7 +397,6 @@ const DRIVER_REGISTRY = {
         model: ctx.model,
         env: ctx.env,
         permissionMode: ctx.permissionMode,
-        toolIntegrationMode: ctx.toolIntegrationMode,
         resumeSessionId: ctx.resumeSessionId,
         historySeed: ctx.historySeed,
         injectedMcpServers: ctx.injectedMcpServers,
@@ -430,6 +430,33 @@ const DRIVER_REGISTRY = {
         currentModelId: grok.resolveGrokCatalogCurrentModelId(models, currentModelId),
         models,
       };
+    },
+  },
+  pi: {
+    async runTurn(ctx) {
+      return pi.runPiTurn({
+        prompt: ctx.prompt,
+        binPath: ctx.binPath,
+        cwd: ctx.cwd,
+        model: ctx.model,
+        env: ctx.env,
+        permissionMode: ctx.permissionMode,
+        resumeSessionId: ctx.resumeSessionId,
+        injectedMcpServers: ctx.injectedMcpServers,
+        chatSessionId: ctx.chatSessionId,
+        getTempDir: ctx.getTempDir,
+        getDocumentsDir: ctx.getDocumentsDir,
+        emitter: ctx.emitter,
+        signal: ctx.signal || ctx.abortController?.signal,
+      });
+    },
+    async listModels(ctx) {
+      return pi.listPiModels({
+        binPath: ctx.binPath,
+        env: ctx.env,
+        abortController: ctx.abortController,
+        signal: ctx.signal || ctx.abortController?.signal,
+      });
     },
   },
 };

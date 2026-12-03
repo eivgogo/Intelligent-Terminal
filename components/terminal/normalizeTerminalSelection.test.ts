@@ -207,12 +207,12 @@ test("joinSoftWrappedRows preserves Windows paths and URL query delimiters", () 
     "C:\\Users\\alice\\file.txt",
   );
   assert.equal(
-    joinSoftWrappedRows("https://example.com/path   ", "?q=netcatty"),
-    "https://example.com/path?q=netcatty",
+    joinSoftWrappedRows("https://example.com/path   ", "?q=intelligent-terminal"),
+    "https://example.com/path?q=intelligent-terminal",
   );
   assert.equal(
-    joinSoftWrappedRows("https://example.com/search?   ", "q=netcatty"),
-    "https://example.com/search?q=netcatty",
+    joinSoftWrappedRows("https://example.com/search?   ", "q=intelligent-terminal"),
+    "https://example.com/search?q=intelligent-terminal",
   );
 });
 

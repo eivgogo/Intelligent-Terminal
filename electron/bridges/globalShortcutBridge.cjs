@@ -221,7 +221,7 @@ async function sendToMainWindow(channel, payload, { focus = true, createIfMissin
 
 async function connectToHostFromSystemMenu(hostId) {
   if (!hostId) return;
-  await sendToMainWindow("netcatty:trayPanel:connectToHost", hostId);
+  await sendToMainWindow("intelligent-terminal:trayPanel:connectToHost", hostId);
 }
 
 /**
@@ -552,29 +552,29 @@ function getHotkeyStatus() {
  */
 function registerHandlers(ipcMain) {
   // Register global toggle hotkey
-  ipcMain.handle("netcatty:globalHotkey:register", async (_event, { hotkey }) => {
+  ipcMain.handle("intelligent-terminal:globalHotkey:register", async (_event, { hotkey }) => {
     return registerGlobalHotkey(hotkey);
   });
 
   // Unregister global toggle hotkey
-  ipcMain.handle("netcatty:globalHotkey:unregister", async () => {
+  ipcMain.handle("intelligent-terminal:globalHotkey:unregister", async () => {
     unregisterGlobalHotkey();
     return { success: true };
   });
 
   // Get current hotkey status
-  ipcMain.handle("netcatty:globalHotkey:status", async () => {
+  ipcMain.handle("intelligent-terminal:globalHotkey:status", async () => {
     return getHotkeyStatus();
   });
 
   // Update Dock menu data (used by the macOS Dock "New Connection" menu)
-  ipcMain.handle("netcatty:tray:updateMenuData", async (_event, data) => {
+  ipcMain.handle("intelligent-terminal:tray:updateMenuData", async (_event, data) => {
     setTrayMenuData(data);
     return { success: true };
   });
 
   // Open / focus the main window (used by external MCP/CLI host-open)
-  ipcMain.handle("netcatty:trayPanel:openMainWindow", async () => {
+  ipcMain.handle("intelligent-terminal:trayPanel:openMainWindow", async () => {
     await openMainWindowReady();
     return { success: true };
   });

@@ -12,7 +12,7 @@ const EXPLORER_CONTEXT_MENU_PROBE_FILE = "explorer-context-menu-probe.json";
 // v2: prefer PORTABLE_EXECUTABLE_FILE over process.execPath for registry cmds.
 // v3: include development app entry path after electron.exe.
 const EXPLORER_CONTEXT_MENU_SCHEMA_VERSION = 3;
-const SHELL_VERB = "Netcatty";
+const SHELL_VERB = "Intelligent Terminal";
 const DIRECTORY_SHELL_KEY = `Software\\Classes\\Directory\\shell\\${SHELL_VERB}`;
 const DIRECTORY_BACKGROUND_SHELL_KEY = `Software\\Classes\\Directory\\Background\\shell\\${SHELL_VERB}`;
 const MENU_LABEL = "Open in Intelligent Terminal";
@@ -446,7 +446,7 @@ function clearUserSuppression(options = {}) {
 }
 
 function clearUserShellKeys(options = {}) {
-  // Drop both HKCU Netcatty verbs (real install or suppression). Used when a
+  // Drop both HKCU Intelligent Terminal verbs (real install or suppression). Used when a
   // machine-wide (HKLM) registration exists so stale portable/ZIP HKCU commands
   // cannot take precedence over the all-users path.
   let ok = true;

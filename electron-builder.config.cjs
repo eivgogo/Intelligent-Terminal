@@ -127,7 +127,7 @@ module.exports = {
         // runtime.
         '!node_modules/typescript/**/*',
         // ── Exclude per-platform native agent binaries (~100s of MB each). ──
-        // Netcatty is "bring your own CLI": each SDK is pointed at the user's
+        // Intelligent Terminal is "bring your own CLI": each SDK is pointed at the user's
         // system-installed CLI via an absolute path override (claude
         // pathToClaudeCodeExecutable / codex codexPathOverride / copilot cliPath).
         // Only the SDKs' JS is bundled; the heavy per-arch binaries are dropped.
@@ -137,7 +137,7 @@ module.exports = {
         // The codex/copilot exclusions target only the per-arch binary packages
         // (codex-<arch> / copilot-<arch>) — NOT @openai/codex-sdk / copilot-sdk,
         // whose JS we DO bundle. @github/copilot is the full ~288MB CLI (with
-        // per-platform prebuilds); netcatty uses the user's copilot via cliPath,
+        // per-platform prebuilds); intelligent-terminal uses the user's copilot via cliPath,
         // so it is excluded entirely.
         '!**/@anthropic-ai/claude-agent-sdk-*/**/*',
         '!node_modules/@anthropic-ai/claude-code-*/**/*',
@@ -147,11 +147,11 @@ module.exports = {
         '!node_modules/opencode-{darwin,linux,linuxmusl,windows}-*/**/*',
         '!node_modules/opencode-ai/**/*',
         // CodeBuddy follows the same first-party integration model as the
-        // other coding agents: Netcatty discovers and passes the user's
+        // other coding agents: Intelligent Terminal discovers and passes the user's
         // installed CLI path to the SDK. Keep the small SDK wrapper, but do not
         // bundle the full CodeBuddy CLI payload (rg vendors + web UI).
         '!node_modules/@tencent-ai/agent-sdk/cli/**/*',
-        // Netcatty loads Cursor SDK through ESM dynamic import, so the duplicate
+        // Intelligent Terminal loads Cursor SDK through ESM dynamic import, so the duplicate
         // CommonJS build and type metadata are not needed at runtime.
         '!node_modules/@cursor/sdk/dist/cjs/**/*',
         '!node_modules/@cursor/sdk/dist/**/*.d.ts',
@@ -173,9 +173,9 @@ module.exports = {
         'lib/**/*.json',
         'node_modules/zod/**/*',
         'node_modules/zod-to-json-schema/**/*',
-        'node_modules/@netcatty/plugin-cli/**/*',
-        'node_modules/@netcatty/plugin-contract/**/*',
-        'node_modules/@netcatty/plugin-sdk/**/*',
+        'node_modules/@intelligent-terminal/plugin-cli/**/*',
+        'node_modules/@intelligent-terminal/plugin-contract/**/*',
+        'node_modules/@intelligent-terminal/plugin-sdk/**/*',
         'electron/plugins/runtime/**/*',
         'node_modules/ajv/**/*',
         'node_modules/ajv-formats/**/*',
@@ -243,7 +243,7 @@ module.exports = {
         // and electron-builder unions config arch with the CLI set. Hard-coding
         // ['x64', 'arm64'] made the official x64 CI job also emit win-arm64 and
         // a universal win.exe whose 32-bit NSIS stub can mis-detect on ARM
-        // Windows, install to Program Files (x86), and leave Netcatty.exe
+        // Windows, install to Program Files (x86), and leave Intelligent Terminal.exe
         // missing (#2570). Keep official releases on pack:win-x64 until win32
         // arm64 bundled mosh/et + native rebuilds are ready.
         target: ['nsis', 'portable', 'zip'],
@@ -251,8 +251,8 @@ module.exports = {
             ...moshExtraResources('win32'),
             ...etExtraResources('win32'),
             {
-                from: 'electron/bridges/windowsHelloHelper/build/${arch}/NetcattyWindowsHello.exe',
-                to: 'windowsHello/NetcattyWindowsHello.exe',
+                from: 'electron/bridges/windowsHelloHelper/build/${arch}/IntelligentTerminalWindowsHello.exe',
+                to: 'windowsHello/IntelligentTerminalWindowsHello.exe',
                 filter: ['**/*']
             }
         ]
@@ -308,7 +308,7 @@ module.exports = {
     pacman: {
         // FPM-generated .pacman packages bypass Arch's alpm hooks that
         // normally refresh the hicolor icon cache. Without this, KDE cannot
-        // resolve Icon=netcatty and shows a generic placeholder (#1358).
+        // resolve Icon=intelligent-terminal and shows a generic placeholder (#1358).
         afterInstall: 'scripts/linux/after-install.tpl',
         afterRemove: 'scripts/linux/after-remove.tpl',
     },
@@ -316,7 +316,7 @@ module.exports = {
         {
             provider: 'github',
             owner: 'binaricat',
-            repo: 'Netcatty',
+            repo: 'Intelligent Terminal',
             releaseType: 'release'
         }
     ]

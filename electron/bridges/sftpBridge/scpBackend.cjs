@@ -667,8 +667,8 @@ function createScpBackend(deps = {}) {
         settled = true;
         settleDownload = null;
         // Explicit untrack before removeAllListeners (which would drop once handlers).
-        try { stream.__netcattyUntrack?.(); } catch { /* ignore */ }
-        try { stream.__netcattyCleanupAbort?.(); } catch { /* ignore */ }
+        try { stream.__intelligentTerminalUntrack?.(); } catch { /* ignore */ }
+        try { stream.__intelligentTerminalCleanupAbort?.(); } catch { /* ignore */ }
         stream.removeAllListeners();
         if (err) reject(err);
         else resolve();
@@ -816,12 +816,12 @@ function createScpBackend(deps = {}) {
         abort();
         return;
       }
-      if (stream.__netcattyEarlyError) {
-        finish(stream.__netcattyEarlyError);
+      if (stream.__intelligentTerminalEarlyError) {
+        finish(stream.__intelligentTerminalEarlyError);
         return;
       }
       if (
-        stream.__netcattyClosed === true
+        stream.__intelligentTerminalClosed === true
         || stream.closed === true
         || stream.destroyed === true
         || stream.readableEnded === true
@@ -919,14 +919,14 @@ function createScpBackend(deps = {}) {
         reject(new Error("Transfer cancelled"));
         return;
       }
-      if (stream.__netcattyEarlyError) {
-        const earlyError = stream.__netcattyEarlyError;
+      if (stream.__intelligentTerminalEarlyError) {
+        const earlyError = stream.__intelligentTerminalEarlyError;
         cleanup();
         reject(earlyError);
         return;
       }
       if (
-        stream.__netcattyClosed === true
+        stream.__intelligentTerminalClosed === true
         || stream.closed === true
         || stream.destroyed === true
         || stream.readableEnded === true
@@ -1030,8 +1030,8 @@ function createSshExecAdapters(sshClient) {
         if (abortCleaned || !signal) return;
         abortCleaned = true;
         try { signal.removeEventListener("abort", onAbort); } catch { /* ignore */ }
-        if (streamRef?.__netcattyCleanupAbort === cleanupAbort) {
-          delete streamRef.__netcattyCleanupAbort;
+        if (streamRef?.__intelligentTerminalCleanupAbort === cleanupAbort) {
+          delete streamRef.__intelligentTerminalCleanupAbort;
         }
         if (openingTimer) clearTimeout(openingTimer);
         openingTimer = null;
@@ -1081,16 +1081,16 @@ function createSshExecAdapters(sshClient) {
           // Keep terminal stream state sticky across the async handoff. A close
           // or error can otherwise occur after this promise resolves but before
           // the SCP parser installs its own listeners.
-          stream.__netcattyClosed = false;
-          stream.__netcattyEarlyError = null;
+          stream.__intelligentTerminalClosed = false;
+          stream.__intelligentTerminalEarlyError = null;
           stream.on("close", () => {
-            stream.__netcattyClosed = true;
+            stream.__intelligentTerminalClosed = true;
           });
           stream.on("error", (streamErr) => {
-            stream.__netcattyEarlyError = stream.__netcattyEarlyError || streamErr;
+            stream.__intelligentTerminalEarlyError = stream.__intelligentTerminalEarlyError || streamErr;
           });
           if (signal) {
-            stream.__netcattyCleanupAbort = cleanupAbort;
+            stream.__intelligentTerminalCleanupAbort = cleanupAbort;
             stream.on("close", cleanupAbort);
             // AbortSignal does not replay an abort that happened just before the
             // listener was installed. Recheck during the exec handoff.
@@ -1121,24 +1121,24 @@ function createSshExecAdapters(sshClient) {
  */
 function getScpBackendForClient(client) {
   if (!client) throw new Error("SFTP session not found");
-  if (client.__netcattyScpBackend) return client.__netcattyScpBackend;
+  if (client.__intelligentTerminalScpBackend) return client.__intelligentTerminalScpBackend;
   const sshClient = client.client;
   if (!sshClient || typeof sshClient.exec !== "function") {
     throw new Error("SCP mode requires an SSH session with exec support");
   }
   // Track live exec streams so closeSftp can abort in-flight ops without
   // tearing down a shared terminal SSH socket.
-  if (!client.__netcattyScpActiveStreams) {
-    client.__netcattyScpActiveStreams = new Set();
+  if (!client.__intelligentTerminalScpActiveStreams) {
+    client.__intelligentTerminalScpActiveStreams = new Set();
   }
   const base = createSshExecAdapters(sshClient);
   const track = (stream) => {
     if (!stream) return stream;
-    client.__netcattyScpActiveStreams.add(stream);
+    client.__intelligentTerminalScpActiveStreams.add(stream);
     const untrack = () => {
-      try { client.__netcattyScpActiveStreams.delete(stream); } catch { /* ignore */ }
+      try { client.__intelligentTerminalScpActiveStreams.delete(stream); } catch { /* ignore */ }
     };
-    stream.__netcattyUntrack = untrack;
+    stream.__intelligentTerminalUntrack = untrack;
     stream.once?.("close", untrack);
     stream.once?.("end", untrack);
     stream.once?.("error", untrack);
@@ -1161,9 +1161,9 @@ function getScpBackendForClient(client) {
       return track(stream);
     },
   };
-  client.__netcattyScpTrackedExec = trackedExec;
+  client.__intelligentTerminalScpTrackedExec = trackedExec;
   const backend = createScpBackend(adapters);
-  client.__netcattyScpBackend = backend;
+  client.__intelligentTerminalScpBackend = backend;
   return backend;
 }
 
@@ -1172,7 +1172,7 @@ function getScpBackendForClient(client) {
  * Used when closeSftp is called for session-backed handles (agent Stop/timeout).
  */
 function abortScpClientStreams(client) {
-  const streams = client?.__netcattyScpActiveStreams;
+  const streams = client?.__intelligentTerminalScpActiveStreams;
   if (!streams || typeof streams.forEach !== "function") return;
   for (const stream of [...streams]) {
     try { stream.close?.(); } catch { /* ignore */ }

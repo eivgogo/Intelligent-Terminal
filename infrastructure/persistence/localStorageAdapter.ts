@@ -7,7 +7,35 @@ const safeParse = <T>(value: string | null): T | null => {
   }
 };
 
-export const LOCAL_STORAGE_ADAPTER_CHANGED_EVENT = 'netcatty:local-storage-adapter-changed';
+export const LOCAL_STORAGE_ADAPTER_CHANGED_EVENT = 'intelligent-terminal:local-storage-adapter-changed';
+
+// Keys were persisted under a `netcatty_` prefix before the rename. Copy any
+// value that has no `intelligent_terminal_` counterpart so existing vaults,
+// snippets and settings survive the upgrade; the legacy keys are left in place
+// so a rollback still works.
+const LEGACY_STORAGE_KEY_PREFIX = 'netcatty_';
+const STORAGE_KEY_PREFIX = 'intelligent_terminal_';
+
+function migrateLegacyStorageKeys(): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const legacyKeys: string[] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key && key.startsWith(LEGACY_STORAGE_KEY_PREFIX)) legacyKeys.push(key);
+    }
+    for (const legacyKey of legacyKeys) {
+      const nextKey = `${STORAGE_KEY_PREFIX}${legacyKey.slice(LEGACY_STORAGE_KEY_PREFIX.length)}`;
+      if (localStorage.getItem(nextKey) !== null) continue;
+      const value = localStorage.getItem(legacyKey);
+      if (value !== null) localStorage.setItem(nextKey, value);
+    }
+  } catch {
+    // Storage disabled (private mode) or quota exceeded: nothing to migrate.
+  }
+}
+
+migrateLegacyStorageKeys();
 
 const pendingChangedKeys = new Set<string>();
 let emitChangedKeysTimer: ReturnType<typeof setTimeout> | null = null;

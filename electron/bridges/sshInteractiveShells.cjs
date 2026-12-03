@@ -3,7 +3,7 @@
 const { executeBoundedSshCommand } = require("./boundedSshExec.cjs");
 const { isSshChannelOpenRateLimitedError } = require("./boundedSshChannelOpen.cjs");
 
-const SCAN_COMPLETE_MARKER = "__NETCATTY_SHELL_SCAN_COMPLETE__";
+const SCAN_COMPLETE_MARKER = "__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__";
 
 function buildInteractiveShellPidCommand(quoteShellArg) {
   const script = `SELF=$$

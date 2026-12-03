@@ -8,7 +8,7 @@ function messageData(value) {
 const bootstrap = await new Promise((resolve) => {
   process.parentPort.once("message", (event) => resolve(messageData(event)));
 });
-if (bootstrap?.type !== "netcatty-plugin:bootstrap") {
+if (bootstrap?.type !== "intelligent-terminal-plugin:bootstrap") {
   throw new Error("Missing plugin utility runtime bootstrap");
 }
 register(new URL("./pluginModuleLoader.mjs", import.meta.url), {
@@ -21,4 +21,4 @@ await startPluginRuntime({
   config: bootstrap.config,
   loadPlugin: (entryUrl) => import(entryUrl),
 });
-process.parentPort.postMessage({ type: "netcatty-plugin:ready" });
+process.parentPort.postMessage({ type: "intelligent-terminal-plugin:ready" });

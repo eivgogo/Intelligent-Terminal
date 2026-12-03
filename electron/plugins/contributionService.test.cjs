@@ -19,7 +19,7 @@ function manifest(id = "com.example.contributions", activationEvents = []) {
     displayName: { en: "Contributions", "zh-CN": "贡献" },
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "index.js" },
     activationEvents,
     contributes: {
@@ -55,7 +55,7 @@ function installPlugin(database, pluginManifest) {
 }
 
 function setup(context, pluginManifest, options = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-contributions-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-contributions-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const database = new PluginDatabase(path.join(root, "plugins.sqlite"));
   context.after(() => database.close());
@@ -402,15 +402,15 @@ test("menu shortcut display uses the current platform and honors explicit suppre
 
 test("surface-specific view conditions are evaluated from the requesting host context", (context) => {
   const pluginManifest = manifest();
-  pluginManifest.contributes.views[0].when = "netcatty.surface == 'settings'";
+  pluginManifest.contributes.views[0].when = "intelligent-terminal.surface == 'settings'";
   const { service } = setup(context, pluginManifest);
 
   assert.equal(service.snapshot().plugins[0].views[0].visible, false);
   assert.equal(service.snapshot({
-    context: { "netcatty.surface": "commandPalette" },
+    context: { "intelligent-terminal.surface": "commandPalette" },
   }).plugins[0].views[0].visible, false);
   assert.equal(service.snapshot({
-    context: { "netcatty.surface": "settings" },
+    context: { "intelligent-terminal.surface": "settings" },
   }).plugins[0].views[0].visible, true);
 });
 
@@ -419,24 +419,24 @@ test("menu placements use their own source-specific host contexts", (context) =>
   pluginManifest.contributes.commands = [{
     id: `${pluginManifest.id}.toolbar`,
     title: "Toolbar command",
-    enablement: "netcatty.surface == 'terminal/toolbar' && terminal.sessionId == 'session-1'",
+    enablement: "intelligent-terminal.surface == 'terminal/toolbar' && terminal.sessionId == 'session-1'",
   }, {
     id: `${pluginManifest.id}.status`,
     title: "Status command",
-    enablement: "netcatty.surface == 'statusBar' && terminal.sessionId == 'session-1'",
+    enablement: "intelligent-terminal.surface == 'statusBar' && terminal.sessionId == 'session-1'",
   }];
   pluginManifest.contributes.menus = [{
     command: `${pluginManifest.id}.toolbar`,
     location: "terminal/toolbar",
-    when: "netcatty.surface == 'terminal/toolbar'",
+    when: "intelligent-terminal.surface == 'terminal/toolbar'",
   }, {
     command: `${pluginManifest.id}.status`,
     location: "statusBar",
-    when: "netcatty.surface == 'statusBar'",
+    when: "intelligent-terminal.surface == 'statusBar'",
   }];
   const { service } = setup(context, pluginManifest);
-  const toolbarContext = { "netcatty.surface": "terminal/toolbar", "terminal.sessionId": "session-1" };
-  const statusBarContext = { "netcatty.surface": "statusBar", "terminal.sessionId": "session-1" };
+  const toolbarContext = { "intelligent-terminal.surface": "terminal/toolbar", "terminal.sessionId": "session-1" };
+  const statusBarContext = { "intelligent-terminal.surface": "statusBar", "terminal.sessionId": "session-1" };
 
   const snapshot = service.snapshot({
     context: toolbarContext,
@@ -637,7 +637,7 @@ test("structured settings use the host restricted schema and unsafe text pattern
     service.updateSetting(pluginManifest.id, `${pluginManifest.id}.servers`, [{ name: "ssh", port: 70_000 }]),
     /does not match/u,
   );
-  await service.updateSetting(pluginManifest.id, `${pluginManifest.id}.patterned`, "netcatty");
+  await service.updateSetting(pluginManifest.id, `${pluginManifest.id}.patterned`, "intelligent");
   await assert.rejects(
     service.updateSetting(pluginManifest.id, `${pluginManifest.id}.unsafe-pattern`, "aaaa"),
     /unsafe pattern/u,

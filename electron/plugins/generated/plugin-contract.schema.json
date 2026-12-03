@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://netcatty.com/schemas/plugins/0.1.0-internal/plugin-contract.schema.json",
-  "title": "Netcatty Plugin Contract",
-  "description": "Canonical public contract for Netcatty plugin manifests and host RPC messages.",
+  "title": "Intelligent Terminal Plugin Contract",
+  "description": "Canonical public contract for Intelligent Terminal plugin manifests and host RPC messages.",
   "$ref": "#/$defs/PluginManifest",
   "$defs": {
     "JsonPrimitive": {
@@ -184,7 +184,7 @@
       "additionalProperties": false
     },
     "CredentialRef": {
-      "description": "An opaque host-issued reference to a Netcatty-owned credential. The host validates ownership and provider-operation scope before issuing a plaintext lease.",
+      "description": "An opaque host-issued reference to a Intelligent Terminal-owned credential. The host validates ownership and provider-operation scope before issuing a plaintext lease.",
       "type": "object",
       "required": [
         "kind",
@@ -474,11 +474,11 @@
     "PluginEngines": {
       "type": "object",
       "required": [
-        "netcatty",
+        "intelligent-terminal",
         "api"
       ],
       "properties": {
-        "netcatty": {
+        "intelligent-terminal": {
           "$ref": "#/$defs/SemverRange"
         },
         "api": {
@@ -490,11 +490,11 @@
     "PluginEngineHeader": {
       "type": "object",
       "required": [
-        "netcatty",
+        "intelligent-terminal",
         "api"
       ],
       "properties": {
-        "netcatty": {
+        "intelligent-terminal": {
           "$ref": "#/$defs/SemverRange"
         },
         "api": {
@@ -1759,13 +1759,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256,
-          "description": "Source id of an identity or key draft in the same import. Netcatty maps it to the newly persisted host-owned credential id."
+          "description": "Source id of an identity or key draft in the same import. Intelligent Terminal maps it to the newly persisted host-owned credential id."
         }
       },
       "additionalProperties": false
     },
     "ImporterHostDraft": {
-      "description": "A host draft normalized by Netcatty before Vault persistence. Executable startup commands and plaintext built-in credentials are intentionally not part of this public importer shape.",
+      "description": "A host draft normalized by Intelligent Terminal before Vault persistence. Executable startup commands and plaintext built-in credentials are intentionally not part of this public importer shape.",
       "type": "object",
       "anyOf": [
         {
@@ -3617,7 +3617,7 @@
       ],
       "properties": {
         "type": {
-          "const": "netcatty:terminal-interceptor:ready"
+          "const": "intelligent-terminal:terminal-interceptor:ready"
         },
         "sessionId": {
           "type": "string",
@@ -3645,7 +3645,7 @@
       ],
       "properties": {
         "type": {
-          "const": "netcatty:terminal-interceptor:chunk"
+          "const": "intelligent-terminal:terminal-interceptor:chunk"
         },
         "sequence": {
           "$ref": "#/$defs/SafePositiveInteger"
@@ -3673,7 +3673,7 @@
       ],
       "properties": {
         "type": {
-          "const": "netcatty:terminal-interceptor:result"
+          "const": "intelligent-terminal:terminal-interceptor:result"
         },
         "sequence": {
           "$ref": "#/$defs/SafePositiveInteger"
@@ -3699,7 +3699,7 @@
       ],
       "properties": {
         "type": {
-          "const": "netcatty:terminal-interceptor:result"
+          "const": "intelligent-terminal:terminal-interceptor:result"
         },
         "sequence": {
           "$ref": "#/$defs/SafePositiveInteger"
@@ -3729,12 +3729,12 @@
     "RuntimeInitializeParams": {
       "type": "object",
       "required": [
-        "netcattyVersion",
+        "intelligentTerminalVersion",
         "apiVersion",
         "supportedFeatures"
       ],
       "properties": {
-        "netcattyVersion": {
+        "intelligentTerminalVersion": {
           "$ref": "#/$defs/SemanticVersion"
         },
         "apiVersion": {

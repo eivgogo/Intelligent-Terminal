@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { netcattyBridge } from "../../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../../infrastructure/services/intelligentTerminalBridge";
 import type { SftpFileEntry, SftpFilenameEncoding } from "../../../domain/models";
 import { buildMockLocalFiles } from "./mockLocalFiles";
 import { formatFileSize, formatDate } from "./utils";
@@ -11,7 +11,7 @@ export const useSftpDirectoryListing = () => {
 
   const listLocalFiles = useCallback(
     async (path: string): Promise<SftpFileEntry[]> => {
-      const rawFiles = await netcattyBridge.get()?.listLocalDir?.(path);
+      const rawFiles = await intelligentTerminalBridge.get()?.listLocalDir?.(path);
       if (!rawFiles) {
         return getMockLocalFiles(path);
       }
@@ -37,7 +37,7 @@ export const useSftpDirectoryListing = () => {
 
   const listRemoteFiles = useCallback(
     async (sftpId: string, path: string, encoding?: SftpFilenameEncoding): Promise<SftpFileEntry[]> => {
-      const rawFiles = await netcattyBridge.get()?.listSftp(sftpId, path, encoding);
+      const rawFiles = await intelligentTerminalBridge.get()?.listSftp(sftpId, path, encoding);
       if (!rawFiles) return [];
 
       return rawFiles.map((f) => {

@@ -196,7 +196,7 @@ test("filterKnownHostsContentExcludingVaultHosts matches hashed host entries", (
 });
 
 test("buildAuthoritativeKnownHostsContent makes vault authoritative over system pins", () => {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-kh-auth-"));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-kh-auth-"));
   try {
     const global1 = path.join(base, "ssh_known_hosts");
     const user1 = path.join(base, "user_known_hosts");
@@ -228,7 +228,7 @@ test("buildAuthoritativeKnownHostsContent merges ssh -G global known_hosts paths
   const {
     buildAuthoritativeKnownHostsContent: build,
   } = require("./externalSshHostKeyPolicy.cjs");
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-kh-sshg-"));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-kh-sshg-"));
   try {
     const customGlobal = path.join(base, "custom_global_known_hosts");
     fs.writeFileSync(customGlobal, "admin.custom ssh-ed25519 AAAADMINCUSTOM\n");
@@ -365,7 +365,7 @@ test("parseSshGKnownHostsPaths reads multi-path directives", () => {
 
 test("parseSshGKnownHostsPaths preserves paths that contain spaces", () => {
   const { parseSshGKnownHostsPaths } = require("./externalSshHostKeyPolicy.cjs");
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-kh-space-"));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-kh-space-"));
   try {
     const spaced = path.join(base, "dir with space", "global kh");
     fs.mkdirSync(path.dirname(spaced), { recursive: true });
@@ -387,7 +387,7 @@ test("buildAuthoritativeKnownHostsContent merges effective user known_hosts path
   const {
     buildAuthoritativeKnownHostsContent: build,
   } = require("./externalSshHostKeyPolicy.cjs");
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-kh-user-"));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-kh-user-"));
   try {
     const customUser = path.join(base, "custom_user_known_hosts");
     fs.writeFileSync(customUser, "admin.user ssh-ed25519 AAAUSERCUSTOM\n");

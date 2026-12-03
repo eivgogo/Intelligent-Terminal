@@ -27,8 +27,8 @@ test('buildCursorListModelsAgentEnv injects cli-login auth mode for list-models'
     }),
     {
       HOME: '/Users/me',
-      NETCATTY_CURSOR_AUTH_MODE: 'cli-login',
-      NETCATTY_CURSOR_CLI_BIN: '/Users/me/.local/bin/cursor-agent',
+      INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE: 'cli-login',
+      INTELLIGENT_TERMINAL_CURSOR_CLI_BIN: '/Users/me/.local/bin/cursor-agent',
     },
   );
 });
@@ -40,7 +40,7 @@ test('buildCursorListModelsAgentEnv defaults to api-key without injecting CLI bi
       env: {},
     }),
     {
-      NETCATTY_CURSOR_AUTH_MODE: 'api-key',
+      INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE: 'api-key',
     },
   );
   assert.deepEqual(
@@ -49,7 +49,7 @@ test('buildCursorListModelsAgentEnv defaults to api-key without injecting CLI bi
       cursorAuthMode: 'api-key',
     }),
     {
-      NETCATTY_CURSOR_AUTH_MODE: 'api-key',
+      INTELLIGENT_TERMINAL_CURSOR_AUTH_MODE: 'api-key',
     },
   );
 });
@@ -138,6 +138,7 @@ test('shouldLoadSdkRuntimeModels includes SDK agents with model catalogs', () =>
   assert.equal(shouldLoadSdkRuntimeModels(agent('codebuddy')), true);
   assert.equal(shouldLoadSdkRuntimeModels(agent('opencode')), true);
   assert.equal(shouldLoadSdkRuntimeModels(agent('grok')), true);
+  assert.equal(shouldLoadSdkRuntimeModels(agent('pi')), true);
   assert.equal(shouldLoadSdkRuntimeModels(agent('codex')), false);
   assert.equal(shouldLoadSdkRuntimeModels({ ...agent('codex'), codexRuntime: 'app-server' }), true);
   assert.equal(shouldLoadSdkRuntimeModels(undefined), false);

@@ -5,8 +5,8 @@ import {
   PLUGIN_STREAM_MIN_WINDOW_BYTES,
   createMessagePortStreamEnvelope,
   materializeStreamChunk,
-} from "@netcatty/plugin-contract";
-import { PluginError } from "@netcatty/plugin-sdk";
+} from "@intelligent-terminal/plugin-contract";
+import { PluginError } from "@intelligent-terminal/plugin-sdk";
 
 function assertStreamId(streamId) {
   if (typeof streamId !== "string"

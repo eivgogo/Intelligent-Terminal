@@ -29,7 +29,7 @@ function transportContext() {
 }
 
 test("host RPC registry configuration is complete before runtime initialization", (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = createPluginHostService(createOptions(root, (registry) => {
     registry.registerRequest("custom.test", () => null);
@@ -46,7 +46,7 @@ test("host RPC registry configuration is complete before runtime initialization"
 });
 
 test("async host RPC registry configuration fails before a service can start", (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   assert.throws(
     () => createPluginHostService(createOptions(root, async () => {})),
@@ -55,7 +55,7 @@ test("async host RPC registry configuration fails before a service can start", (
 });
 
 test("host service forwards the transport quota guard to the runtime supervisor", (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   let guarded;
   const runtimeMessageGuard = (identity, message) => { guarded = { identity, message }; };
@@ -71,7 +71,7 @@ test("host service forwards the transport quota guard to the runtime supervisor"
 });
 
 test("host service seeds the latest contribution environment before runtime activation", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = createPluginHostService(createOptions(root));
   context.after(() => service.manager.shutdown());
@@ -83,7 +83,7 @@ test("host service seeds the latest contribution environment before runtime acti
 });
 
 test("runtime cleanup revokes leases before awaiting companion teardown", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = createPluginHostService(createOptions(root));
   context.after(() => service.manager.shutdown());
@@ -114,7 +114,7 @@ test("runtime cleanup revokes leases before awaiting companion teardown", async 
 });
 
 test("runtime trust placement precedes required and advanced permission prompts", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const events = [];
   const service = createPluginHostService({
@@ -135,7 +135,7 @@ test("runtime trust placement precedes required and advanced permission prompts"
     name: "advanced",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { node: "index.js" },
     permissions: { required: ["runtime.advanced", "storage"] },
   };
@@ -153,7 +153,7 @@ test("runtime trust placement precedes required and advanced permission prompts"
 });
 
 test("first-party placement selects the utility runtime for companion manifests", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const requested = [];
   const service = createPluginHostService({
@@ -170,7 +170,7 @@ test("first-party placement selects the utility runtime for companion manifests"
     name: "companion-placement",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "browser.js", node: "node.js" },
     permissions: {
       required: [
@@ -201,7 +201,7 @@ test("first-party placement selects the utility runtime for companion manifests"
 });
 
 test("first-party placement selects utility for dual-entrypoint terminal interceptors", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const requested = [];
   const service = createPluginHostService({
@@ -218,7 +218,7 @@ test("first-party placement selects utility for dual-entrypoint terminal interce
     name: "interceptor-placement",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "browser.js", node: "node.js" },
     permissions: {
       required: ["runtime.advanced", "provider.terminal", "terminal.intercept.input"],
@@ -249,7 +249,7 @@ test("first-party placement selects utility for dual-entrypoint terminal interce
 });
 
 test("secure host methods fail closed without an approver while public logging remains available", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = createPluginHostService(createOptions(root));
   context.after(() => service.manager.shutdown());
@@ -274,7 +274,7 @@ test("secure host methods fail closed without an approver while public logging r
 });
 
 test("approved host capabilities reuse application grants through the registry", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   let prompts = 0;
   const service = createPluginHostService({
@@ -291,7 +291,7 @@ test("approved host capabilities reuse application grants through the registry",
     name: "service",
     version: "1.0.0",
     publisher: "example",
-    engines: { netcatty: ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
+    engines: { "intelligent-terminal": ">=0.0.0", api: ">=0.1.0-internal <0.2.0" },
     main: { browser: "index.js" },
     permissions: { required: ["storage"] },
   };
@@ -318,7 +318,7 @@ test("approved host capabilities reuse application grants through the registry",
 });
 
 test("host service wires a handle-bound directory adapter without changing the RPC seam", async (context) => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-")));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const directoryPath = path.join(root, "enumerate");
   await fsp.mkdir(directoryPath);
@@ -368,7 +368,7 @@ test("host service wires a handle-bound directory adapter without changing the R
 });
 
 test("custom host methods without an explicit authorization classification are denied", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-plugin-host-service-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-plugin-host-service-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const service = createPluginHostService(createOptions(root, (registry) => {
     registry.registerRequest("custom.unclassified", () => ({ value: true }));

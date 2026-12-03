@@ -21,8 +21,8 @@ const toolCallSource = readFileSync(
 
 // Codex (SDK) emits command_execution.command as a STRING that wraps the real
 // command in `<shell> -lc '<full>'`. Under Skills + CLI the real command is a
-// netcatty-tool-cli call. The title must unwrap the shell layer first, else the
-// outer quote leaks (the "netcatty: \"" / "netcatty: …md\"" garbage titles).
+// intelligent-terminal-tool-cli call. The title must unwrap the shell layer first, else the
+// outer quote leaks (the "intelligent-terminal: \"" / "intelligent-terminal: …md\"" garbage titles).
 
 test('unwraps a /bin/zsh -lc string wrapper (codex SDK shape)', () => {
   assert.equal(
@@ -31,10 +31,10 @@ test('unwraps a /bin/zsh -lc string wrapper (codex SDK shape)', () => {
   );
 });
 
-test('codex Skills+CLI exec: unwrap shell + netcatty-cli -> remote command', () => {
+test('codex Skills+CLI exec: unwrap shell + intelligent-terminal-cli -> remote command', () => {
   assert.equal(
     extractDisplayCommand({
-      command: `/bin/zsh -lc '"/abs/netcatty-tool-cli" exec --session X -- "uptime"'`,
+      command: `/bin/zsh -lc '"/abs/intelligent-terminal-tool-cli" exec --session X -- "uptime"'`,
     }),
     'uptime',
   );
@@ -43,45 +43,45 @@ test('codex Skills+CLI exec: unwrap shell + netcatty-cli -> remote command', () 
 test('codex Skills+CLI session subcommand -> friendly title', () => {
   assert.equal(
     extractDisplayCommand({
-      command: `/bin/zsh -lc '"/abs/netcatty-tool-cli" session --session X'`,
+      command: `/bin/zsh -lc '"/abs/intelligent-terminal-tool-cli" session --session X'`,
     }),
-    'netcatty: inspect session',
+    'intelligent-terminal: inspect session',
   );
 });
 
-test('raw (unwrapped) netcatty-tool-cli exec still works', () => {
+test('raw (unwrapped) intelligent-terminal-tool-cli exec still works', () => {
   assert.equal(
-    extractDisplayCommand({ command: `"/abs/netcatty-tool-cli" exec --session X -- "uptime"` }),
+    extractDisplayCommand({ command: `"/abs/intelligent-terminal-tool-cli" exec --session X -- "uptime"` }),
     'uptime',
   );
 });
 
-test('netcatty-tool-cli.cjs wrapper still unwraps to remote command', () => {
+test('intelligent-terminal-tool-cli.cjs wrapper still unwraps to remote command', () => {
   assert.equal(
     extractDisplayCommand({
-      command: `/bin/zsh -lc '"/abs/netcatty-tool-cli.cjs" exec --session X -- "uptime"'`,
+      command: `/bin/zsh -lc '"/abs/intelligent-terminal-tool-cli.cjs" exec --session X -- "uptime"'`,
     }),
     'uptime',
   );
   assert.equal(
     extractDisplayCommand({
-      command: `"/Resources/netcatty-tool-cli.cjs" exec --session X -- "df -h"`,
+      command: `"/Resources/intelligent-terminal-tool-cli.cjs" exec --session X -- "df -h"`,
     }),
     'df -h',
   );
 });
 
-test('netcatty-tool-cli.cmd wrapper still unwraps to remote command', () => {
+test('intelligent-terminal-tool-cli.cmd wrapper still unwraps to remote command', () => {
   assert.equal(
     extractDisplayCommand({
-      command: `"C:\\\\App\\\\netcatty-tool-cli.cmd" exec --session X -- "whoami"`,
+      command: `"C:\\\\App\\\\intelligent-terminal-tool-cli.cmd" exec --session X -- "whoami"`,
     }),
     'whoami',
   );
 });
 
-test('netcatty-tool-cli env -> list sessions', () => {
-  assert.equal(extractDisplayCommand({ command: 'netcatty-tool-cli env' }), 'netcatty: list sessions');
+test('intelligent-terminal-tool-cli env -> list sessions', () => {
+  assert.equal(extractDisplayCommand({ command: 'intelligent-terminal-tool-cli env' }), 'intelligent-terminal: list sessions');
 });
 
 test('array shell-wrap shape still unwraps (regression)', () => {
@@ -125,10 +125,10 @@ test('extractApprovalExecutionContext surfaces session/cwd/shell without rewriti
   assert.equal(extractApprovalExecutionContext({ path: '/tmp' }), null);
 });
 
-test('extractApprovalExecutionContext reads --session from netcatty-tool-cli wrappers', () => {
+test('extractApprovalExecutionContext reads --session from intelligent-terminal-tool-cli wrappers', () => {
   assert.deepEqual(
     extractApprovalExecutionContext({
-      command: `/bin/zsh -lc '"/abs/netcatty-tool-cli" exec --session term-9 --chat-session chat-1 -- "uptime"'`,
+      command: `/bin/zsh -lc '"/abs/intelligent-terminal-tool-cli" exec --session term-9 --chat-session chat-1 -- "uptime"'`,
     }),
     { sessionId: 'term-9', cwd: undefined, shell: 'zsh', reason: undefined },
   );
@@ -153,7 +153,7 @@ test('extractApprovalExecutionContext surfaces Codex reason for approval review'
 
 test('approvalCommandWasUnwrapped detects Skills+CLI display unwrap', () => {
   const args = {
-    command: `/bin/zsh -lc '"/abs/netcatty-tool-cli" exec --session X -- "uptime"'`,
+    command: `/bin/zsh -lc '"/abs/intelligent-terminal-tool-cli" exec --session X -- "uptime"'`,
   };
   const display = extractDisplayCommand(args);
   assert.equal(display, 'uptime');

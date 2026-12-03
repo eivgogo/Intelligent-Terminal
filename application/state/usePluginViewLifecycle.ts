@@ -27,7 +27,7 @@ import {
 } from './pluginViewScopes';
 import { usePluginContributions } from './usePluginContributions';
 
-export const OPEN_PLUGIN_VIEW_EVENT = 'netcatty:open-plugin-view';
+export const OPEN_PLUGIN_VIEW_EVENT = 'intelligent-terminal:open-plugin-view';
 
 export interface OpenPluginViewDetail {
   viewId: string;
@@ -35,8 +35,8 @@ export interface OpenPluginViewDetail {
 }
 
 export type ResolvedPluginView = {
-  plugin: NetcattyPluginContributionSnapshot['plugins'][number];
-  view: NetcattyPluginContributionSnapshot['plugins'][number]['views'][number];
+  plugin: IntelligentTerminalPluginContributionSnapshot['plugins'][number];
+  view: IntelligentTerminalPluginContributionSnapshot['plugins'][number]['views'][number];
 };
 
 export function requestOpenPluginView(detail: OpenPluginViewDetail) {
@@ -60,7 +60,7 @@ export function usePluginViewLifecycle({
   const activePluginTab = pluginViewTabs.find((tab) => tab.id === activeTabId) ?? null;
   const effectiveRequested = resolvePluginViewRequest(requested, activePluginTab);
   const viewQueryContext = useMemo(
-    () => effectiveRequested?.context ?? { 'netcatty.surface': 'view' },
+    () => effectiveRequested?.context ?? { 'intelligent-terminal.surface': 'view' },
     [effectiveRequested?.context],
   );
   const viewQueryContextKey = useMemo(() => JSON.stringify(viewQueryContext), [viewQueryContext]);

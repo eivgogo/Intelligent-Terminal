@@ -156,8 +156,8 @@ function createFileOpsApi(ctx) {
             // Access list via a private-ish path: run list with utf-8 first internally
             // by exec through backend's run path — use list then re-detect from raw is heavy;
             // call shell builders via client-tracked adapter stored on backend deps.
-            const adapters = client.__netcattyScpTrackedExec
-              ? { exec: client.__netcattyScpTrackedExec }
+            const adapters = client.__intelligentTerminalScpTrackedExec
+              ? { exec: client.__intelligentTerminalScpTrackedExec }
               : require("./scpBackend.cjs").createSshExecAdapters(client.client);
             const raw = await adapters.exec(buildListCommand(basePath, "utf-8"), {
               signal: payload?.abortSignal || null,
@@ -205,7 +205,7 @@ function createFileOpsApi(ctx) {
                 if (rec.type === "symlink") {
                   try {
                     const full = `${String(basePath).replace(/\/+$/, "")}/${rec.name}`.replace(/\/+/g, "/") || rec.name;
-                    const trackedExec = client.__netcattyScpTrackedExec
+                    const trackedExec = client.__intelligentTerminalScpTrackedExec
                       || require("./scpBackend.cjs").createSshExecAdapters(client.client).exec;
                     const { shellQuotePath } = require("./scpShell.cjs");
                     const probe = await trackedExec(
@@ -645,10 +645,10 @@ function createFileOpsApi(ctx) {
           // Only tear down SSH sockets we own (fresh dials not registered in the
           // transport registry). Session-backed and transport-managed clients
           // return a lease instead of ending the shared/parkable connection.
-          const ownsSocket = !client.__netcattySessionBacked
-            && !client.__netcattySourceSessionId
-            && !client.__netcattyTransportManaged
-            && !client.__netcattyRefHolder;
+          const ownsSocket = !client.__intelligentTerminalSessionBacked
+            && !client.__intelligentTerminalSourceSessionId
+            && !client.__intelligentTerminalTransportManaged
+            && !client.__intelligentTerminalRefHolder;
           if (ownsSocket) {
             try { client.client?.end?.(); } catch { /* ignore */ }
             try { client.client?.destroy?.(); } catch { /* ignore */ }
@@ -667,7 +667,7 @@ function createFileOpsApi(ctx) {
           }
         } catch { /* optional */ }
         // Transport-managed / session-backed: close channel + return lease only.
-        if (client.__netcattyRefHolder || client.__netcattyTransportManaged || client.__netcattySessionBacked) {
+        if (client.__intelligentTerminalRefHolder || client.__intelligentTerminalTransportManaged || client.__intelligentTerminalSessionBacked) {
           try {
             if (client.sftp && typeof client.sftp.end === "function") client.sftp.end();
             else if (client.sftp && typeof client.sftp.close === "function") client.sftp.close();
@@ -675,11 +675,11 @@ function createFileOpsApi(ctx) {
           client.sftp = null;
           try {
             const { releaseConnectionRef } = require("../sshConnectionPool.cjs");
-            if (client.__netcattyRefHolder) releaseConnectionRef(client.__netcattyRefHolder);
+            if (client.__intelligentTerminalRefHolder) releaseConnectionRef(client.__intelligentTerminalRefHolder);
           } catch { /* ignore */ }
           // Session-backed end() also releases; dedicated managed clients must
           // not call ssh2-sftp-client end() (that would kill the parked transport).
-          if (typeof client.end === "function" && client.__netcattySessionBacked) {
+          if (typeof client.end === "function" && client.__intelligentTerminalSessionBacked) {
             try { await client.end(); } catch { /* ignore */ }
           }
         } else {
@@ -811,7 +811,7 @@ function createFileOpsApi(ctx) {
           // when SFTP still sees the path after a shell "success".
           if (typeof removeRemoteDirectory === "function") {
             await removeRemoteDirectory(client, payload.path, encoding, signal);
-          } else if (client.__netcattySessionBacked) {
+          } else if (client.__intelligentTerminalSessionBacked) {
             await client.rmdir(encodedPath, true, { signal });
           } else {
             const normalizedPath = await normalizeRemotePathString(client, payload.path);
@@ -820,7 +820,7 @@ function createFileOpsApi(ctx) {
             throwIfAborted(signal);
           }
         } else {
-          if (client.__netcattySessionBacked) {
+          if (client.__intelligentTerminalSessionBacked) {
             await client.delete(encodedPath, { signal });
           } else {
             throwIfAborted(signal);

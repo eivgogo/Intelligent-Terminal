@@ -14,7 +14,7 @@ import {
   LOCAL_STORAGE_ADAPTER_CHANGED_EVENT,
   localStorageAdapter,
 } from "../../infrastructure/persistence/localStorageAdapter";
-import { netcattyBridge } from "../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../infrastructure/services/intelligentTerminalBridge";
 import {
   clearReconnectTimer,
   getActiveConnection,
@@ -318,7 +318,7 @@ const initializeStore = async () => {
 };
 
 const subscribeToPortForwardRuntime = (): (() => void) => {
-  const bridge = netcattyBridge.get();
+  const bridge = intelligentTerminalBridge.get();
   if (!bridge?.subscribePortForwardRuntime || !bridge.onPortForwardRuntime) {
     return () => undefined;
   }

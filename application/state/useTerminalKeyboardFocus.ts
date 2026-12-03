@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import { netcattyBridge } from "../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../infrastructure/services/intelligentTerminalBridge";
 import { installTerminalKeyboardFocusTracking } from "./terminalKeyboardFocus";
 
 export function useTerminalKeyboardFocus(enabled = true): void {
   useEffect(() => {
     if (!enabled) return undefined;
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     if (!bridge?.setTerminalKeyboardFocus) return undefined;
 
     let lastPublished: boolean | undefined;

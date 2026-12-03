@@ -38,7 +38,7 @@ function getVersion() {
 }
 
 const version = getVersion();
-const repo = process.env.GITHUB_REPOSITORY || 'binaricat/netcatty';
+const repo = process.env.GITHUB_REPOSITORY || 'binaricat/Netcatty';
 // For tag releases, use the tag; for workflow_dispatch, create a tag from version
 const tag = (process.env.GITHUB_REF_NAME && /^v\d+\.\d+\.\d+/.test(process.env.GITHUB_REF_NAME))
   ? process.env.GITHUB_REF_NAME
@@ -110,7 +110,7 @@ const content = `
 
 ## Code signing policy
 
-Netcatty is applying to the SignPath Foundation open-source program. Once
+Intelligent Terminal is applying to the SignPath Foundation open-source program. Once
 approved, covered Windows release artifacts will use **Free code signing provided by SignPath.io, certificate by SignPath Foundation**.
 See the
 [Code signing policy](https://github.com/${repo}/blob/${tag}/CODE_SIGNING_POLICY.md)

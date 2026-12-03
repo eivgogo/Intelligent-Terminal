@@ -948,7 +948,7 @@ export const attachSessionToTerminal = (
       // Mark connected on first visible output so the connection overlay
       // dismisses and interactive Mosh handshake prompts (password/OTP)
       // remain reachable. Startup commands / pending scripts are gated
-      // separately on netcatty:mosh:ready so they do not hit the handshake
+      // separately on intelligent-terminal:mosh:ready so they do not hit the handshake
       // PTY (#2199).
       markConnectedOnFirstOutput(meta);
     },

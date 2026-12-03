@@ -10,7 +10,7 @@ const test = require("node:test");
 const fileWatcherBridge = require("./fileWatcherBridge.cjs");
 
 function createHarness(t) {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-filewatch-test-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-filewatch-test-"));
   const localPath = path.join(tempDir, "edit.txt");
   fs.writeFileSync(localPath, "initial");
 
@@ -74,9 +74,9 @@ test("opening the same external edit twice reuses one polling watcher", async (t
     encoding: "utf-8",
   };
 
-  const first = await harness.handlers.get("netcatty:filewatch:start")(harness.event, payload);
-  const second = await harness.handlers.get("netcatty:filewatch:start")(harness.event, payload);
-  const listed = await harness.handlers.get("netcatty:filewatch:list")(harness.event, {});
+  const first = await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, payload);
+  const second = await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, payload);
+  const listed = await harness.handlers.get("intelligent-terminal:filewatch:list")(harness.event, {});
 
   assert.equal(second.watchId, first.watchId);
   assert.equal(harness.listenersByPath.get(harness.localPath)?.size, 1);
@@ -93,8 +93,8 @@ test("concurrent identical starts still install only one polling watcher", async
   };
 
   const [first, second] = await Promise.all([
-    harness.handlers.get("netcatty:filewatch:start")(harness.event, payload),
-    harness.handlers.get("netcatty:filewatch:start")(harness.event, payload),
+    harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, payload),
+    harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, payload),
   ]);
 
   assert.equal(second.watchId, first.watchId);
@@ -103,13 +103,13 @@ test("concurrent identical starts still install only one polling watcher", async
 
 test("stopping one watch removes only its listener from a shared local path", async (t) => {
   const harness = createHarness(t);
-  const first = await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  const first = await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/first.txt",
     sftpId: harness.sftpId,
     encoding: "utf-8",
   });
-  const second = await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  const second = await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/second.txt",
     sftpId: harness.sftpId,
@@ -119,8 +119,8 @@ test("stopping one watch removes only its listener from a shared local path", as
   assert.notEqual(first.watchId, second.watchId);
   assert.equal(harness.listenersByPath.get(harness.localPath)?.size, 2);
 
-  await harness.handlers.get("netcatty:filewatch:stop")(harness.event, { watchId: first.watchId });
-  const listed = await harness.handlers.get("netcatty:filewatch:list")(harness.event, {});
+  await harness.handlers.get("intelligent-terminal:filewatch:stop")(harness.event, { watchId: first.watchId });
+  const listed = await harness.handlers.get("intelligent-terminal:filewatch:list")(harness.event, {});
 
   assert.equal(harness.listenersByPath.get(harness.localPath)?.size, 1);
   assert.deepEqual(listed.map((watch) => watch.watchId), [second.watchId]);
@@ -128,7 +128,7 @@ test("stopping one watch removes only its listener from a shared local path", as
 
 test("destroying the owner window releases its external file watches", async (t) => {
   const harness = createHarness(t);
-  await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/edit.txt",
     sftpId: harness.sftpId,
@@ -138,7 +138,7 @@ test("destroying the owner window releases its external file watches", async (t)
   harness.sender.emit("destroyed");
   await new Promise((resolve) => setImmediate(resolve));
 
-  const listed = await harness.handlers.get("netcatty:filewatch:list")(harness.event, {});
+  const listed = await harness.handlers.get("intelligent-terminal:filewatch:list")(harness.event, {});
   assert.equal(listed.length, 0);
   assert.equal(harness.listenersByPath.has(harness.localPath), false);
 });
@@ -147,15 +147,15 @@ test("closing an SFTP session releases every watcher for that session", async (t
   const harness = createHarness(t);
   const stoppedEvents = [];
   harness.sender.send = (channel, payload) => {
-    if (channel === "netcatty:filewatch:stopped") stoppedEvents.push(payload);
+    if (channel === "intelligent-terminal:filewatch:stopped") stoppedEvents.push(payload);
   };
-  await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/first.txt",
     sftpId: harness.sftpId,
     encoding: "utf-8",
   });
-  await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/second.txt",
     sftpId: harness.sftpId,
@@ -164,7 +164,7 @@ test("closing an SFTP session releases every watcher for that session", async (t
 
   fileWatcherBridge.stopWatchersForSession(harness.sftpId, false);
 
-  const listed = await harness.handlers.get("netcatty:filewatch:list")(harness.event, {});
+  const listed = await harness.handlers.get("intelligent-terminal:filewatch:list")(harness.event, {});
   assert.equal(listed.length, 0);
   assert.equal(harness.listenersByPath.has(harness.localPath), false);
   assert.equal(stoppedEvents.length, 2);
@@ -177,7 +177,7 @@ test("worker proxy releases renderer-owned watchers when its window is destroyed
   const terminalWorkerManager = {
     request(channel, payload, options) {
       requests.push({ channel, payload, options });
-      return Promise.resolve(channel === "netcatty:filewatch:start" ? { watchId: "worker-watch" } : null);
+      return Promise.resolve(channel === "intelligent-terminal:filewatch:start" ? { watchId: "worker-watch" } : null);
     },
   };
   fileWatcherBridge.registerHandlers({
@@ -189,7 +189,7 @@ test("worker proxy releases renderer-owned watchers when its window is destroyed
   sender.id = 72;
   const event = { sender };
 
-  await handlers.get("netcatty:filewatch:start")(event, {
+  await handlers.get("intelligent-terminal:filewatch:start")(event, {
     localPath: "/tmp/edit.txt",
     remotePath: "/remote/edit.txt",
     sftpId: "sftp-worker",
@@ -198,7 +198,7 @@ test("worker proxy releases renderer-owned watchers when its window is destroyed
   await new Promise((resolve) => setImmediate(resolve));
 
   assert.deepEqual(requests.at(-1), {
-    channel: "netcatty:filewatch:releaseOwner",
+    channel: "intelligent-terminal:filewatch:releaseOwner",
     payload: { webContentsId: 72, cleanupTempFiles: true },
     options: { webContentsId: 72 },
   });
@@ -213,7 +213,7 @@ test("session close cancels a watch whose initial stat is still pending", async 
   });
   t.after(() => { fs.promises.stat = originalStat; });
 
-  const starting = harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  const starting = harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/pending.txt",
     sftpId: harness.sftpId,
@@ -224,7 +224,7 @@ test("session close cancels a watch whose initial stat is still pending", async 
   finishStat();
 
   await assert.rejects(starting, /cancelled|closed/i);
-  const listed = await harness.handlers.get("netcatty:filewatch:list")(harness.event, {});
+  const listed = await harness.handlers.get("intelligent-terminal:filewatch:list")(harness.event, {});
   assert.equal(listed.length, 0);
   assert.equal(harness.listenersByPath.has(harness.localPath), false);
 });
@@ -265,7 +265,7 @@ test("external edit sync streams through the unified transfer runtime without bu
     fs.promises.readFile = originalReadFile;
   });
 
-  await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/edit.txt",
     sftpId: harness.sftpId,
@@ -281,7 +281,7 @@ test("external edit sync streams through the unified transfer runtime without bu
   );
 
   const deadline = Date.now() + 2_000;
-  while (!sent.some((event) => event.channel === "netcatty:filewatch:synced")) {
+  while (!sent.some((event) => event.channel === "intelligent-terminal:filewatch:synced")) {
     if (Date.now() >= deadline) throw new Error("Timed out waiting for external edit sync");
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
@@ -326,7 +326,7 @@ test("closing the SFTP session cancels an active external edit stream", async (t
     transferBridge.cancelTransfer = originalCancelTransfer;
   });
 
-  await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/edit.txt",
     sftpId: harness.sftpId,
@@ -368,11 +368,11 @@ test("session cleanup retries a temporarily locked external edit file", async (t
   };
   t.after(() => { fs.promises.unlink = originalUnlink; });
 
-  await harness.handlers.get("netcatty:filewatch:registerTempFile")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:registerTempFile")(harness.event, {
     sftpId: harness.sftpId,
     localPath: harness.localPath,
   });
-  await harness.handlers.get("netcatty:filewatch:start")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:start")(harness.event, {
     localPath: harness.localPath,
     remotePath: "/remote/edit.txt",
     sftpId: harness.sftpId,
@@ -397,11 +397,11 @@ test("session cleanup retries a temporarily locked external edit file", async (t
 
 test("failed external app launch can unregister and immediately delete its temp file", async (t) => {
   const harness = createHarness(t);
-  await harness.handlers.get("netcatty:filewatch:registerTempFile")(harness.event, {
+  await harness.handlers.get("intelligent-terminal:filewatch:registerTempFile")(harness.event, {
     sftpId: harness.sftpId,
     localPath: harness.localPath,
   });
-  const result = await harness.handlers.get("netcatty:filewatch:unregisterTempFile")(harness.event, {
+  const result = await harness.handlers.get("intelligent-terminal:filewatch:unregisterTempFile")(harness.event, {
     sftpId: harness.sftpId,
     localPath: harness.localPath,
   });

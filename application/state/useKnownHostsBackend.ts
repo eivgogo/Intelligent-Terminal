@@ -1,9 +1,9 @@
 import { useCallback } from "react";
-import { netcattyBridge } from "../../infrastructure/services/netcattyBridge";
+import { intelligentTerminalBridge } from "../../infrastructure/services/intelligentTerminalBridge";
 
 export const useKnownHostsBackend = () => {
   const readKnownHosts = useCallback(async () => {
-    const bridge = netcattyBridge.get();
+    const bridge = intelligentTerminalBridge.get();
     return bridge?.readKnownHosts?.();
   }, []);
 

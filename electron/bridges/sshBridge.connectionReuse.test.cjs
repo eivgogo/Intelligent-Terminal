@@ -77,9 +77,9 @@ function loadBridgeWithMockedSsh2(t, { connectReady = false, remoteVer = "OpenSS
     if (request === "electron") {
       return {
         app: {
-          getPath: (name) => `/tmp/netcatty-test-${name}`,
+          getPath: (name) => `/tmp/intelligent-terminal-test-${name}`,
           isReady: () => true,
-          getName: () => "netcatty",
+          getName: () => "intelligent-terminal",
           getVersion: () => "0.0.0",
         },
         ipcMain: { handle() {}, on() {}, removeHandler() {} },
@@ -94,7 +94,7 @@ function loadBridgeWithMockedSsh2(t, { connectReady = false, remoteVer = "OpenSS
   };
 
   const extraCached = [
-    require.resolve("./netcattyAgent.cjs"),
+    require.resolve("./intelligentTerminalAgent.cjs"),
     require.resolve("./zmodemHelper.cjs"),
     require.resolve("./sshBridge/startSession.cjs"),
   ];
@@ -554,7 +554,7 @@ function makeSender() {
 }
 
 function getConnectionReuseFallbackEvents(sender) {
-  return sender.sent.filter((m) => m.channel === "netcatty:connection-reuse:fallback");
+  return sender.sent.filter((m) => m.channel === "intelligent-terminal:connection-reuse:fallback");
 }
 
 test.beforeEach(() => {
@@ -617,7 +617,7 @@ function makePidTrackingReusableConn({ delayFirstNewPid = false } = {}) {
         (_value, index) => String((index + 2) * 111),
       ),
     ];
-    const pids = `${snapshot.join("\n")}\n__NETCATTY_SHELL_SCAN_COMPLETE__\n`;
+    const pids = `${snapshot.join("\n")}\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n`;
     conn.shellPidSnapshots.push(snapshot);
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
@@ -711,7 +711,7 @@ function registerStartHandler(bridge, sessions) {
     on() {},
   };
   bridge.registerHandlers(ipcMain);
-  return ipcMain.handlers.get("netcatty:start");
+  return ipcMain.handlers.get("intelligent-terminal:start");
 }
 
 test("Copy Tab reuses the source connection instead of dialing fresh", async (t) => {
@@ -748,7 +748,7 @@ test("Copy Tab reuses the source connection instead of dialing fresh", async (t)
   assert.equal(copy.connRef.count, 2);
 
   // A 'connected' progress event was emitted for the renderer.
-  const progress = sender.sent.filter((m) => m.channel === "netcatty:chain:progress");
+  const progress = sender.sent.filter((m) => m.channel === "intelligent-terminal:chain:progress");
   assert.ok(progress.some((m) => m.payload.status === "connected"));
   assert.equal(getConnectionReuseFallbackEvents(sender).length, 0, "successful reuse should not emit fallback");
 });
@@ -881,7 +881,7 @@ test("Copy Tab retries rate-limited post-open shell PID discovery on jump hosts"
     const stream = new EventEmitter();
     stream.stderr = new EventEmitter();
     stream.close = () => {};
-    const pids = "111\n222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "111\n222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -930,7 +930,7 @@ test("Copy Tab retries rate-limited PID discovery for direct bastion targets", a
     const stream = new EventEmitter();
     stream.stderr = new EventEmitter();
     stream.close = () => {};
-    const pids = "111\n222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "111\n222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -974,7 +974,7 @@ test("Copy Tab claims an unambiguous leftover PID when the source never recorded
     // First post-open snapshot still only sees the source shell; later scans
     // include the copied shell so waitForNewInteractiveShellPid can finish.
     const snapshot = execCalls === 1 ? ["111"] : ["111", "222"];
-    const pids = `${snapshot.join("\n")}\n__NETCATTY_SHELL_SCAN_COMPLETE__\n`;
+    const pids = `${snapshot.join("\n")}\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n`;
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1017,7 +1017,7 @@ test("Copy Tab waits before claiming a sole PID after the source closes", async 
     // Source tab already closed: early scans can still list the dying source
     // shell before the copied shell is visible.
     const snapshot = execCalls < 3 ? ["111"] : ["222"];
-    const pids = `${snapshot.join("\n")}\n__NETCATTY_SHELL_SCAN_COMPLETE__\n`;
+    const pids = `${snapshot.join("\n")}\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n`;
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1064,7 +1064,7 @@ test("Copy Tab disambiguates a two-PID first scan when the source never recorded
     // OSC 7 sources skip the cwd probe, so shellPid is unset. The copied shell
     // is already visible in the first post-open scan — no gradual appearance.
     // Ages (etimes seconds; higher = older) distinguish source from copy.
-    const pids = "111 40\n222 1\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "111 40\n222 1\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1103,7 +1103,7 @@ test("Copy Tab uses process age when PID wrap makes the copy numerically smaller
     stream.close = () => {};
     // After PID wrap the copied shell can receive a lower numeric PID while
     // still being the younger process (etimes 1 vs 90).
-    const pids = "50 1\n4000 90\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "50 1\n4000 90\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1141,7 +1141,7 @@ test("Copy Tab leaves PIDs unassigned when both shells share the same etimes sec
     stream.close = () => {};
     // Same whole-second etimes tick: age inequality cannot separate them, and
     // numeric PID order is unsafe after wrap — leave both unassigned.
-    const pids = "111 1\n222 1\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "111 1\n222 1\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1179,7 +1179,7 @@ test("Copy Tab leaves PIDs unassigned when remote ps lacks etimes", async (t) =>
     stream.close = () => {};
     // Age-less "pid" lines only — hosts without etimes. Do not guess via PID
     // order; a wrap between source and copy would swap the assignment.
-    const pids = "111\n222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "111\n222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1216,7 +1216,7 @@ test("Copy Tab reconciles an untracked source even when another sibling PID is k
     stream.stderr = new EventEmitter();
     stream.close = () => {};
     // Tracked sibling 100 plus untracked source 200 and new copy 300.
-    const pids = "100 120\n200 40\n300 1\n__NETCATTY_SHELL_SCAN_COMPLETE__\n";
+    const pids = "100 120\n200 40\n300 1\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n";
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);
@@ -1321,7 +1321,7 @@ test("Copy Tab opens the shell before PID discovery so bastion rate limits do no
     stream.stderr = new EventEmitter();
     stream.close = () => {};
     const snapshot = ["111", "222"];
-    const pids = `${snapshot.join("\n")}\n__NETCATTY_SHELL_SCAN_COMPLETE__\n`;
+    const pids = `${snapshot.join("\n")}\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n`;
     setImmediate(() => {
       stream.emit("data", Buffer.from(pids));
       stream.emit("close", 0);

@@ -421,12 +421,12 @@ export type PluginContributions = {
 };
 
 export type PluginEngineHeader = ({
-  netcatty: SemverRange;
+  "intelligent-terminal": SemverRange;
   api: SemverRange;
 } & Record<string, unknown>);
 
 export type PluginEngines = {
-  netcatty: SemverRange;
+  "intelligent-terminal": SemverRange;
   api: SemverRange;
 };
 
@@ -618,7 +618,7 @@ export type RpcSuccess = {
 };
 
 export type RuntimeInitializeParams = {
-  netcattyVersion: SemanticVersion;
+  intelligentTerminalVersion: SemanticVersion;
   apiVersion: SemanticVersion;
   supportedFeatures: Array<FeatureId>;
 };
@@ -878,7 +878,7 @@ export type TerminalInterceptorAttachmentSuccess = {
 export type TerminalInterceptorChunkByteLength = number;
 
 export type TerminalInterceptorChunkFrame = {
-  type: "netcatty:terminal-interceptor:chunk";
+  type: "intelligent-terminal:terminal-interceptor:chunk";
   sequence: SafePositiveInteger;
   direction: TerminalInterceptorDirection;
   creditBytes: TerminalInterceptorCreditBytes;
@@ -890,7 +890,7 @@ export type TerminalInterceptorCreditBytes = number;
 export type TerminalInterceptorDirection = "input" | "output";
 
 export type TerminalInterceptorFailedResultFrame = {
-  type: "netcatty:terminal-interceptor:result";
+  type: "intelligent-terminal:terminal-interceptor:result";
   sequence: SafePositiveInteger;
   status: "failed";
 };
@@ -900,7 +900,7 @@ export type TerminalInterceptorFrame = (TerminalInterceptorReadyFrame) | (Termin
 export type TerminalInterceptorLimits = {"maxChunkBytes":65536,"maxWindowBytes":262144};
 
 export type TerminalInterceptorOkResultFrame = {
-  type: "netcatty:terminal-interceptor:result";
+  type: "intelligent-terminal:terminal-interceptor:result";
   sequence: SafePositiveInteger;
   status: "ok";
   creditBytes: TerminalInterceptorChunkByteLength;
@@ -908,7 +908,7 @@ export type TerminalInterceptorOkResultFrame = {
 };
 
 export type TerminalInterceptorReadyFrame = {
-  type: "netcatty:terminal-interceptor:ready";
+  type: "intelligent-terminal:terminal-interceptor:ready";
   sessionId: string;
   direction: TerminalInterceptorDirection;
   windowBytes: TerminalInterceptorWindowBytes;

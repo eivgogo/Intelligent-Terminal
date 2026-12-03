@@ -131,7 +131,7 @@ test("external plugin sessions stream auto-save logs through output and lifecycl
     },
   };
 
-  assert.deepEqual(await handlers.get("netcatty:external:start")({ sender }, {
+  assert.deepEqual(await handlers.get("intelligent-terminal:external:start")({ sender }, {
     sessionId: "plugin-log-1",
     protocol: "plugin:com.example.transport.connection",
     hostLabel: "Example transport",
@@ -158,20 +158,20 @@ test("external plugin sessions stream auto-save logs through output and lifecycl
     },
   ]);
 
-  await handlers.get("netcatty:external:output")({ sender }, {
+  await handlers.get("intelligent-terminal:external:output")({ sender }, {
     sessionId: "plugin-log-1",
     data: "provider output",
   });
   assert.deepEqual(observed.slice(1, 3), [
     ["append-log", "plugin-log-1", "provider output"],
-    ["send", "netcatty:data", {
+    ["send", "intelligent-terminal:data", {
       sessionId: "plugin-log-1",
       data: "provider output",
     }],
   ]);
 
   await assert.rejects(
-    handlers.get("netcatty:external:output")({ sender }, {
+    handlers.get("intelligent-terminal:external:output")({ sender }, {
       sessionId: "plugin-log-1",
       data: Buffer.from("not a decoded provider string"),
     }),
@@ -179,14 +179,14 @@ test("external plugin sessions stream auto-save logs through output and lifecycl
   );
   assert.equal(observed.length, 3);
 
-  await handlers.get("netcatty:external:finish")({ sender }, {
+  await handlers.get("intelligent-terminal:external:finish")({ sender }, {
     sessionId: "plugin-log-1",
     reason: "closed",
     diagnostics: [{ severity: "warning", message: "Provider closed after idle timeout" }],
   });
   assert.deepEqual(observed.slice(3), [
     ["stop-log", "plugin-log-1", token],
-    ["send", "netcatty:exit", {
+    ["send", "intelligent-terminal:exit", {
       sessionId: "plugin-log-1",
       exitCode: 0,
       reason: "closed",
@@ -195,7 +195,7 @@ test("external plugin sessions stream auto-save logs through output and lifecycl
   ]);
   assert.equal(sessions.has("plugin-log-1"), false);
 
-  await handlers.get("netcatty:external:start")({ sender }, {
+  await handlers.get("intelligent-terminal:external:start")({ sender }, {
     sessionId: "plugin-log-2",
     protocol: "plugin:com.example.transport.connection",
     hostLabel: "Example transport",

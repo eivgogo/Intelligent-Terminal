@@ -53,7 +53,7 @@ test("App Server connection initializes once and correlates JSONL requests", asy
   const startPromise = connection.start();
   const initialize = await readJsonLine(child.stdin);
   assert.equal(initialize.method, "initialize");
-  assert.equal(initialize.params.clientInfo.name, "netcatty");
+  assert.equal(initialize.params.clientInfo.name, "intelligent-terminal");
   assert.equal(initialize.params.capabilities.experimentalApi, true);
   child.stdout.write(`${JSON.stringify({ id: initialize.id, result: { userAgent: "codex" } })}\n`);
   await startPromise;

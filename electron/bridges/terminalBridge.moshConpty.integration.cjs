@@ -26,12 +26,12 @@ function waitFor(predicate, description, timeoutMs = 15_000) {
 
 async function main() {
   assert.equal(process.platform, "win32", "Windows ConPTY only");
-  const fakeSsh = process.env.NETCATTY_TEST_MOSH_SSH_EXE;
-  const fakeClient = process.env.NETCATTY_TEST_MOSH_CLIENT_EXE;
+  const fakeSsh = process.env.INTELLIGENT_TERMINAL_TEST_MOSH_SSH_EXE;
+  const fakeClient = process.env.INTELLIGENT_TERMINAL_TEST_MOSH_CLIENT_EXE;
   assert.ok(fakeSsh && fs.existsSync(fakeSsh), "compiled fake ssh executable is required");
   assert.ok(fakeClient && fs.existsSync(fakeClient), "compiled fake mosh-client executable is required");
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "netcatty-mosh-conpty-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "intelligent-terminal-mosh-conpty-"));
   const binDir = path.join(tmp, "bin");
   const resourcesPath = path.join(tmp, "resources");
   const clientDir = path.join(tmp, "project", "resources", "mosh", "win32-x64");
@@ -80,7 +80,7 @@ async function main() {
         hostname: "example.com",
         username: "alice",
         authMethod: "password",
-        password: "netcatty-test-password",
+        password: "intelligent-terminal-test-password",
         cols: 80,
         rows: 24,
         env: { PATH: process.env.PATH },
@@ -96,17 +96,17 @@ async function main() {
     );
 
     await waitFor(
-      () => sent.some((entry) => entry.channel === "netcatty:mosh:ready"),
+      () => sent.some((entry) => entry.channel === "intelligent-terminal:mosh:ready"),
       "mosh ready event",
     );
     await waitFor(
-      () => sent.some((entry) => entry.channel === "netcatty:data"
+      () => sent.some((entry) => entry.channel === "intelligent-terminal:data"
         && String(entry.payload?.data).includes("MOSHCATTY_TEST_READY")),
       "mosh-client output",
     );
 
     const output = sent
-      .filter((entry) => entry.channel === "netcatty:data")
+      .filter((entry) => entry.channel === "intelligent-terminal:data")
       .map((entry) => String(entry.payload?.data || ""))
       .join("");
     assert.match(output, /key=ABCDEFGHIJKLMNOPQRSTUV==/);
@@ -116,7 +116,7 @@ async function main() {
 
     bridge.writeToSession(null, { sessionId, data: "hello-from-conpty\r" });
     await waitFor(
-      () => sent.some((entry) => entry.channel === "netcatty:data"
+      () => sent.some((entry) => entry.channel === "intelligent-terminal:data"
         && String(entry.payload?.data).includes("MOSHCATTY_TEST_ECHO=hello-from-conpty")),
       "input routed to mosh-client",
     );

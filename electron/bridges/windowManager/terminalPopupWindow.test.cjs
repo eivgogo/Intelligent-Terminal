@@ -268,13 +268,13 @@ test("attach popup waits for renderer handoff before closing", async () => {
       sourceSession: { id: "session-1" },
     },
   );
-  const config = sent.find((entry) => entry.channel === "netcatty:window:terminalPopupConfig")?.payload;
+  const config = sent.find((entry) => entry.channel === "intelligent-terminal:window:terminalPopupConfig")?.payload;
   assert.equal(typeof config.attachAuthorization, "string");
 
   api.closeTerminalPopupWindow("attach-popup");
   assert.equal(popupWindow.destroyed, false);
   assert.deepEqual(sent.at(-1), {
-    channel: "netcatty:terminal-popup:prepare-close",
+    channel: "intelligent-terminal:terminal-popup:prepare-close",
     payload: { sessionId: "session-1", authorization: config.attachAuthorization },
   });
 

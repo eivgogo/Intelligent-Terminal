@@ -81,7 +81,7 @@ test("broadcastGlobalTransferEvent fans progress to all live BrowserWindows", ()
     });
 
     assert.equal(sent.length, 1);
-    assert.equal(sent[0].channel, "netcatty:sftp:global-transfer");
+    assert.equal(sent[0].channel, "intelligent-terminal:sftp:global-transfer");
     assert.equal(sent[0].payload.transferId, "t-fanout");
     assert.equal(sent[0].payload.type, "progress");
     assert.equal(sent[0].payload.transferred, 50);
@@ -152,7 +152,7 @@ test("worker transfer lifecycle epochs survive a reused id and clear after the l
   }, {
     terminalWorkerManager: {
       request(channel) {
-        if (channel === "netcatty:transfer:start") {
+        if (channel === "intelligent-terminal:transfer:start") {
           startCalls += 1;
           return startCalls === 1 ? firstGate : secondGate;
         }
@@ -161,11 +161,11 @@ test("worker transfer lifecycle epochs survive a reused id and clear after the l
     },
   });
 
-  const firstStarting = handlers.get("netcatty:transfer:start")(
+  const firstStarting = handlers.get("intelligent-terminal:transfer:start")(
     { sender: { id: 1 } },
     { transferId: "worker-cache-lifetime", skipAdmission: true },
   );
-  const secondStarting = handlers.get("netcatty:transfer:start")(
+  const secondStarting = handlers.get("intelligent-terminal:transfer:start")(
     { sender: { id: 1 } },
     { transferId: "worker-cache-lifetime", skipAdmission: true },
   );
@@ -194,13 +194,13 @@ test("worker transfer lifecycle epoch clears after a synchronous start failure",
   }, {
     terminalWorkerManager: {
       request(channel) {
-        if (channel === "netcatty:transfer:start") throw new Error("worker unavailable");
+        if (channel === "intelligent-terminal:transfer:start") throw new Error("worker unavailable");
         return Promise.resolve({ success: true });
       },
     },
   });
 
-  assert.throws(() => handlers.get("netcatty:transfer:start")(
+  assert.throws(() => handlers.get("intelligent-terminal:transfer:start")(
     { sender: { id: 1 } },
     { transferId: "worker-cache-sync-failure", skipAdmission: true },
   ), /worker unavailable/);
@@ -240,8 +240,8 @@ test("worker-backed pause and resume fan authoritative lifecycle to every window
     }, {
       terminalWorkerManager: {
         async request(channel) {
-          if (channel === "netcatty:transfer:start") return startGate;
-          if (channel === "netcatty:transfer:pause") {
+          if (channel === "intelligent-terminal:transfer:start") return startGate;
+          if (channel === "intelligent-terminal:transfer:pause") {
             return { success: true, checkpointBytes: 50, resumeStage: "upload" };
           }
           return { success: true };
@@ -249,21 +249,21 @@ test("worker-backed pause and resume fan authoritative lifecycle to every window
       },
     });
 
-    const starting = handlers.get("netcatty:transfer:start")(
+    const starting = handlers.get("intelligent-terminal:transfer:start")(
       { sender: { id: 1 } },
       { transferId: "worker-transfer", skipAdmission: true },
     );
-    await handlers.get("netcatty:transfer:pause")(
+    await handlers.get("intelligent-terminal:transfer:pause")(
       { sender: { id: 1 } },
       { transferId: "worker-transfer" },
     );
-    await handlers.get("netcatty:transfer:resume")(
+    await handlers.get("intelligent-terminal:transfer:resume")(
       { sender: { id: 1 } },
       { transferId: "worker-transfer" },
     );
 
     const lifecycle = sent
-      .filter((entry) => entry.channel === "netcatty:sftp:global-transfer")
+      .filter((entry) => entry.channel === "intelligent-terminal:sftp:global-transfer")
       .map((entry) => entry.payload);
     assert.deepEqual(lifecycle, [
       {

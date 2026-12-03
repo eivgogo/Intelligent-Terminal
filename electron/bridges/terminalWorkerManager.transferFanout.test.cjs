@@ -10,7 +10,7 @@ const {
 } = require("./terminalWorkerManager.cjs");
 
 test("mapWorkerTransferChannelToGlobalEvent maps progress for store ingest", () => {
-  const event = mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:progress", {
+  const event = mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:progress", {
     transferId: "t1",
     transferred: 42,
     totalBytes: 100,
@@ -42,7 +42,7 @@ test("worker progress lifecycleEpoch is lifted into main-process space after sof
   transferBridge._setWorkerTransferLifecycleEpochForTests("t-epoch", 5);
   try {
     // Worker still emits pre-resume local epoch 3; main advanced to 5 on resume.
-    const event = mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:progress", {
+    const event = mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:progress", {
       transferId: "t-epoch",
       transferred: 10,
       totalBytes: 100,
@@ -56,7 +56,7 @@ test("worker progress lifecycleEpoch is lifted into main-process space after sof
 });
 
 test("worker transfer events are global-only and keep complete task metadata", () => {
-  const started = mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:started", {
+  const started = mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:started", {
     type: "started",
     transferId: "download-1",
     direction: "download",
@@ -73,29 +73,29 @@ test("worker transfer events are global-only and keep complete task metadata", (
   assert.equal(started.sourcePath, "/remote/report.bin");
   assert.equal(started.resumable, false);
   assert.equal(started.parentTaskId, "folder-1");
-  assert.equal(shouldForwardWorkerRendererEvent("netcatty:transfer:progress"), false);
-  assert.equal(shouldForwardWorkerRendererEvent("netcatty:transfer:complete"), false);
-  assert.equal(shouldForwardWorkerRendererEvent("netcatty:data"), true);
+  assert.equal(shouldForwardWorkerRendererEvent("intelligent-terminal:transfer:progress"), false);
+  assert.equal(shouldForwardWorkerRendererEvent("intelligent-terminal:transfer:complete"), false);
+  assert.equal(shouldForwardWorkerRendererEvent("intelligent-terminal:data"), true);
 });
 
 test("mapWorkerTransferChannelToGlobalEvent maps complete/error/cancel", () => {
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:complete", { transferId: "t1" }).type,
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:complete", { transferId: "t1" }).type,
     "completed",
   );
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:cancelled", { transferId: "t1" }).type,
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:cancelled", { transferId: "t1" }).type,
     "cancelled",
   );
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:error", {
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:error", {
       transferId: "t1",
       error: "boom",
     }).type,
     "failed",
   );
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:transfer:error", {
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:transfer:error", {
       transferId: "t1",
       error: "Transfer cancelled",
     }).type,
@@ -104,7 +104,7 @@ test("mapWorkerTransferChannelToGlobalEvent maps complete/error/cancel", () => {
 });
 
 test("mapWorkerTransferChannelToGlobalEvent maps compressed parent lifecycle", () => {
-  const progress = mapWorkerTransferChannelToGlobalEvent("netcatty:compress:progress", {
+  const progress = mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:compress:progress", {
     compressionId: "compressed-1",
     phase: "uploading",
     transferredBytes: 600,
@@ -131,15 +131,15 @@ test("mapWorkerTransferChannelToGlobalEvent maps compressed parent lifecycle", (
     lifecycleState: "paused",
   });
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:compress:complete", { compressionId: "compressed-1" }).type,
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:compress:complete", { compressionId: "compressed-1" }).type,
     "completed",
   );
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:compress:cancelled", { compressionId: "compressed-1" }).type,
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:compress:cancelled", { compressionId: "compressed-1" }).type,
     "cancelled",
   );
   assert.equal(
-    mapWorkerTransferChannelToGlobalEvent("netcatty:compress:error", { compressionId: "compressed-1", error: "boom" }).type,
+    mapWorkerTransferChannelToGlobalEvent("intelligent-terminal:compress:error", { compressionId: "compressed-1", error: "boom" }).type,
     "failed",
   );
 });
@@ -166,11 +166,11 @@ test("fanoutGlobalTransferFromWorkerEvent sends global-transfer to all windows",
 
   const n = fanoutGlobalTransferFromWorkerEvent(
     electronModule,
-    "netcatty:transfer:progress",
+    "intelligent-terminal:transfer:progress",
     { transferId: "worker-t", transferred: 9, totalBytes: 10, speed: 1 },
   );
   assert.equal(n, 1);
-  assert.equal(sent[0].channel, "netcatty:sftp:global-transfer");
+  assert.equal(sent[0].channel, "intelligent-terminal:sftp:global-transfer");
   assert.equal(sent[0].payload.transferId, "worker-t");
   assert.equal(sent[0].payload.type, "progress");
   assert.equal(sent[0].payload.transferred, 9);

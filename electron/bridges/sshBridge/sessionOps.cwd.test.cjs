@@ -14,7 +14,7 @@ function makePwdStream(cwd, loginPid) {
   stream.close = () => {};
   setImmediate(() => {
     stream.emit("data", Buffer.from(`${cwd}\n`));
-    stream.stderr.emit("data", Buffer.from(`NETCATTY_LOGIN_PID=${loginPid}\n`));
+    stream.stderr.emit("data", Buffer.from(`INTELLIGENT_TERMINAL_LOGIN_PID=${loginPid}\n`));
     stream.emit("close", 0);
   });
   return stream;
@@ -110,7 +110,7 @@ test("session cwd probe decodes the marked lsof pathname", async () => {
     conn: {
       exec(_command, callback) {
         callback(null, makePwdStream(
-          "NETCATTY_LSOF_CWD=/srv/\\xe4\\xb8\\xad\\xe6\\x96\\x87",
+          "INTELLIGENT_TERMINAL_LSOF_CWD=/srv/\\xe4\\xb8\\xad\\xe6\\x96\\x87",
           "4242",
         ));
       },
@@ -240,14 +240,14 @@ test("parked reconnect recovers cwd only after the new shell is unambiguous", as
     stream: {},
     conn: {
       exec(command, callback) {
-        if (command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           scanCalls += 1;
           const stream = new EventEmitter();
           stream.stderr = new EventEmitter();
           stream.close = () => {};
           callback(null, stream);
           setImmediate(() => {
-            stream.emit("data", Buffer.from(`${scan.join("\n")}\n__NETCATTY_SHELL_SCAN_COMPLETE__\n`));
+            stream.emit("data", Buffer.from(`${scan.join("\n")}\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n`));
             stream.emit("close", 0);
           });
           return;
@@ -296,7 +296,7 @@ test("parked reconnect never binds a scan that only sees the old shell", async (
     stream: {},
     conn: {
       exec(command, callback) {
-        if (!command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (!command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           targetedPwdCalls += 1;
           return;
         }
@@ -305,7 +305,7 @@ test("parked reconnect never binds a scan that only sees the old shell", async (
         stream.close = () => {};
         callback(null, stream);
         setImmediate(() => {
-          stream.emit("data", Buffer.from("111\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+          stream.emit("data", Buffer.from("111\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
           stream.emit("close", 0);
         });
       },
@@ -376,7 +376,7 @@ test("a shell close during recovery invalidates the PID scan result", async () =
     stream: {},
     conn: {
       exec(command, callback) {
-        if (!command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (!command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           targetedPwdCalls += 1;
           return;
         }
@@ -392,7 +392,7 @@ test("a shell close during recovery invalidates the PID scan result", async () =
   const pending = api.getSessionPwd(null, { sessionId: "session-1" });
   connRef.shellCloseGeneration += 1;
   connRef.closedShellPids.add("333");
-  scanStream.emit("data", Buffer.from("333\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+  scanStream.emit("data", Buffer.from("333\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
   scanStream.emit("close", 0);
   const result = await pending;
 
@@ -413,14 +413,14 @@ test("concurrent cwd recovery uses one scan and one targeted probe", async () =>
     stream: {},
     conn: {
       exec(command, callback) {
-        if (command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           scanCalls += 1;
           const stream = new EventEmitter();
           stream.stderr = new EventEmitter();
           stream.close = () => {};
           callback(null, stream);
           setImmediate(() => {
-            stream.emit("data", Buffer.from("222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+            stream.emit("data", Buffer.from("222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
             stream.emit("close", 0);
           });
           return;
@@ -456,14 +456,14 @@ test("a late cwd request joins recovery after PID scan but before targeted pwd c
     stream: {},
     conn: {
       exec(command, callback) {
-        if (command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           scanCalls += 1;
           const stream = new EventEmitter();
           stream.stderr = new EventEmitter();
           stream.close = () => {};
           callback(null, stream);
           setImmediate(() => {
-            stream.emit("data", Buffer.from("222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+            stream.emit("data", Buffer.from("222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
             stream.emit("close", 0);
           });
           return;
@@ -486,7 +486,7 @@ test("a late cwd request joins recovery after PID scan but before targeted pwd c
   assert.equal(targetedPwdCalls, 1);
 
   targetedStream.emit("data", Buffer.from("/new/cwd\n"));
-  targetedStream.stderr.emit("data", Buffer.from("NETCATTY_LOGIN_PID=222\n"));
+  targetedStream.stderr.emit("data", Buffer.from("INTELLIGENT_TERMINAL_LOGIN_PID=222\n"));
   targetedStream.emit("close", 0);
   const [left, right] = await Promise.all([first, late]);
 
@@ -508,13 +508,13 @@ test("targeted recovery ignores cwd returned after the session is replaced", asy
     stream: {},
     conn: {
       exec(command, callback) {
-        if (command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           const stream = new EventEmitter();
           stream.stderr = new EventEmitter();
           stream.close = () => {};
           callback(null, stream);
           setImmediate(() => {
-            stream.emit("data", Buffer.from("222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+            stream.emit("data", Buffer.from("222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
             stream.emit("close", 0);
           });
           return;
@@ -534,7 +534,7 @@ test("targeted recovery ignores cwd returned after the session is replaced", asy
   const replacement = { conn: session.conn, connRef, stream: {} };
   sessions.set("session-1", replacement);
   targetedStream.emit("data", Buffer.from("/old/cwd\n"));
-  targetedStream.stderr.emit("data", Buffer.from("NETCATTY_LOGIN_PID=222\n"));
+  targetedStream.stderr.emit("data", Buffer.from("INTELLIGENT_TERMINAL_LOGIN_PID=222\n"));
   targetedStream.emit("close", 0);
   const result = await pending;
 
@@ -559,13 +559,13 @@ test("a sibling close during targeted pwd invalidates the recovery result", asyn
     stream: {},
     conn: {
       exec(command, callback) {
-        if (command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) {
+        if (command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) {
           const stream = new EventEmitter();
           stream.stderr = new EventEmitter();
           stream.close = () => {};
           callback(null, stream);
           setImmediate(() => {
-            stream.emit("data", Buffer.from("222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+            stream.emit("data", Buffer.from("222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
             stream.emit("close", 0);
           });
           return;
@@ -588,7 +588,7 @@ test("a sibling close during targeted pwd invalidates the recovery result", asyn
   connRef.shellCloseGeneration += 1;
   connRef.closedShellPids.add("222");
   targetedStream.emit("data", Buffer.from("/closed-sibling/cwd\n"));
-  targetedStream.stderr.emit("data", Buffer.from("NETCATTY_LOGIN_PID=222\n"));
+  targetedStream.stderr.emit("data", Buffer.from("INTELLIGENT_TERMINAL_LOGIN_PID=222\n"));
   targetedStream.emit("close", 0);
   const result = await pending;
 
@@ -615,12 +615,12 @@ test("targeted recovery open timeout preserves and disables the shared transport
     destroy() { destroyCalls += 1; },
     exec(command, callback) {
       execCalls += 1;
-      if (!command.includes("__NETCATTY_SHELL_SCAN_COMPLETE__")) return;
+      if (!command.includes("__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__")) return;
       const stream = new EventEmitter();
       stream.stderr = new EventEmitter();
       stream.close = () => {};
       callback(null, stream);
-      stream.emit("data", Buffer.from("222\n__NETCATTY_SHELL_SCAN_COMPLETE__\n"));
+      stream.emit("data", Buffer.from("222\n__INTELLIGENT_TERMINAL_SHELL_SCAN_COMPLETE__\n"));
       stream.emit("close", 0);
     },
   };
